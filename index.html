@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Philippine Technical Learning Hub</title>
+<style>
+:root{--bg:#081522;--panel:#11283b;--edge:#31536d;--text:#eaf4fc;--muted:#9bb1c3;--red:#ef5050;--blue:#399cff;--green:#22c98b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial;overflow:hidden}
+button,select{background:#1b3b54;color:white;border:1px solid var(--edge);border-radius:6px;padding:9px;cursor:pointer;min-height:40px;touch-action:manipulation}
+button:hover{background:#285574}
+button.active{background:#167cbf}
+button.danger{background:#782b32}
+button.success{background:#126c4e}
+header{height:58px;background:#0c2031;border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px}
+header h2{font-size:16px;margin:0}
+.sub,.small{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap}
+main{height:calc(100vh - 58px);display:grid;grid-template-columns:190px 1fr 260px}
+aside{background:var(--panel);padding:12px;overflow:auto;border-right:1px solid var(--edge)}
+aside.right{border-right:0;border-left:1px solid var(--edge)}
+h3{font-size:13px;color:#c4d9e8;margin:5px 0 12px}
+.section{margin-bottom:18px}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.palette button{font-size:10px;min-height:54px}
+.palette strong{display:block;font-size:18px;margin-bottom:4px}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.canvas-tools{display:flex;gap:6px;padding:9px;background:#0c2031;flex-wrap:wrap;align-items:center}
+#boardWrap{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+#board{position:relative;width:2400px;height:1600px;background-color:#e9eef1;background-image:linear-gradient(#d5dde3 1px,transparent 1px),linear-gradient(90deg,#d5dde3 1px,transparent 1px);background-size:20px 20px;border:2px solid #7892a5;transform-origin:top left}
+#wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:auto}
+.wire{fill:none;stroke-width:3.5;stroke-linecap:butt;stroke-linejoin:miter;pointer-events:stroke;cursor:grab;touch-action:none}
+.wire.L{stroke:var(--red)}.wire.N{stroke:var(--blue)}.wire.G{stroke:var(--green)}
+.wire.selected{stroke-width:5;filter:drop-shadow(0 0 3px #172d3e)}
+.wire-hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.wire-group-label{font:bold 10px Arial,sans-serif;fill:#23394b;paint-order:stroke;stroke:#f4f7f9;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.wire-preview{fill:none;stroke:#172d3e;stroke-width:3;stroke-dasharray:7 5;pointer-events:none}
+.wire-junction{fill:#172d3e;stroke:#f4f7f9;stroke-width:1.2;pointer-events:none}
+.wire-jump-mask{fill:none;stroke:#e9eef1;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wire-jump-arc{fill:none;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;vector-effect:non-scaling-stroke}
+.wire-handle{fill:#ffb52e;stroke:#172d3e;stroke-width:2;cursor:grab;pointer-events:all;touch-action:none;user-select:none}
+.component{position:absolute;user-select:none;cursor:move;color:#172b3b;z-index:2;touch-action:none;-webkit-user-select:none}
+.component.selected{outline:2px solid #168fe0;outline-offset:5px}
+.body{width:100%;height:100%;border:2px solid #273e50;background:#f8fafb;border-radius:7px;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;font-size:11px;box-shadow:0 3px 6px #0003;position:relative;z-index:2}
+.name{position:absolute;top:-19px;left:0;white-space:nowrap;font-size:11px;color:#1a3448;font-weight:bold;z-index:8;pointer-events:none;background:#e9eef1ef;padding:2px 4px;border-radius:3px}
+.pin{position:absolute;width:22px;height:22px;border:2px solid #162d40;border-radius:50%;background:#f5c84d;z-index:9;cursor:crosshair;transform:translate(-50%,-50%);touch-action:none}
+.pin.connected{background:#22c98b}
+.pin.wire-start{background:#ff9e32;box-shadow:0 0 0 5px #ff9e3266}
+.pin-label{position:absolute;font-size:9px;font-weight:bold;color:#122d40;white-space:nowrap;pointer-events:none;z-index:8;background:#e9eef1ef;padding:2px 3px;border-radius:3px}
+.switch-face{width:38px;height:50px;border:2px solid #778b99;border-radius:6px;background:#e6ebef;display:flex;align-items:center;justify-content:center;font-size:18px}
+.holes{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:bold}
+.device-toggle{min-height:30px;padding:4px 8px;font-size:10px;background:#176e50;border-color:#176e50}
+.device-toggle.off{background:#7d3434;border-color:#7d3434}
+.panel-face{width:100%;height:100%;padding:8px;background:#dfe5e9;border:3px solid #586c7a;border-radius:5px;display:flex;flex-direction:column;gap:7px}
+.panel-title{text-align:center;font-weight:bold;font-size:11px;color:#203747;padding-bottom:5px;border-bottom:1px solid #8798a4}
+.panel-breaker-layout{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
+.panel-column{display:flex;flex-direction:column;gap:8px}
+.panel-slot{display:flex;flex-direction:column;justify-content:center;gap:4px;border:1px solid #8999a4;background:#f9fbfc;padding:5px;border-radius:3px;min-height:68px;font-size:9px;color:#203747}
+.panel-slot.empty{border:0;background:transparent}
+.panel-slot.main-slot{border:2px solid #586c7a;background:#eaf0f3}
+.panel-slot b{font-size:10px;text-align:center}
+.breaker-toggle{padding:3px 5px;font-size:9px;min-width:38px;border-radius:3px;min-height:24px;align-self:center}
+.breaker-toggle.off{background:#7d3434}
+.panel-pair{display:flex;justify-content:space-around;gap:4px;font-size:8px;font-weight:bold;color:#203747}
+.panel-pair span{padding:3px 4px;border:1px solid #8798a4;background:#fff;border-radius:2px}
+.panel-grounding{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.ground-terminal{border:2px solid #6b807c;background:#e5f0eb;color:#1d5945;border-radius:3px;padding:5px 2px;text-align:center;font-size:9px;font-weight:bold}
+.outlet-face{width:100%;height:100%;background:#f5f6f7;border:3px solid #8a9aa5;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:12px}
+.socket{width:10px;height:30px;border-radius:8px;background:#263b4b}
+.lamp-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;border-radius:6px}
+.lamp-bulb{font-size:30px;filter:grayscale(1);opacity:.45;transition:.15s}
+.lamp-face.lit{background:radial-gradient(circle,#fff8b8 0,#f8e68a 35%,#f8fafb 75%);box-shadow:inset 0 0 15px #f2c94c,0 0 18px #f5d44b}
+.lamp-face.lit .lamp-bulb{filter:none;opacity:1;text-shadow:0 0 12px #f5c542}
+.lamp-state{font-size:9px;font-weight:bold}
+.resize-handle,.rotate-handle{position:absolute;width:18px;height:18px;background:#168fe0;border:2px solid white;border-radius:4px;z-index:10;touch-action:none;box-shadow:0 1px 4px #0006}
+.resize-handle.right{right:-9px;top:50%;transform:translateY(-50%);cursor:ew-resize}
+.resize-handle.bottom{bottom:-9px;left:50%;transform:translateX(-50%);cursor:ns-resize}
+.resize-handle.corner{right:-9px;bottom:-9px;cursor:nwse-resize}
+.rotate-handle{left:50%;top:-30px;transform:translateX(-50%);border-radius:50%;cursor:grab;background:#e6a72c}
+.monitor-card{background:#0b1d2c;border:1px solid var(--edge);border-radius:7px;padding:10px;margin-bottom:9px}
+.monitor-card strong{font-size:12px}
+.monitor-card p{font-size:11px;color:var(--muted);margin:6px 0}
+.status{padding:10px;border-radius:7px;font-size:12px;margin-bottom:10px;border:1px solid var(--edge);background:#0b1d2c}
+.status.pass{border-color:var(--green);background:#103d32}
+.status.fail{border-color:var(--red);background:#491f27}
+.status.warn{border-color:#f3bf4c;background:#49391b}
+#log{max-height:180px;overflow:auto;font-size:11px;line-height:1.6;color:#b9ccda}
+#alert{display:none;position:fixed;z-index:50;inset:0;background:#0009;align-items:center;justify-content:center;padding:20px}
+#alert.show{display:flex}
+.alert-box{max-width:470px;width:100%;background:#142a3b;border:2px solid var(--red);border-radius:12px;padding:22px;box-shadow:0 15px 60px #0009;text-align:center}
+.alert-box.pass{border-color:var(--green)}
+.alert-icon{font-size:42px}
+.alert-box h1{font-size:24px;margin:7px 0}
+.alert-box p{font-size:13px;color:#c5d4df;line-height:1.5}
+#alertDetails{text-align:left;font-size:12px;line-height:1.7;padding-left:20px}
+.component.schematic-component .body{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+.pec-symbol{width:100%;height:100%;display:block;overflow:visible}
+.pec-symbol line,.pec-symbol path,.pec-symbol circle,.pec-symbol rect,.pec-symbol polyline{stroke:#142f43;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pec-symbol text{fill:#142f43;stroke:none;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;text-anchor:middle}
+.pec-symbol .symbol-fill{fill:#142f43}
+.pec-symbol .symbol-earth{stroke:#16824d;stroke-width:2.5}
+.schematic-component .name{top:-20px;font-size:10px}
+.schematic-component .pin-label{font-size:8px;background:#e9eef1;border:1px solid #aab9c3;padding:2px 3px}
+.schematic-component .pin{width:16px;height:16px}
+.schematic-panel{width:100%;height:100%;position:relative}
+.schematic-panel svg{width:100%;height:100%}
+.cb-standard-control{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);width:230px;padding:7px;display:flex;align-items:center;justify-content:center;gap:7px;background:#11283b;border:1px solid #31536d;border-radius:6px;z-index:20;color:#eaf4fc;font-size:10px;cursor:default}
+.cb-standard-control button{min-height:27px;padding:4px 12px;font-size:10px}
+.component[data-type="switch1"] .pin-label,.component[data-type="switch3"] .pin-label{z-index:12;background:#f8fbfd;border:1px solid #9aabb7}
+.component[data-type="switch1"] .pin,.component[data-type="switch3"] .pin{width:18px;height:18px}
+.pin-label{max-width:95px}
+.wire{vector-effect:non-scaling-stroke}
+.real-switch{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.real-switch-plate{width:58px;height:72px;background:linear-gradient(145deg,#f8fafb,#cbd3d9);border:2px solid #71818c;border-radius:8px;box-shadow:inset 0 1px 4px #fff,0 3px 6px #0004;display:flex;align-items:center;justify-content:center;position:relative}
+.real-switch-button{width:34px;height:42px;min-height:42px;padding:0;border:2px solid #263d4d;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:white;cursor:pointer;box-shadow:inset 0 2px 3px #ffffff55,0 2px 3px #0005;transition:background .15s,transform .15s}
+.real-switch-button.on{background:linear-gradient(145deg,#28c987,#087a4c);border-color:#075d3c}
+.real-switch-button.off{background:linear-gradient(145deg,#ed6868,#a92323);border-color:#761818}
+.real-switch-button:active{transform:scale(.94)}
+.real-switch-label{position:absolute;font-size:8px;font-weight:bold;color:#344b5b}
+.real-switch-label.top{top:4px}.real-switch-label.bottom{bottom:4px}
+@media(max-width:900px){
+ body{overflow:auto}
+ header{height:auto;min-height:58px;padding:10px;flex-wrap:wrap}
+ header h2{font-size:13px}
+ header .toolbar{width:100%}
+ header .toolbar button{flex:1;font-size:11px}
+ main{height:auto;min-height:calc(100vh - 58px);display:flex;flex-direction:column}
+ aside{padding:10px;border-right:0;border-bottom:1px solid var(--edge)}
+ aside.right{display:block;border-left:0;border-top:1px solid var(--edge)}
+ .palette{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .palette button{min-height:65px;font-size:10px}
+ .center{min-height:500px;height:65vh}
+ .canvas-tools{position:relative;z-index:10}
+ #boardWrap{min-height:400px;padding:8px}
+ #log{max-height:120px}
+}
+@media(max-width:480px){
+ .palette{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .canvas-tools button{flex:1;font-size:11px}
+ .sub{font-size:10px}
+}
+
+/* WELCOME MENU + LEARNING CENTER */
+body.app-hidden{overflow:auto}
+body.app-hidden>header,body.app-hidden>main,body.app-hidden>#alert{display:none!important}
+#welcomeScreen{min-height:100vh;padding:34px clamp(16px,4vw,64px);background:radial-gradient(ellipse at 15% 5%,#174365 0,transparent 38%),radial-gradient(ellipse at 90% 90%,#123a43 0,transparent 36%),#071321;color:#eaf4fc}
+.welcome-wrap{max-width:1240px;margin:0 auto}
+.welcome-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:42px}
+.brand-mark{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em;font-size:13px}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:#163d59;border:1px solid #3d6c8c;display:grid;place-items:center;font-size:22px}
+.welcome-kicker{color:#69c6ef;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800}
+.welcome-hero{max-width:800px;margin-bottom:34px}
+.welcome-hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;margin:12px 0 16px;letter-spacing:-.04em}
+.welcome-hero p{color:#a9bfd0;font-size:16px;line-height:1.7;max-width:720px;margin:0}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.module-card{min-height:178px;text-align:left;padding:20px;background:linear-gradient(145deg,#122b40,#0d2031);border:1px solid #294a63;border-radius:14px;color:#eaf4fc;transition:.18s;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.module-card:hover{transform:translateY(-3px);border-color:#54a9d8;background:linear-gradient(145deg,#183c57,#10283b)}
+.module-icon{width:42px;height:42px;border-radius:10px;background:#1b4968;display:grid;place-items:center;font-size:21px;color:#83d2fa}
+.module-card strong{font-size:16px}.module-card small{font-size:12px;line-height:1.5;color:#9db5c8}
+.welcome-footer{margin-top:28px;color:#718da3;font-size:11px;line-height:1.6}
+#learningScreen{display:none;min-height:100vh;padding:24px clamp(16px,4vw,64px) 50px;background:#081522}
+.learning-wrap{max-width:1120px;margin:0 auto}
+.learning-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;position:sticky;top:0;z-index:30;padding:10px 0;background:#081522}
+.learning-hero{padding:26px;border:1px solid #31536d;border-radius:16px;background:linear-gradient(120deg,#12314a,#0d2031);margin-bottom:18px}
+.learning-hero h1{margin:8px 0;font-size:clamp(25px,4vw,38px)}
+.learning-hero p{color:#b0c4d4;line-height:1.65;margin:0;max-width:850px}
+.learning-section{background:#102638;border:1px solid #29465c;border-radius:12px;padding:18px;margin:14px 0}
+.learning-section h2{font-size:18px;margin:0 0 12px;color:#d8ecf9}
+.learning-section h3{font-size:14px;color:#8bd4fa;margin:14px 0 6px}
+.learning-section p,.learning-section li{font-size:13px;color:#b8cbd9;line-height:1.65}
+.learning-section ul{padding-left:20px;margin:8px 0}
+.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.learning-tile{padding:14px;border:1px solid #31536d;background:#0b1d2c;border-radius:9px}
+.learning-tile b{display:block;color:#e7f4fc;margin-bottom:6px}
+.formula{font-size:20px;font-weight:800;color:#8bd4fa;letter-spacing:.02em;margin:8px 0}
+.calc-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.calc-row label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#9fb6c8}
+.calc-row input{width:130px;background:#081522;border:1px solid #42627a;color:#fff;border-radius:6px;padding:10px;min-height:40px}
+.calc-result{font-size:14px;color:#9ee6c6;font-weight:700;min-height:22px;margin-top:12px}
+.learning-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.learning-note{border-left:3px solid #e0b34e;padding:9px 12px;background:#2b281c;color:#e5d7ac;font-size:12px;line-height:1.6;border-radius:0 6px 6px 0}
+@media(max-width:850px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#welcomeScreen{padding-top:20px}.welcome-top{margin-bottom:30px}.module-grid,.learning-grid{grid-template-columns:1fr}.module-card{min-height:140px}.welcome-hero p{font-size:14px}}
+
+
+/* Unified EIM-style practice simulator boards */
+.basic-sim{margin:22px 0;padding:18px;border:1px solid #31536d;border-radius:14px;background:linear-gradient(145deg,#0d2335,#091a29);box-shadow:0 14px 34px #0003;animation:simEnter .35s ease both}
+.basic-sim h2{margin:0 0 7px;font-size:20px}.basic-sim p{color:#aec3d3;font-size:13px;line-height:1.6}
+.sim-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:14px}
+.sim-palette,.sim-workspace{background:#102638;border:1px solid #29465c;border-radius:10px;padding:12px;min-width:0}
+.sim-palette h3,.sim-workspace h3{margin:0 0 10px;color:#d9edf9;font-size:13px}
+.sim-palette button{display:block;width:100%;margin:6px 0;text-align:left;font-size:11px;transition:transform .15s,border-color .15s}
+.sim-palette button:hover{transform:translateX(2px)}
+.sim-modebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 9px}
+.sim-modebar .mode-choice{display:flex;gap:5px}.sim-modebar button{font-size:11px;padding:7px 11px}.sim-modebar button.active{background:#1b668e;border-color:#63bce9;color:#fff;box-shadow:0 0 0 2px #63bce933}
+.sim-board{height:540px;min-height:360px;position:relative;overflow:auto;border:2px solid #7892a5;border-radius:8px;background-color:#e9eef1;background-image:linear-gradient(#d5dde3 1px,transparent 1px),linear-gradient(90deg,#d5dde3 1px,transparent 1px);background-size:20px 20px;touch-action:pan-x pan-y}
+.sim-board.schematic-view{background-color:#f4f6f7;background-image:linear-gradient(#dce3e8 1px,transparent 1px),linear-gradient(90deg,#dce3e8 1px,transparent 1px);border-color:#8799a5}
+.sim-board.realistic-view{background-color:#172330;background-image:linear-gradient(#253746 1px,transparent 1px),linear-gradient(90deg,#253746 1px,transparent 1px);border-color:#526d80}
+.sim-board-inner{isolation:isolate}
+.sim-board.realistic-view .sim-device{background:linear-gradient(145deg,#566a79,#273947 70%);color:#f0f6fa;border:2px solid #91a6b5;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff35,0 5px 10px #0007}
+.sim-board.realistic-view .sim-device small{color:#d3e1e9}.sim-board.realistic-view .sim-device:after{content:'';position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:#66dfa0;box-shadow:0 0 7px #66dfa088}.sim-board.realistic-view .sim-device.selected{border-color:#ffc44d;outline:3px solid #ffc44d55}.sim-board.realistic-view .sim-device.connected{background:linear-gradient(145deg,#28785f,#174b42);border-color:#65d5a9}
+.sim-board.realistic-view .sim-device .sim-port{background:#f5c34c;border-color:#172b38;box-shadow:0 0 0 2px #ffffff55}
+.sim-board.schematic-view .sim-device{background:#fff;color:#102a3b;border:1.5px solid #243f51;border-radius:2px;box-shadow:none;min-height:76px}
+.sim-board.schematic-view .sim-device small{color:#304e61}.sim-board.schematic-view .sim-device:before{content:attr(data-symbol);font-size:22px;line-height:22px;font-family:Arial,sans-serif;font-weight:700;color:#152f40}
+.sim-board.schematic-view .sim-device .sim-port{width:10px;height:10px;background:#fff;border:1.5px solid #152f40;box-shadow:none}
+.sim-board.schematic-view .sim-board-wires path{stroke:#152f40;stroke-width:2.5;filter:none}.sim-board.realistic-view .sim-board-wires path{stroke:#efb84b;stroke-width:5;filter:drop-shadow(0 2px 2px #0008)}
+.sim-board-inner{position:relative;width:1200px;height:700px;transform-origin:top left}
+.sim-board-wires{position:absolute;inset:0;width:1200px;height:700px;pointer-events:none;overflow:visible}
+.sim-board-wires path{fill:none;stroke:#277cba;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0004)}
+.sim-device{position:absolute;width:142px;min-height:82px;padding:10px 8px;background:#f8fafb;color:#173247;border:2px solid #526d80;border-radius:7px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:grab;font-size:11px;box-shadow:0 3px 7px #0003;user-select:none;touch-action:none;transition:box-shadow .15s,border-color .15s}
+.sim-device:active{cursor:grabbing}.sim-device small{color:#496274;font-size:9px}.sim-device.selected{outline:3px solid #e4a72e;border-color:#c98716;z-index:5}.sim-device.connected{border-color:#20a878;background:#e3f6ed}.sim-device .sim-port{position:absolute;right:-8px;top:50%;width:14px;height:14px;transform:translateY(-50%);border:2px solid #18364b;border-radius:50%;background:#f1c64e}.sim-device .sim-port.left{right:auto;left:-8px}
+.sim-links{margin-top:10px;font-size:11px;color:#a9c0d0;line-height:1.6;min-height:24px}
+.sim-controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.sim-status{padding:10px;margin-top:10px;border:1px solid #42627a;border-radius:7px;background:#091a28;color:#c5d8e5;font-size:12px;line-height:1.6;white-space:pre-line}.sim-status.pass{border-color:#22c98b;color:#a9f0d0}.sim-status.fail{border-color:#ef6666;color:#ffc0c0}
+.sim-instructions{font-size:11px;color:#9db5c8;margin:7px 0 10px;line-height:1.5}
+@keyframes simEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hubFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#welcomeScreen .welcome-wrap,#learningScreen .learning-wrap{animation:hubFade .42s ease both}.module-card{will-change:transform}
+@media(max-width:760px){.sim-layout{grid-template-columns:1fr}.sim-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.sim-palette h3{grid-column:1/-1}.sim-palette button{margin:0}.sim-board{height:430px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+button:focus-visible,.module-card:focus-visible{outline:3px solid #79cfff;outline-offset:2px}
+
+/* ==========================================================
+   HUB ANIMATION SUITE — WELCOME + ALL TRAINING SIMULATORS
+   ========================================================== */
+:root{--hub-cyan:#38bdf8;--hub-glow:rgba(56,189,248,.28)}
+@keyframes hubFadeIn{from{opacity:0;filter:blur(7px)}to{opacity:1;filter:blur(0)}}
+@keyframes hubTitleIn{0%{opacity:0;transform:translateY(-24px) scale(.94)}70%{transform:translateY(3px) scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes hubCardIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes hubBoardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes hubSpin{to{transform:rotate(360deg)}}
+@keyframes hubPulse{50%{opacity:.48}}
+@keyframes hubShake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes hubSuccess{0%{opacity:0;transform:scale(.94)}70%{transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
+#hubLoadingOverlay{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:rgba(5,15,27,.96);color:#eaf4fc;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+#hubLoadingOverlay.active{opacity:1;visibility:visible}
+#hubLoadingOverlay .hub-loader{width:54px;height:54px;border:4px solid #24445c;border-top-color:var(--hub-cyan);border-radius:50%;animation:hubSpin .8s linear infinite;box-shadow:0 0 24px var(--hub-glow)}
+#hubLoadingOverlay .hub-loading-text{font-size:11px;letter-spacing:2.5px;color:var(--hub-cyan);animation:hubPulse 1.2s ease infinite}
+#hubLoadingOverlay .hub-loading-sub{font-size:11px;color:#9bb1c3}
+#welcomeScreen.hub-screen-enter,#learningScreen.hub-screen-enter{animation:hubFadeIn .65s ease both}
+#welcomeScreen .welcome-hero h1,#welcomeScreen .welcome-title{animation:hubTitleIn .85s cubic-bezier(.2,.8,.2,1) both}
+#welcomeScreen .module-card,#welcomeScreen .learning-card,#welcomeScreen .menu-card{animation:hubCardIn .55s ease both}
+#welcomeScreen .module-card:nth-child(1),#welcomeScreen .learning-card:nth-child(1){animation-delay:.08s}
+#welcomeScreen .module-card:nth-child(2),#welcomeScreen .learning-card:nth-child(2){animation-delay:.15s}
+#welcomeScreen .module-card:nth-child(3),#welcomeScreen .learning-card:nth-child(3){animation-delay:.22s}
+#welcomeScreen .module-card:nth-child(4),#welcomeScreen .learning-card:nth-child(4){animation-delay:.29s}
+#welcomeScreen .module-card:nth-child(5),#welcomeScreen .learning-card:nth-child(5){animation-delay:.36s}
+.module-card,.learning-card,.menu-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.module-card:hover,.learning-card:hover,.menu-card:hover{transform:translateY(-5px);border-color:var(--hub-cyan);box-shadow:0 10px 28px var(--hub-glow)}
+#boardWrap,#board,.sim-board,.sim-workspace,.learning-section,.monitor-card,.sim-palette{animation:hubBoardIn .42s ease both}
+#boardWrap{will-change:opacity}
+.component,.sim-device,.pin,.wire{transition:filter .18s ease}
+.component.selected,.sim-device.selected{filter:drop-shadow(0 0 7px rgba(56,189,248,.65))}
+.sim-board.schematic-view .sim-device{transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
+.sim-board.realistic-view .sim-device{transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .2s ease}
+.view-switch-animation{animation:hubBoardIn .38s ease both}
+.hub-panel-enter{animation:hubBoardIn .38s ease both}
+.hub-result-pass{animation:hubSuccess .4s ease both}
+.hub-result-fail{animation:hubShake .35s ease both}
+button:focus-visible{outline:2px solid var(--hub-cyan);outline-offset:3px}
+button:active{transform:scale(.975)}
+@media(max-width:700px){.module-card:hover,.learning-card:hover,.menu-card:hover{transform:none}#hubLoadingOverlay .hub-loader{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+
+/* ============================================================
+   GLASS UI MOBILE EDITION — responsive presentation layer
+   Original simulator markup, electrical rules and interactions
+   are retained above; these rules improve touch and small screens.
+   ============================================================ */
+:root{
+ --glass-bg:rgba(13,31,49,.72);--glass-panel:rgba(20,48,70,.68);
+ --glass-edge:rgba(170,211,239,.22);--glass-highlight:rgba(255,255,255,.10);
+ --glass-shadow:0 18px 48px rgba(0,0,0,.28);--glass-blur:18px;
+ --safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);
+ --safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);
+}
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{
+ min-height:100dvh;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+ background:radial-gradient(ellipse at 12% 0%,rgba(49,130,180,.22),transparent 42%),
+ radial-gradient(ellipse at 90% 90%,rgba(40,110,150,.18),transparent 45%),var(--bg);
+}
+button,select,input,textarea{font:inherit;}
+button,select{min-height:44px;border-radius:12px;border-color:var(--glass-edge);
+ background:linear-gradient(145deg,rgba(43,83,112,.88),rgba(19,48,72,.88));
+ box-shadow:inset 0 1px 0 var(--glass-highlight);}
+button:active{transform:translateY(1px);filter:brightness(1.15);}
+:focus-visible{outline:2px solid #80d4ff;outline-offset:3px;}
+/* Frosted surfaces for existing panels and cards. */
+header,.header,.topbar,.toolbar,.panel,.card,.modal,.menu,.sidebar,
+.learning-section,.basic-sim,.sim-board,.simulator-panel,.control-panel{
+ background-color:var(--glass-bg);border-color:var(--glass-edge);
+ box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+}
+.panel,.card,.modal,.menu,.sidebar,.learning-section,.simulator-panel,.control-panel{
+ -webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));
+}
+img,svg,canvas{max-width:100%;}
+input,select,textarea{max-width:100%;font-size:16px;}
+/* Keep wide electrical boards usable: pan/zoom instead of shrinking pins. */
+.sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{
+ max-width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+.sim-board svg,.board-wrap svg,.workspace svg{touch-action:pan-x pan-y pinch-zoom;}
+@media(max-width:900px){
+ body{overflow:auto;}
+ .app,.app-layout,.main-layout,.hub-layout{width:100%;max-width:100%;}
+ .sidebar{max-width:100%;}
+ .toolbar,.topbar,.header{flex-wrap:wrap;gap:8px;}
+ .toolbar button,.topbar button{flex:0 0 auto;}
+ .sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{
+  overflow:auto;max-height:72dvh;touch-action:pan-x pan-y pinch-zoom;
+ }
+}
+@media(max-width:600px){
+ body{font-size:14px;overflow-y:auto;}
+ h1{font-size:clamp(1.35rem,6vw,1.9rem);}
+ h2{font-size:clamp(1.12rem,4.8vw,1.45rem);}
+ .container,.main,.content,.page,.screen,.hub-screen{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:12px!important;padding-right:12px!important;}
+ .grid,.cards,.module-grid,.simulator-grid,.learning-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+ .toolbar,.controls,.button-row,.actions{display:flex;flex-wrap:wrap;gap:8px;}
+ .toolbar button,.controls button,.button-row button,.actions button{flex:1 1 auto;min-width:100px;}
+ .panel,.card,.modal,.learning-section,.simulator-panel,.control-panel{border-radius:16px;}
+ .sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{max-height:68dvh;}
+}
+@media(max-width:380px){
+ .grid,.cards,.module-grid,.simulator-grid,.learning-grid{grid-template-columns:1fr!important;}
+ button,select{padding:9px 10px;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{overflow:auto;}
+ .sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{max-height:78dvh;}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
+
+
+/* Keep conductor selection on the simulator board, not in the center taskbar. */
+.board-wire-tools.canvas-tools{top:10px;bottom:auto;left:10px;right:10px;width:max-content;max-width:calc(100% - 20px);max-height:none;overflow:visible;padding:7px 9px;z-index:120}
+.board-wire-tools .tool-group{border-right:0;padding-right:0}
+@media(max-width:760px){.board-wire-tools.canvas-tools{top:6px;left:6px;right:6px;width:max-content;max-width:calc(100% - 12px);padding:6px}.board-wire-tools .tool-caption:last-child{display:none}}
+
+/* BOARD-LEVEL QUICK ACCESS TOOLBARS */
+.canvas-tools{position:absolute;left:10px;right:10px;bottom:10px;z-index:100;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(8,25,40,.97);border:1px solid #5b829c;border-radius:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px #0008;margin:0;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.canvas-tools .tool-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-right:7px;border-right:1px solid #35566d}
+.canvas-tools .tool-group:last-of-type{border-right:0}
+.canvas-tools .tool-caption{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
+.canvas-tools button{min-height:36px;padding:7px 10px;font-size:11px;white-space:nowrap}
+.canvas-tools .wire-tool.active{outline:2px solid #fff;box-shadow:0 0 0 3px #168fe066}
+.canvas-tools .wire-tool.line{border-color:#ef5050;background:#702d35}.canvas-tools .wire-tool.neutral{border-color:#399cff;background:#174b78}.canvas-tools .wire-tool.ground{border-color:#22c98b;background:#14533f}
+#wireHint{flex:1;min-width:145px;padding:4px 8px;border-radius:6px;background:#102d42;color:#c4d9e8}
+#boardWrap{padding-top:8px}
+#board>#wires{position:absolute;inset:0;z-index:1;}
+.sim-board>.sim-quick-tools{width:max-content;max-width:calc(100% - 16px);margin:8px;}
+.sim-quick-tools{position:sticky;top:8px;left:8px;z-index:80;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px;margin:0 0 9px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:9px;backdrop-filter:blur(12px);box-shadow:0 4px 14px #0004}
+.sim-quick-tools .tool-caption{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
+.sim-quick-tools button{font-size:11px;min-height:35px;padding:7px 10px}
+.sim-quick-tools .mode-choice{display:flex;gap:5px;margin-left:auto}
+.sim-quick-tools .mode-choice button.active{background:#1b668e;border-color:#63bce9}
+@media(max-width:760px){
+ .canvas-tools{left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));max-height:40dvh;padding:7px;gap:5px;border-radius:12px}
+ .canvas-tools .tool-group{border-right:0;padding-right:0;flex:1 1 100%;display:flex;flex-wrap:wrap}
+ .canvas-tools .tool-caption{display:none}
+ .canvas-tools button{flex:1 1 auto;min-width:74px;min-height:42px;font-size:11px;padding:7px}
+ #wireHint{order:10;flex-basis:100%;min-width:0;font-size:10px}
+ .sim-quick-tools{top:6px;left:6px;max-width:calc(100% - 12px);padding:7px;gap:5px;background:rgba(8,25,40,.97);box-shadow:0 6px 18px #0008}
+ .sim-quick-tools button{flex:1 1 auto;min-width:105px;min-height:42px;font-size:11px}
+ .sim-quick-tools .mode-choice{margin-left:0;flex-basis:100%}
+ .sim-quick-tools .mode-choice button{min-width:0}
+}
+
+
+/* PLC INDUSTRIAL WIRING + LADDER LAB */
+.plc-lab{display:grid;gap:12px;margin-top:14px;color:#e5f1f8}
+.plc-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px;background:#071725;border:1px solid #35536a;border-radius:10px;position:sticky;top:6px;z-index:20}
+.plc-toolbar button{font-size:11px;min-height:34px}
+.plc-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:12px;align-items:start}
+.plc-panel{background:#0b1e2d;border:1px solid #29475c;border-radius:11px;padding:12px;min-width:0;box-shadow:0 8px 20px #0002}
+.plc-panel h3{margin:0 0 9px;font-size:12px;letter-spacing:.08em;color:#bcd5e5}
+.plc-field-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.plc-field-palette button{font-size:10px;padding:8px 5px;min-height:38px}
+.plc-board{position:relative;min-height:520px;overflow:auto;border:1px solid #456277;border-radius:8px;background-color:#dfe7eb;background-image:linear-gradient(#cbd6dc 1px,transparent 1px),linear-gradient(90deg,#cbd6dc 1px,transparent 1px);background-size:20px 20px;touch-action:pan-x pan-y}
+.plc-board-inner{position:relative;width:1120px;height:620px}
+.plc-wires{position:absolute;inset:0;width:1120px;height:620px;pointer-events:none;z-index:1}
+.plc-wire{fill:none;stroke:#d43e3e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0005)}
+.plc-wire.n{stroke:#287fc3}.plc-wire.g{stroke:#15965e}.plc-wire.signal{stroke:#e0a326;stroke-width:3}
+.plc-device{position:absolute;z-index:2;width:154px;min-height:96px;border:2px solid #344d5e;border-radius:7px;background:linear-gradient(145deg,#f7fafb,#cbd6dc);color:#172d3c;box-shadow:0 5px 10px #0004;user-select:none;touch-action:none}
+.plc-device.cpu{width:230px;min-height:188px;background:linear-gradient(145deg,#d7e3e9,#899eaa);border:3px solid #344d5e}
+.plc-device.psu{background:linear-gradient(145deg,#e9eff1,#9eafb8)}
+.plc-device .plc-dev-head{font-size:11px;font-weight:900;padding:7px 8px;background:#263f50;color:#fff;border-radius:3px 3px 0 0;display:flex;justify-content:space-between;gap:5px}
+.plc-device .plc-dev-body{font-size:9px;padding:7px 8px;color:#1c3748}
+.plc-device .plc-led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#54636b;margin-left:4px}
+.plc-device .plc-led.on{background:#22c879;box-shadow:0 0 8px #22c879}
+.plc-terminal{position:absolute;z-index:5;min-width:30px;height:22px;padding:2px 3px;border:1px solid #273f50;border-radius:3px;background:#f4c64c;color:#142c3b;font-size:8px;font-weight:900;cursor:crosshair;box-shadow:0 1px 3px #0005;white-space:nowrap}
+.plc-terminal:hover,.plc-terminal.pending{outline:2px solid #168fe0}
+.plc-terminal.left{left:-13px;transform:translateX(-100%)}.plc-terminal.right{right:-13px;transform:translateX(100%)}
+.plc-terminal.top{top:-13px;transform:translateY(-100%)}.plc-terminal.bottom{bottom:-13px;transform:translateY(100%)}
+.plc-device .plc-terminal{top:50%;transform:translateY(-50%)}.plc-device .plc-terminal.left{left:-15px;transform:translate(-100%,-50%)}.plc-device .plc-terminal.right{right:-15px;transform:translate(100%,-50%)}
+.plc-device.cpu .plc-terminal{min-width:33px;font-size:8px}.plc-device .plc-terminal.connected{background:#54d69b}
+.plc-io-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.plc-io-card{background:#102a3d;border:1px solid #31536a;border-radius:7px;padding:8px;font-size:10px}.plc-io-card strong{display:block;color:#bfe4f5;font-size:10px}.plc-io-state{font-size:16px;font-weight:900;color:#e6b94d}
+.plc-logic{background:#081724;border:1px solid #35556d;border-radius:8px;padding:10px;overflow:auto}
+.plc-rung{display:grid;grid-template-columns:34px minmax(0,1fr) 100px;align-items:center;gap:7px;min-width:460px;padding:12px 5px;border-bottom:1px solid #243d50}
+.plc-rung-no{font-size:10px;color:#89a9bd}.plc-rung-flow{display:flex;align-items:center;gap:5px;min-height:52px;border-top:2px solid #91a9b8;border-bottom:2px solid #91a9b8;padding:5px;position:relative}
+.plc-rung-flow:before,.plc-rung-flow:after{content:'';position:absolute;top:-7px;bottom:-7px;width:3px;background:#91a9b8}.plc-rung-flow:before{left:0}.plc-rung-flow:after{right:0}
+.plc-instruction{min-width:78px;padding:6px 4px;border:1px solid #66869a;border-radius:4px;background:#183247;text-align:center;color:#e6f3fa;font-size:9px;position:relative}
+.plc-instruction .sym{display:block;font-size:19px;font-weight:900;color:#e8c15e}.plc-instruction small{display:block;color:#9bb8c9;font-size:8px}
+.plc-instruction.active{border-color:#3be29a;box-shadow:0 0 0 2px #3be29a44;color:#b9ffdc}.plc-coil{margin-left:auto;min-width:74px;border:2px solid #9cb3c1;border-radius:50%;padding:8px 4px;text-align:center;font-weight:900}
+.plc-rung select{width:100%;font-size:10px;background:#102b40;color:#e5f1f8;border:1px solid #49677c;border-radius:5px;padding:5px}
+.plc-ladder-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.plc-ladder-controls button{font-size:10px;padding:7px 9px}
+.plc-control-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.plc-control{padding:9px;background:linear-gradient(145deg,#263e50,#102637);border:1px solid #537084;border-radius:7px;text-align:center}
+.plc-control button{width:100%;min-height:43px;font-weight:900;font-size:11px}
+.plc-control small{display:block;margin-top:5px;color:#a9c1d1;font-size:9px}
+.plc-motor{height:72px;border:2px solid #728b9b;border-radius:8px;background:linear-gradient(145deg,#344e61,#12283a);display:grid;place-items:center;color:#dceaf2;font-size:12px;font-weight:900;margin-top:8px}
+.plc-motor.running{border-color:#37d88e;color:#9dffd0;box-shadow:0 0 18px #26d88944}.plc-motor .rotor{display:inline-block;font-size:22px;margin-right:8px}
+.plc-monitor{margin-top:9px;padding:9px;border:1px solid #31536a;border-radius:7px;background:#06131e;font:10px/1.55 ui-monospace,monospace;color:#a9d2e5;white-space:pre-wrap;min-height:58px}
+.plc-status{padding:9px;border-radius:7px;background:#132d40;border:1px solid #35566d;color:#c5dce9;font-size:10px;white-space:pre-wrap;margin-top:9px}.plc-status.pass{border-color:#249c6b;color:#9cf2c4}.plc-status.fail{border-color:#b64d4d;color:#ffc0c0}
+.plc-tag-table{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}.plc-tag-table th,.plc-tag-table td{padding:6px;border-bottom:1px solid #29485e;text-align:left}.plc-tag-table th{color:#9db9ca}
+@media(max-width:900px){.plc-grid{grid-template-columns:1fr}.plc-board{min-height:440px}.plc-io-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.plc-field-palette{grid-template-columns:repeat(2,minmax(0,1fr))}.plc-toolbar{position:relative}.plc-board{min-height:390px}.plc-rung{min-width:440px}}
+
+
+/* IEC SCHEMATIC + PROFESSIONAL LADDER WORKSPACE */
+.plc-toolbar .plc-mode-btn{border-color:#3e9cc7;color:#bdeaff}
+.plc-board.schematic{background-color:#f4f7f8;background-image:linear-gradient(#e5ebee 1px,transparent 1px),linear-gradient(90deg,#e5ebee 1px,transparent 1px);background-size:18px 18px}
+.plc-board.schematic .plc-device{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#102536!important;width:164px;min-height:102px}
+.plc-board.schematic .plc-device.cpu{width:230px;min-height:188px}
+.plc-board.schematic .plc-dev-head{background:#eaf0f3!important;color:#102536!important;border:2px solid #263d4c;border-bottom:0;border-radius:0;font-family:ui-monospace,monospace;justify-content:center;text-align:center}
+.plc-board.schematic .plc-dev-body{background:#fff;border:2px solid #263d4c;border-top:1px dashed #81939d;min-height:45px;text-align:center;font:10px/1.4 ui-monospace,monospace;color:#172d3c}
+.plc-board.schematic .plc-terminal{background:#fff;border:1.5px solid #142c3b;color:#142c3b;border-radius:50%;min-width:24px;height:24px;box-shadow:none;font:9px ui-monospace,monospace}
+.plc-board.schematic .plc-wire{stroke-width:2.5;filter:none}
+.plc-board.schematic .plc-wire.signal{stroke:#172d3c}
+.plc-board.schematic .plc-device .plc-led{display:none}
+.plc-ladder-workspace{background:#f4f7f8;color:#122b3b;border:1px solid #8ea5b1;border-radius:7px;padding:10px;overflow:auto}
+.plc-ladder-toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.plc-ladder-toolbar button{font-size:10px;padding:6px 8px}
+.plc-iec-rung{display:grid;grid-template-columns:34px minmax(560px,1fr);gap:8px;align-items:stretch;padding:12px 5px;border-bottom:1px solid #c6d2d8}
+.plc-iec-no{font:11px ui-monospace,monospace;color:#536d7b;padding-top:10px}
+.plc-iec-rails{position:relative;display:flex;align-items:center;gap:0;min-height:76px;border-left:3px solid #1d3442;border-right:3px solid #1d3442;padding:7px 10px}
+.plc-iec-rails:before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#1d3442;z-index:0}
+.plc-iec-block{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:88px;max-width:115px;min-height:62px;padding:4px;background:#f4f7f8}
+.plc-iec-symbol{font: bold 22px/1.1 ui-monospace,monospace;white-space:nowrap;color:#142d3b;background:#f4f7f8;padding:0 3px}
+.plc-iec-block small{font:9px ui-monospace,monospace;color:#294657;text-align:center}
+.plc-iec-block select{width:100%;max-width:112px;background:#fff;color:#173244;border:1px solid #90a5b0;border-radius:3px;font:9px ui-monospace,monospace;padding:3px}
+.plc-iec-block.active .plc-iec-symbol{color:#087a48;text-shadow:0 0 7px #30c982}
+.plc-iec-coil{margin-left:auto;min-width:100px}
+.plc-iec-branch{position:absolute;left:10%;right:42%;top:8px;height:calc(100% - 16px);border:2px solid #1d3442;border-left:0;border-radius:0 5px 5px 0;pointer-events:none;opacity:.7}
+.plc-instruction-palette{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.plc-instruction-palette button{font-size:10px;padding:6px 8px}
+.plc-instruction-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:9px}
+.plc-function-card{border:1px solid #9eb0b9;background:#fff;border-radius:5px;padding:8px;color:#1b3443;font:10px ui-monospace,monospace}
+.plc-function-card strong{display:block;font-size:11px;margin-bottom:4px}
+.plc-function-card input{width:55px;padding:3px;font:10px ui-monospace,monospace}
+.plc-function-card .state{font-weight:900;color:#087a48}
+@media(max-width:520px){.plc-iec-rung{grid-template-columns:25px minmax(560px,1fr)}.plc-ladder-workspace{padding:6px}}
+
+
+/* Unified mobile simulator tool menus and board-first responsive layout */
+.mobile-tool-menu{display:flex;align-items:center;gap:7px;position:sticky;top:0;z-index:120;padding:8px;margin:8px 0;background:rgba(7,22,35,.96);border:1px solid #42627a;border-radius:10px;box-shadow:0 7px 18px #0005;backdrop-filter:blur(14px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.mobile-tool-menu .menu-label{font-size:9px;letter-spacing:.08em;font-weight:900;color:#9fc0d4;white-space:nowrap;padding:0 4px}
+.mobile-tool-menu button{flex:0 0 auto;min-height:38px;padding:7px 11px;font-size:11px;white-space:nowrap}
+.mobile-tool-menu button.active{background:#167cbf;border-color:#63bce9}
+.mobile-tool-menu .menu-spacer{flex:1 0 4px}
+.sim-board,.plc-board,#boardWrap{scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sim-board-inner,.plc-board-inner,#board{transform-origin:top left}
+@media(max-width:760px){
+ body{overflow:auto!important;min-height:100%;}
+ #learningScreen{padding:10px 9px 84px!important;min-height:100dvh;overflow:visible!important}
+ #learningScreen .learning-wrap{width:100%;max-width:100%;margin:0 auto}
+ .basic-sim{width:100%;min-width:0}
+ .basic-sim h2{font-size:18px;line-height:1.2;margin:8px 2px}
+ .basic-sim>p{font-size:11px;line-height:1.4;margin:4px 2px 8px}
+ .sim-layout{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:8px!important}
+ .sim-workspace{order:0;width:100%;padding:9px!important}
+ .sim-palette{order:1;width:100%;padding:9px!important}
+ .sim-palette h3{margin-bottom:7px}
+ .sim-palette button{display:inline-flex!important;width:auto!important;max-width:calc(50% - 7px);min-height:42px;margin:3px!important;vertical-align:top;white-space:normal;text-align:center;justify-content:center}
+ .sim-board{height:clamp(300px,58dvh,560px)!important;min-height:300px!important;width:100%;}
+ .sim-board>.sim-quick-tools{position:sticky;top:5px;max-width:calc(100% - 12px);width:max-content;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .sim-quick-tools .mode-choice{margin-left:0;flex:0 0 auto}
+ .sim-instructions{font-size:10px;line-height:1.35}
+ .sim-links,.sim-status{font-size:10px}
+ .plc-lab{gap:8px!important;margin-top:8px!important}
+ .plc-toolbar{display:none!important}
+ .plc-toolbar>*{flex:0 0 auto}
+ .plc-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .plc-panel{padding:9px!important}
+ .plc-board{height:clamp(300px,55dvh,520px)!important;min-height:300px!important;width:100%;}
+ .plc-field-palette{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .plc-field-palette button{min-height:40px;padding:6px 4px;font-size:10px}
+ .plc-ladder-workspace{padding:6px!important}
+ .plc-ladder-toolbar{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;padding-bottom:5px;-webkit-overflow-scrolling:touch}
+ .plc-ladder-toolbar button{flex:0 0 auto}
+ .plc-iec-rung{grid-template-columns:25px minmax(560px,1fr)!important}
+ .plc-io-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mobile-tool-menu{top:0;margin:6px 0}
+ header{position:sticky;top:0;z-index:150}
+}
+@media(min-width:761px) and (max-width:1050px){.sim-layout{grid-template-columns:180px minmax(0,1fr)}.plc-grid{grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)}}
+
+
+/* Collapsible EIM side panels and auto-hiding board toolbar */
+.panel-fold{border:1px solid #31536d;border-radius:9px;background:#0d2132;padding:0 9px 9px}
+.panel-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 2px;color:#c4d9e8;font-size:12px;font-weight:800;letter-spacing:.35px;user-select:none}
+.panel-fold>summary::-webkit-details-marker{display:none}
+.panel-fold>summary:after{content:'▾';color:#65c9f2;font-size:15px;transition:transform .18s}
+.panel-fold:not([open])>summary:after{transform:rotate(-90deg)}
+.fold-hint{margin-left:auto;color:#7898ad;font-size:9px;font-weight:400;letter-spacing:0}
+.panel-fold .palette{padding-top:3px}
+.canvas-tools{transition:transform .16s ease,opacity .12s ease;transform-origin:top center;will-change:transform;touch-action:manipulation}
+.canvas-tools button,.toolbar-reveal,.toolbar-auto-btn{touch-action:manipulation;cursor:pointer; -webkit-t-tap-highlight-color:transparent}
+.canvas-tools.toolbar-auto-hidden{opacity:0;transform:translateY(calc(-100% - 18px));pointer-events:none}
+.toolbar-reveal{display:none;position:fixed;z-index:500;top:62px;left:50%;transform:translateX(-50%);border-radius:0 0 10px 10px;padding:5px 18px;min-height:30px;background:#123b56;border-color:#4d8eaf;box-shadow:0 5px 18px #0007;font-size:11px}
+.toolbar-reveal.visible{display:block}
+.toolbar-auto-btn{background:#174a3e;border-color:#26785f;font-size:10px;padding:6px 9px;min-height:30px}
+@media(max-width:760px){.panel-fold{padding-left:7px;padding-right:7px}.panel-fold>summary{min-height:42px}.toolbar-reveal{top:60px}.canvas-tools{position:sticky;top:0;z-index:80}}
+
+
+
+/* Dynamic taskbar dock */
+.eim-taskbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(112,190,230,.42);border-radius:18px;background:linear-gradient(135deg,rgba(13,35,54,.96),rgba(5,16,29,.94));box-shadow:0 12px 34px #0009, inset 0 1px #ffffff18;backdrop-filter:blur(18px);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.eim-taskbar::-webkit-scrollbar{display:none}
+.dock-hint{position:sticky;bottom:82px;text-align:center;opacity:.8;padding:3px 6px}
+#boardWrap{padding-bottom:78px}
+.eim-taskbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:66px;min-height:52px;padding:6px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:#d7edfb;font-size:10px;white-space:nowrap;touch-action:manipulation}
+.eim-taskbar button .dock-icon{font-size:19px;line-height:20px}
+.eim-taskbar button:hover,.eim-taskbar button.active{background:linear-gradient(135deg,#17496a,#12334b);border-color:#4b9ac4;color:#fff;box-shadow:0 3px 12px #0005}
+.eim-taskbar .dock-separator{height:34px;width:1px;background:#55758a;margin:0 2px;flex:0 0 1px}
+body{padding-bottom:76px}
+@media(max-width:760px){.eim-taskbar{bottom:7px;gap:3px;padding:6px;border-radius:15px;width:max-content;max-width:calc(100vw - 12px)}.eim-taskbar button{min-width:58px;min-height:48px;font-size:9px;padding:5px 6px}.eim-taskbar button .dock-icon{font-size:17px}.toolbar-reveal{top:60px}}
+@media(orientation:landscape) and (max-height:520px){.eim-taskbar{bottom:5px;padding:4px 7px}.eim-taskbar button{min-height:40px;min-width:62px}.eim-taskbar button .dock-icon{font-size:15px}}
+
+/* Mobile landscape orientation guidance */
+#landscapePrompt{display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,10,18,.94);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px;text-align:center;color:#eaf6ff}
+#landscapePrompt.visible{display:flex}
+#landscapePrompt .prompt-card{width:min(420px,100%);border:1px solid #39718f;border-radius:20px;padding:26px 22px;background:linear-gradient(145deg,#102b40,#071725);box-shadow:0 20px 70px #0009}
+#landscapePrompt .rotate-icon{font-size:48px;line-height:1;margin-bottom:16px;display:inline-block;animation:rotatePhoneHint 2.4s ease-in-out infinite}
+#landscapePrompt h2{font-size:21px;margin:0 0 10px;color:#fff}
+#landscapePrompt p{font-size:13px;line-height:1.55;color:#b9d0df;margin:0 0 18px}
+#landscapePrompt button{min-height:42px;padding:10px 16px;border-radius:9px;font-weight:800}
+#landscapePrompt .continue-portrait{display:block;margin:12px auto 0;background:transparent;border:0;color:#8eabba;font-size:11px;text-decoration:underline}
+@keyframes rotatePhoneHint{0%,15%{transform:rotate(0)}45%,75%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+@media (orientation:landscape),(min-width:761px){#landscapePrompt{display:none!important}}
+@media(prefers-reduced-motion:reduce){#landscapePrompt .rotate-icon{animation:none}}
+
+
+
+/* Full-screen board workspace: panels float over the board only when requested. */
+html,body{width:100%;height:100%;min-height:0}
+body:not(.app-hidden){display:flex;flex-direction:column;overflow:hidden}
+body:not(.app-hidden)>header{flex:0 0 58px}
+body:not(.app-hidden)>main{flex:1 1 auto;height:auto!important;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);overflow:hidden;position:relative}
+main>.center{grid-column:1;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.center>.eim-taskbar{flex:0 0 auto;position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);align-self:center;margin:0;z-index:9000;max-width:calc(100vw - 18px)}
+.center>.dock-hint{flex:0 0 auto;margin:5px 10px 0}
+#boardWrap{display:block;flex:1 1 0%;height:auto!important;min-height:0!important;max-height:none!important;width:100%;padding:4px 4px 82px!important;overflow:auto;overscroll-behavior:contain;position:relative;background:radial-gradient(ellipse at center,#172d40 0%,#0a1a28 72%)}
+#board{margin:0;flex:none;max-width:none;box-shadow:0 10px 32px #0005}
+main>aside{display:none!important;position:fixed;z-index:8500;top:68px;bottom:82px;left:12px;width:min(320px,calc(100vw - 24px));max-height:none;background:#102638;border:1px solid #4b7189;border-radius:13px;box-shadow:0 14px 42px #000b;padding:12px;overflow:auto}
+main>aside.right{left:auto;right:12px;width:min(290px,calc(100vw - 24px))}
+main>aside.mobile-panel-open{display:block!important}
+/* Landscape phones: board gets the full usable screen; panels open as overlays from taskbar. */
+@media(max-width:760px){
+ body:not(.app-hidden)>header{flex-basis:48px;height:48px;padding:0 9px}
+ body:not(.app-hidden)>main{height:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ main>.center{grid-column:1;grid-row:1;width:100%;height:100%;min-height:0}
+ .center>.eim-taskbar{bottom:max(6px,env(safe-area-inset-bottom));max-width:calc(100vw - 12px)}
+ .center>.dock-hint{display:none}
+ #boardWrap{height:100%!important;min-height:0!important;max-height:none!important;padding:2px 2px 68px!important}
+ main>aside{top:54px;bottom:68px;left:8px;width:min(310px,calc(100vw - 16px));padding:10px}
+ main>aside.right{left:auto;right:8px;width:min(280px,calc(100vw - 16px))}
+}
+@media(max-width:760px) and (orientation:landscape){
+ body:not(.app-hidden)>header{display:none}
+ body:not(.app-hidden)>main{height:100dvh!important}
+ #boardWrap{padding-top:4px!important}
+ main>aside.mobile-panel-open{top:6px;bottom:58px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #boardWrap{padding-bottom:76px!important}
+}
+
+
+/* FINAL FIX: anchor the EIM drawing grid to the top of the available workspace.
+   The previous layout could leave an empty dark band above the board. */
+.center{min-height:0!important}
+.center>.dock-hint{flex:0 0 auto!important;line-height:14px!important;margin:2px 10px 2px!important;padding:0!important}
+#boardWrap{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;padding:0 4px 82px!important;scroll-padding-top:0!important;overflow:auto!important}
+#board{position:relative!important;top:0!important;left:0!important;margin:0!important;align-self:flex-start!important;flex:0 0 auto!important}
+@media(max-width:760px){#boardWrap{padding:0 2px 68px!important}}
+@media(max-width:760px) and (orientation:landscape){#boardWrap{padding-top:0!important}}
+
+</style>
+</head>
+<body class="app-hidden">
+<div id="landscapePrompt" role="dialog" aria-modal="true" aria-labelledby="landscapePromptTitle">
+ <div class="prompt-card">
+  <div class="rotate-icon" aria-hidden="true">▯</div>
+  <h2 id="landscapePromptTitle">Rotate your phone</h2>
+  <p>For a clearer simulator board, easier wiring, and access to all tools, please turn your device sideways to <strong>landscape mode</strong>.</p>
+  <button type="button" onclick="document.getElementById('landscapePrompt').classList.remove('visible')">I'm in landscape mode</button>
+  <button type="button" class="continue-portrait" onclick="document.getElementById('landscapePrompt').classList.remove('visible')">Continue in portrait</button>
+ </div>
+</div>
+
+<div id="welcomeScreen">
+ <div class="welcome-wrap">
+  <div class="welcome-top"><div class="brand-mark"><div class="brand-icon">⌁</div><div>TECHNICAL LEARNING HUB<div class="sub">VIRTUAL TRAINING ENVIRONMENT</div></div></div><div class="welcome-kicker">Learn · Practice · Build</div></div>
+  <div class="welcome-hero"><div class="welcome-kicker">Welcome to the workshop</div><h1>Explore. Learn.<br>Master the systems.</h1><p>Choose a training area to open its learning guide, essential concepts, tools, and practical activities. Start with electrical installation or explore automation and security systems.</p></div>
+  <div class="module-grid">
+   <button class="module-card" onclick="openLearning('eim')"><span class="module-icon">ϟ</span><strong>EIM Installation</strong><small>Electrical wiring, PEC-based installation concepts, circuit simulation, tools and testing.</small></button>
+   <button class="module-card" onclick="openLearning('fire')"><span class="module-icon">♧</span><strong>Fire Detection and Alarm System</strong><small>Fire alarm components, initiating devices, notification appliances and system layout.</small></button>
+   <button class="module-card" onclick="openLearning('cctv')"><span class="module-icon">◉</span><strong>CCTV Installation</strong><small>Camera types, recording systems, cabling, power, networking and positioning.</small></button>
+   <button class="module-card" onclick="openLearning('plc')"><span class="module-icon">▦</span><strong>Programmable Logic Controller</strong><small>PLC hardware, inputs and outputs, ladder logic, timers, counters and control.</small></button>
+   <button class="module-card" onclick="openLearning('pneumatics')"><span class="module-icon">⇢</span><strong>Pneumatics</strong><small>Compressed air, actuators, directional valves, FRL units and pneumatic circuits.</small></button>
+   <button class="module-card" onclick="openLearning('electrical')"><span class="module-icon">Ω</span><strong>Electrical Learning Center</strong><small>Ohm’s law, electrical quantities, circuit rules, instruments, hand tools and safety.</small></button>
+  </div>
+  <div class="welcome-footer">Training and learning resource. Always follow current Philippine Electrical Code requirements, applicable laws, manufacturer instructions, and qualified supervision during actual installation work.</div>
+ </div>
+</div>
+<div id="learningScreen"><div class="learning-wrap">
+ <div class="learning-nav"><div class="brand-mark"><div class="brand-icon">⌁</div><div>TECHNICAL LEARNING HUB<div class="sub">LEARNING MODULE</div></div></div><button onclick="showWelcome()">← Back to menu</button></div>
+ <div id="learningContent"></div>
+</div></div>
+
+<header>
+ <div>
+  <h2>PHILIPPINE EIM VIRTUAL INSTALLATION LAB</h2>
+  <div class="sub">Electrical Installation and Maintenance Simulator</div>
+ </div>
+ <div class="toolbar">
+  <button id="schematicBtn" class="active" onclick="setMode('schematic')">Schematic</button>
+  <button id="realBtn" onclick="setMode('real')">Realistic</button>
+  <button class="success" onclick="runTest()">▶ RUN TEST</button>
+  <button onclick="showWelcome()">☰ Back to Menu</button>
+ </div>
+</header>
+
+<main>
+<aside>
+ <details class="section panel-fold" id="componentsFold" open>
+  <summary>COMPONENTS <span class="fold-hint">Show / hide</span></summary>
+  <div class="palette">
+   <button onclick="addComponent('source')"><strong>⚡</strong>AC Supply</button>
+   <button onclick="addComponent('meter')"><strong>▣</strong>Meter Base</button>
+   <button onclick="addComponent('panel')"><strong>▤</strong>Panel Board</button>
+   <button onclick="addComponent('switch1')"><strong>◉</strong>1-Gang Switch</button>
+   <button onclick="addComponent('switch3')"><strong>⇄</strong>3-Way Switch</button>
+   <button onclick="addComponent('lamp')"><strong>💡</strong>Lamp</button>
+   <button onclick="addComponent('co')"><strong>▣</strong>Convenience Outlet</button>
+   <button onclick="addComponent('spo')"><strong>▣</strong>Special Outlet</button>
+   <button onclick="addComponent('ground')"><strong>⏚</strong>Grounding</button>
+  </div>
+ </details>
+ <details class="section panel-fold" id="projectFold">
+  <summary>PROJECT / LAYOUT <span class="fold-hint">Show / hide</span></summary>
+  <button style="width:100%;margin:7px 0 5px" onclick="autoLayout()">Auto Layout</button>
+  <button style="width:100%;margin-bottom:5px" onclick="saveProject()">Save Project</button>
+  <button style="width:100%;margin-bottom:5px" onclick="loadProject()">Load Project</button>
+  <button class="danger" style="width:100%" onclick="resetBoard()">Reset Board</button>
+ </details>
+ <p class="small">Drag components to move them. Click terminals to connect wires. Wires are routed automatically. Select a conductor color, then click terminals to connect devices.</p>
+</aside>
+
+<section class="center">
+   <nav class="eim-taskbar" aria-label="EIM tools taskbar">
+    <button id="dockComponents" onclick="toggleDockPanel('componentsFold','dockComponents')"><span class="dock-icon">▦</span><span>Components</span></button>
+    <button id="dockProject" onclick="toggleDockPanel('projectFold','dockProject')"><span class="dock-icon">▣</span><span>Project / Layout</span></button>
+    <span class="dock-separator"></span>
+    <button id="dockSimulatorBoard" onclick="focusSimulatorBoard()"><span class="dock-icon">▦</span><span>Simulator Board</span></button>
+    <button onclick="cancelWire()"><span class="dock-icon">✕</span><span>Cancel Wire</span></button>
+    <span class="dock-separator"></span>
+    <button onclick="deleteSelectedWire()"><span class="dock-icon">⌫</span><span>Delete Wire</span></button>
+    <button onclick="deselectWire()"><span class="dock-icon">↖</span><span>Deselect</span></button>
+    <button onclick="finishWireGrouping()"><span class="dock-icon">⛓</span><span>Group Wires</span></button>
+    <button onclick="ungroupSelectedWires()"><span class="dock-icon">⛓</span><span>Ungroup</span></button>
+    <span class="dock-separator"></span>
+    <button class="success" onclick="runTest()"><span class="dock-icon">▶</span><span>Run Test</span></button>
+    <button onclick="clearWires()"><span class="dock-icon">⌧</span><span>Clear Wires</span></button>
+    <button onclick="deleteSelected()"><span class="dock-icon">⌦</span><span>Delete Item</span></button>
+    <span class="dock-separator"></span>
+    <button onclick="changeZoom(-0.1)"><span class="dock-icon">−</span><span>Zoom Out</span></button>
+    <button onclick="changeZoom(0.1)"><span class="dock-icon">＋</span><span>Zoom In</span></button>
+    <button onclick="resetZoom()"><span class="dock-icon">100%</span><span>Reset Zoom</span></button>
+    <span class="dock-separator"></span>
+    <button id="dockMonitor" onclick="toggleDockPanel('testMonitorPanel','dockMonitor')"><span class="dock-icon">▤</span><span>Test Monitor</span></button>
+    <button id="dockWireStatus" onclick="cancelWire()"><span class="dock-icon">●</span><span id="dockWireLabel">No Wire</span></button>
+   </nav>
+   <div class="small dock-hint" id="wireHint">Choose a conductor on the board toolbar, then connect two terminals.</div>
+ <div id="boardWrap">
+  <div class="canvas-tools board-wire-tools" role="toolbar" aria-label="Simulator board wire tools">
+   <div class="tool-group"><span class="tool-caption">Wire color</span>
+    <button class="wire-tool line" onclick="setWire('L')">━ Line</button>
+    <button class="wire-tool neutral" onclick="setWire('N')">━ Neutral</button>
+    <button class="wire-tool ground" onclick="setWire('G')">⏚ Ground</button>
+   </div>
+   <span class="tool-caption">Select conductor, then connect terminals</span>
+  </div>
+  <div id="board">
+  <svg id="wires" viewBox="0 0 2400 1600" preserveAspectRatio="none"></svg>
+  </div>
+ </div>
+</section>
+
+<aside class="right" id="testMonitorPanel">
+ <h3>TEST MONITOR</h3>
+ <div class="status" id="testStatus">Waiting for circuit test.</div>
+ <div class="monitor-card">
+  <strong>Breaker Ratings</strong>
+  <p>60A – Main breaker</p>
+  <p>40A – Branch breaker</p>
+  <p>30A – CO required breaker</p>
+  <p>20A – SPO required breaker</p>
+  <p>15A – Branch breaker</p>
+ </div>
+ <div class="monitor-card">
+  <strong>Supply Information</strong>
+  <p>Nominal voltage: 230 V</p>
+  <p>Frequency: 60 Hz</p>
+  <p>Single-phase AC</p>
+ </div>
+ <div class="monitor-card">
+  <strong>Fault Inspection</strong>
+  <div id="faultList" class="small">No test performed.</div>
+ </div>
+ <div class="monitor-card">
+  <strong>Activity Log</strong>
+  <div id="log">Simulator initialized.</div>
+ </div>
+ <p class="small">Training simulation only. Actual installations must comply with PEC requirements, equipment ratings, conductor ampacity, and approved protective-device coordination.</p>
+</aside>
+</main>
+
+<div id="alert">
+ <div class="alert-box" id="alertBox">
+  <div class="alert-icon" id="alertIcon">⚠️</div>
+  <h1 id="alertTitle">Circuit Failed</h1>
+  <p id="alertMessage"></p>
+  <ul id="alertDetails"></ul>
+  <button onclick="closeAlert()" style="width:100%">Close</button>
+ </div>
+</div>
+
+<script>
+const board=document.getElementById('board');
+const boardWrap=document.getElementById('boardWrap');
+const svg=document.getElementById('wires');
+
+let components=[],wires=[],mode='schematic',wireColor=null,wireStart=null,selected=null,drag=null;
+let idCounter=1,boardZoom=1,activePointers=new Map(),gesture=null,previewPoint=null;
+let selectedWireIndex=null,selectedWireIndices=new Set(),wireDrag=null,wireGroupCounter=1,wireGroupingActive=false;
+let cbSymbolStandard='IEC';
+
+const definitions={
+ source:{name:'AC Supply',w:100,h:90,pins:['L','N']},
+ meter:{name:'Meter Base',w:130,h:115,pins:['IN_L','IN_N','OUT_L','OUT_N','G']},
+ panel:{name:'Panel Board',w:260,h:350,pins:['MAIN_L1','MAIN_L2','G1','G2','CB40_L1','CB40_L2','CB30_L1','CB30_L2','CB20_L1','CB20_L2','CB15_L1','CB15_L2']},
+ switch1:{name:'1-Gang Switch',w:105,h:90,pins:['R','','','']},
+ switch3:{name:'3-Way Switch',w:115,h:100,pins:['0','1','3','']},
+ lamp:{name:'Lamp',w:90,h:75,pins:['L','N']},
+ co:{name:'Convenience Outlet',w:115,h:100,pins:['L','N','G']},
+ spo:{name:'Special Purpose Outlet',w:125,h:105,pins:['L','N','G']},
+ ground:{name:'Grounding System',w:105,h:100,pins:['G']},
+};
+
+const breakerInfo={
+ b40:{label:'40A',livePin:4,neutralPin:5},
+ b30:{label:'30A',livePin:6,neutralPin:7},
+ b20:{label:'20A',livePin:8,neutralPin:9},
+ b15:{label:'15A',livePin:10,neutralPin:11}
+};
+
+function log(s){
+ let d=document.createElement('div');
+ d.textContent='• '+new Date().toLocaleTimeString()+' '+s;
+ document.getElementById('log').prepend(d);
+}
+
+function addComponent(type,x,y){
+ let d=definitions[type];if(!d)return;
+ let c={id:'C'+idCounter++,type,x:x??300+Math.random()*500,y:y??300+Math.random()*400,w:d.w,h:d.h,on:true,main:true,rotation:0,branches:{b40:true,b30:true,b20:true,b15:true}};
+ components.push(c);selected=c.id;
+ render();log(d.name+' added.');return c;
+}
+
+function label(c,i){return definitions[c.type].pins[i]||''}
+
+function terminalRole(c,index){
+ const t=label(c,index);
+ // Explicit terminal functions for the physical switch layouts.
+ // The 1-gang switch has four physical holes; its R terminal and
+ // switched-output terminal are both Line conductors.
+ if(c.type==='switch1'&&(index===0||index===1))return 'L';
+ // The unlabelled fourth terminal below terminal 0 on the 3-way
+ // switch is the live feed-through point used to tap Line to a 1-gang.
+ if(c.type==='switch3'&&index===3)return 'L';
+ if(['N','IN_N','OUT_N','MAIN_L2','CB40_L2','CB30_L2','CB20_L2','CB15_L2'].includes(t))return 'N';
+ if(['L','IN_L','OUT_L','MAIN_L1','CB40_L1','CB30_L1','CB20_L1','CB15_L1','COM','LOAD','LINE','RETURN','R','0','1','3','COM_LINK'].includes(t))return 'L';
+ if(['G','G1','G2'].includes(t))return 'G';
+ return null;
+}
+
+function pinPositions(c){
+ let x=c.x,y=c.y,w=c.w,h=c.h;
+ if(c.type==='source')return[{x:x+w,y:y+32},{x:x+w,y:y+65}];
+ if(c.type==='meter')return[{x,y:y+32},{x,y:y+68},{x:x+w,y:y+32},{x:x+w,y:y+68},{x:x+w/2,y:y+h}];
+ if(c.type==='panel')return[
+  {x,y:y+65},{x,y:y+82},{x:x+65,y:y+h},{x:x+w-65,y:y+h},
+  {x:x+w,y:y+65},{x:x+w,y:y+82},{x,y:y+155},{x,y:y+172},
+  {x:x+w,y:y+155},{x:x+w,y:y+172},{x:x+w,y:y+245},{x:x+w,y:y+262}
+ ];
+ if(c.type==='switch1')return[{x,y:y+28},{x:x+w,y:y+28},{x,y:y+62},{x:x+w,y:y+62}];
+ if(c.type==='switch3')return[{x,y:y+50},{x:x+w,y:y+28},{x:x+w,y:y+72},{x,y:y+88}];
+ if(c.type==='lamp')return[{x,y:y+37},{x:x+w,y:y+37}];
+ if(c.type==='co'||c.type==='spo')return[{x,y:y+30},{x,y:y+60},{x,y:y+85}];
+ if(c.type==='ground')return[{x:x+w,y:y+50}];
+ return[];
+}
+
+function breakerRow(text,key,c,extraClass=''){
+ let on=key==='main'?c.main:c.branches[key];
+ return `<div class="panel-slot ${extraClass}">
+  <b>${text}</b><div class="panel-pair"><span>L1</span><span>L2 / N</span></div>
+  <button class="breaker-toggle ${on?'':'off'}" data-id="${c.id}" data-key="${key}">${on?'ON':'OFF'}</button>
+ </div>`;
+}
+
+function cbSymbol(x,y,rating,standard,orientation='vertical'){
+ if(orientation==='horizontal'){
+  if(standard==='ANSI'){
+   return `<g class="cb-symbol cb-ansi">
+     <circle cx="${x-22}" cy="${y}" r="3" class="symbol-fill"/>
+     <circle cx="${x+22}" cy="${y}" r="3" class="symbol-fill"/>
+     <line x1="${x-22}" y1="${y}" x2="${x-8}" y2="${y}"/>
+     <path d="M${x-8} ${y} Q${x} ${y-17} ${x+8} ${y}"/>
+     <line x1="${x+8}" y1="${y}" x2="${x+22}" y2="${y}"/>
+     <text x="${x}" y="${y+22}">${rating}</text>
+    </g>`;
+  }
+  return `<g class="cb-symbol cb-iec">
+    <circle cx="${x-22}" cy="${y}" r="3" class="symbol-fill"/>
+    <circle cx="${x+22}" cy="${y}" r="3" class="symbol-fill"/>
+    <rect x="${x-13}" y="${y-11}" width="26" height="22" rx="1"/>
+    <line x1="${x-22}" y1="${y}" x2="${x-13}" y2="${y}"/>
+    <line x1="${x-13}" y1="${y}" x2="${x+8}" y2="${y-8}"/>
+    <line x1="${x+13}" y1="${y}" x2="${x+22}" y2="${y}"/>
+    <text x="${x}" y="${y+23}">${rating}</text>
+   </g>`;
+ }
+ if(standard==='ANSI'){
+  return `<g class="cb-symbol cb-ansi">
+    <circle cx="${x}" cy="${y-22}" r="3" class="symbol-fill"/>
+    <circle cx="${x}" cy="${y+22}" r="3" class="symbol-fill"/>
+    <line x1="${x}" y1="${y-22}" x2="${x}" y2="${y-8}"/>
+    <path d="M${x} ${y-8} Q${x+17} ${y} ${x} ${y+8}"/>
+    <line x1="${x}" y1="${y+8}" x2="${x}" y2="${y+22}"/>
+    <text x="${x+27}" y="${y+4}">${rating}</text>
+   </g>`;
+ }
+ return `<g class="cb-symbol cb-iec">
+   <circle cx="${x}" cy="${y-22}" r="3" class="symbol-fill"/>
+   <circle cx="${x}" cy="${y+22}" r="3" class="symbol-fill"/>
+   <line x1="${x}" y1="${y-22}" x2="${x}" y2="${y-13}"/>
+   <rect x="${x-12}" y="${y-13}" width="24" height="26" rx="1"/>
+   <line x1="${x}" y1="${y-13}" x2="${x+7}" y2="${y+8}"/>
+   <line x1="${x}" y1="${y+13}" x2="${x}" y2="${y+22}"/>
+   <text x="${x+30}" y="${y+4}">${rating}</text>
+  </g>`;
+}
+
+function lampBranchFeeds(lamp){
+ const p=comp('panel');
+ if(!p||!lamp)return [];
+ const wiringL=graph({color:'L',ignorePanelBus:true,ignoreSwitchState:true});
+ const wiringN=graph({color:'N',ignorePanelBus:true,ignoreSwitchState:true});
+ return Object.entries(breakerInfo)
+  .filter(([key,b])=>{
+   const liveConnected=path(wiringL,node(p.id,b.livePin),node(lamp.id,0));
+   const neutralConnected=path(wiringN,node(p.id,b.neutralPin),node(lamp.id,1));
+   return liveConnected&&neutralConnected;
+  })
+  .map(([key,b])=>({key,b}));
+}
+
+function lampIsOn(lamp){
+ const s=comp('source');
+ const p=comp('panel');
+ if(!s||!p||!p.main||!lamp)return false;
+ const feeds=lampBranchFeeds(lamp);
+ if(!feeds.length)return false;
+ const gL=graph({color:'L'});
+ const gN=graph({color:'N'});
+ return feeds.some(({key,b})=>{
+  if(!p.branches[key])return false;
+  const liveSupply=
+   path(gL,node(s.id,0),node(p.id,b.livePin))&&
+   path(gL,node(p.id,b.livePin),node(lamp.id,0));
+  const neutralSupply=
+   path(gN,node(s.id,1),node(p.id,b.neutralPin))&&
+   path(gN,node(p.id,b.neutralPin),node(lamp.id,1));
+  return liveSupply&&neutralSupply;
+ });
+}
+
+function schematicSymbol(c){
+ const common=`class="pec-symbol" viewBox="0 0 ${c.w} ${c.h}" preserveAspectRatio="none"`;
+ if(c.type==='source')return `<svg ${common}>
+  <circle cx="50" cy="38" r="24"/>
+  <path d="M34 38 Q40 23 46 38 T58 38 T66 38"/>
+  <text x="50" y="76">AC 230V</text><text x="50" y="88">1Ø / 60Hz</text>
+ </svg>`;
+ if(c.type==='meter')return `<svg ${common}>
+  <rect x="22" y="12" width="86" height="80" rx="3"/>
+  <circle cx="65" cy="43" r="22"/><text x="65" y="47">kWh</text>
+  <text x="65" y="77">METER</text>
+  <line x1="22" y1="31" x2="5" y2="31"/><line x1="22" y1="66" x2="5" y2="66"/>
+  <line x1="108" y1="31" x2="125" y2="31"/><line x1="108" y1="66" x2="125" y2="66"/>
+  <line x1="65" y1="92" x2="65" y2="108"/>
+ </svg>`;
+ if(c.type==='panel')return `<svg ${common}>
+  <rect x="15" y="8" width="230" height="330" rx="3"/>
+  <text x="130" y="25">PANEL BOARD</text>
+  <line x1="25" y1="34" x2="235" y2="34"/>
+  <text x="130" y="53">60A MAIN BREAKER</text>
+  ${cbSymbol(95,77,'60A',cbSymbolStandard,'vertical')}
+  <line x1="25" y1="110" x2="235" y2="110"/>
+  <text x="130" y="125">BRANCH CIRCUIT BREAKERS</text>
+  ${cbSymbol(57,160,'40A',cbSymbolStandard,'horizontal')}
+  ${cbSymbol(165,160,'30A',cbSymbolStandard,'horizontal')}
+  ${cbSymbol(57,213,'20A',cbSymbolStandard,'horizontal')}
+  ${cbSymbol(165,213,'15A',cbSymbolStandard,'horizontal')}
+  <line x1="25" y1="246" x2="235" y2="246"/>
+  <text x="130" y="262">L1 / L2 (NEUTRAL) DISTRIBUTION</text>
+  <line x1="45" y1="276" x2="215" y2="276"/>
+  <line x1="45" y1="289" x2="215" y2="289"/>
+  <text x="130" y="307">GROUNDING TERMINALS</text>
+  <line x1="65" y1="313" x2="65" y2="323" class="symbol-earth"/>
+  <line x1="52" y1="323" x2="78" y2="323" class="symbol-earth"/>
+  <line x1="56" y1="328" x2="74" y2="328" class="symbol-earth"/>
+  <line x1="60" y1="333" x2="70" y2="333" class="symbol-earth"/>
+  <text x="65" y="310">G1</text>
+  <line x1="195" y1="313" x2="195" y2="323" class="symbol-earth"/>
+  <line x1="182" y1="323" x2="208" y2="323" class="symbol-earth"/>
+  <line x1="186" y1="328" x2="204" y2="328" class="symbol-earth"/>
+  <line x1="190" y1="333" x2="200" y2="333" class="symbol-earth"/>
+  <text x="195" y="310">G2</text>
+ </svg>`;
+ if(c.type==='switch1')return `<svg ${common}>
+  <circle cx="5" cy="28" r="4" class="symbol-fill"/>
+  <circle cx="100" cy="28" r="4" class="symbol-fill"/>
+  <line x1="5" y1="28" x2="39" y2="28"/>
+  <line x1="66" y1="28" x2="100" y2="28"/>
+  ${c.on?'<line x1="39" y1="28" x2="66" y2="28"/>':'<line x1="39" y1="28" x2="63" y2="12"/>'}
+  <circle cx="5" cy="62" r="4" class="symbol-fill"/>
+  <circle cx="100" cy="62" r="4" class="symbol-fill"/>
+  <text x="52" y="84">${c.on?'CLOSED':'OPEN'}</text>
+ </svg>`;
+ if(c.type==='switch3')return `<svg ${common}>
+  <circle cx="5" cy="50" r="4" class="symbol-fill"/>
+  <circle cx="110" cy="28" r="4" class="symbol-fill"/>
+  <circle cx="110" cy="72" r="4" class="symbol-fill"/>
+  <line x1="5" y1="50" x2="38" y2="50"/>
+  <line x1="77" y1="28" x2="110" y2="28"/>
+  <line x1="77" y1="72" x2="110" y2="72"/>
+  <circle cx="38" cy="50" r="2.5" class="symbol-fill"/>
+  <line x1="38" y1="50" x2="77" y2="${c.on?28:72}"/>
+  <circle cx="5" cy="88" r="4" class="symbol-fill"/>
+  <text x="57" y="98">${c.on?'0–1':'0–3'}</text>
+ </svg>`;
+ if(c.type==='lamp'){
+  let lit=lampIsOn(c);
+  return `<svg ${common}>
+   <circle cx="45" cy="30" r="22" style="${lit?'fill:#fff2a6;filter:drop-shadow(0 0 8px #e5b72f)':''}"/>
+   <line x1="29" y1="14" x2="61" y2="46"/><line x1="61" y1="14" x2="29" y2="46"/>
+   <text x="45" y="64">LAMP</text><text x="45" y="75">${lit?'ON':'OFF'}</text>
+  </svg>`;
+ }
+ if(c.type==='co'||c.type==='spo')return `<svg ${common}>
+  <rect x="20" y="10" width="${c.w-40}" height="${c.h-20}" rx="5"/>
+  <line x1="39" y1="30" x2="39" y2="55"/><line x1="57" y1="30" x2="57" y2="55"/>
+  <path d="M48 61 L42 69 L54 69 Z"/>
+  <text x="${c.w/2}" y="${c.h-4}">${c.type==='co'?'CO':'SPO'}</text>
+ </svg>`;
+ if(c.type==='ground')return `<svg ${common}>
+  <line x1="52" y1="20" x2="52" y2="55" class="symbol-earth"/>
+  <line x1="25" y1="55" x2="79" y2="55" class="symbol-earth"/>
+  <line x1="32" y1="64" x2="72" y2="64" class="symbol-earth"/>
+  <line x1="40" y1="73" x2="64" y2="73" class="symbol-earth"/>
+  <text x="52" y="91">EARTH</text>
+ </svg>`;
+ return '';
+}
+
+function body(c){
+ if(mode==='schematic')return schematicSymbol(c);
+ if(c.type==='source')return '<b>AC SUPPLY<br>230 V<br>1Ø / 60 Hz</b>';
+ if(c.type==='meter')return '<b>METER BASE<br><span style="font-size:25px">◉</span><br>kWh Meter<br><small>L1 · L2 (N) · G</small></b>';
+ if(c.type==='panel')return `<div class="panel-face">
+  <div class="panel-title">DISTRIBUTION PANEL BOARD</div>
+  <div class="panel-breaker-layout">
+   <div class="panel-column">
+    ${breakerRow('60A MAIN','main',c,'main-slot')}
+    ${breakerRow('30A','b30',c)}
+    <div class="panel-slot empty"></div>
+   </div>
+   <div class="panel-column">
+    ${breakerRow('40A','b40',c)}
+    ${breakerRow('20A','b20',c)}
+    ${breakerRow('15A','b15',c)}
+   </div>
+  </div>
+  <div class="panel-grounding"><div class="ground-terminal">⏚ G1</div><div class="ground-terminal">⏚ G2</div></div>
+ </div>`;
+ if(c.type==='switch1')return `<div class="real-switch"><div class="real-switch-plate">
+  <span class="real-switch-label top">ON</span><button type="button" class="real-switch-button device-toggle ${c.on?'on':'off'}" data-device="${c.id}">${c.on?'I':'O'}</button><span class="real-switch-label bottom">OFF</span>
+ </div></div>`;
+ if(c.type==='switch3')return `<div class="real-switch"><div class="real-switch-plate">
+  <span class="real-switch-label top">POSITION 1</span><button type="button" class="real-switch-button device-toggle ${c.on?'on':'off'}" data-device="${c.id}">${c.on?'I':'O'}</button><span class="real-switch-label bottom">POSITION 3</span>
+ </div></div>`;
+ if(c.type==='lamp'){
+  let lit=lampIsOn(c);
+  return `<div class="lamp-face ${lit?'lit':''}"><span class="lamp-bulb">💡</span><b>LAMP</b><span class="lamp-state">${lit?'ENERGIZED / ON':'NOT ENERGIZED / OFF'}</span></div>`;
+ }
+ if(c.type==='co'||c.type==='spo')return '<div class="outlet-face"><div class="socket"></div><div class="socket"></div><b>⏚</b></div>';
+ if(c.type==='ground')return '<b>⏚<br>GROUNDING<br>EARTH ELECTRODE</b>';
+}
+
+function simplifyRoute(points){
+ const out=[];
+ points.forEach(p=>{
+  if(!out.length){out.push({...p});return}
+  let last=out[out.length-1];
+  if(Math.abs(last.x-p.x)<1&&Math.abs(last.y-p.y)<1)return;
+  if(out.length>=2){
+   let a=out[out.length-2],b=out[out.length-1];
+   if((Math.abs(a.x-b.x)<1&&Math.abs(b.x-p.x)<1)||
+      (Math.abs(a.y-b.y)<1&&Math.abs(b.y-p.y)<1)){
+    out[out.length-1]={...p};return;
+   }
+  }
+  out.push({...p});
+ });
+ return out;
+}
+
+function segmentBlocked(a,b,obs){
+ for(let o of obs){
+  const horizontal=Math.abs(a.y-b.y)<1;
+  if(o.wire){
+   if((horizontal&&o.orientation==='v')||(!horizontal&&o.orientation==='h'))continue;
+  }
+  if(horizontal){
+   if(a.y>o.y1&&a.y<o.y2&&
+      Math.max(Math.min(a.x,b.x),o.x1)<Math.min(Math.max(a.x,b.x),o.x2))return true;
+  }else if(Math.abs(a.x-b.x)<1){
+   if(a.x>o.x1&&a.x<o.x2&&
+      Math.max(Math.min(a.y,b.y),o.y1)<Math.min(Math.max(a.y,b.y),o.y2))return true;
+  }
+ }
+ return false;
+}
+
+function routeClear(points,obs){
+ for(let i=0;i<points.length-1;i++)
+  if(segmentBlocked(points[i],points[i+1],obs))return false;
+ return true;
+}
+
+function makeObstacles(a,b,reservedRoutes=[],wireClearance=11){
+ const obstacles=components.map(c=>{
+  const pad=(c.id===a||c.id===b)?0:24;
+  return{x1:c.x-pad,y1:c.y-pad,x2:c.x+c.w+pad,y2:c.y+c.h+pad};
+ });
+ const clearance=wireClearance;
+ reservedRoutes.forEach(route=>{
+  for(let i=0;i<route.length-1;i++){
+   const p=route[i],q=route[i+1];
+   if(Math.abs(p.y-q.y)<1){
+    obstacles.push({x1:Math.min(p.x,q.x)-clearance,y1:p.y-clearance,
+                    x2:Math.max(p.x,q.x)+clearance,y2:p.y+clearance,
+                    wire:true,orientation:'h'});
+   }else if(Math.abs(p.x-q.x)<1){
+    obstacles.push({x1:p.x-clearance,y1:Math.min(p.y,q.y)-clearance,
+                    x2:p.x+clearance,y2:Math.max(p.y,q.y)+clearance,
+                    wire:true,orientation:'v'});
+   }
+  }
+ });
+ return obstacles;
+}
+
+function gridRoute(start,end,obs){
+ const step=20;
+ const sx=Math.round(start.x/step),sy=Math.round(start.y/step);
+ const ex=Math.round(end.x/step),ey=Math.round(end.y/step);
+ const key=(x,y)=>x+','+y;
+ const blocked=(x,y)=>{
+  const px=x*step,py=y*step;
+  return obs.some(o=>!o.wire&&px>o.x1&&px<o.x2&&py>o.y1&&py<o.y2);
+ };
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ const open=[{x:sx,y:sy,g:0,f:Math.abs(ex-sx)+Math.abs(ey-sy),parent:null}];
+ const best=new Map([[key(sx,sy),0]]);
+ const closed=new Set();
+ let found=null,iterations=0;
+ while(open.length&&iterations++<18000){
+  open.sort((a,b)=>a.f-b.f);
+  const cur=open.shift(),ck=key(cur.x,cur.y);
+  if(closed.has(ck))continue;
+  closed.add(ck);
+  if(cur.x===ex&&cur.y===ey){found=cur;break}
+  for(const [dx,dy] of dirs){
+   const x=cur.x+dx,y=cur.y+dy,k=key(x,y);
+   if(x<0||y<0||x>120||y>80||closed.has(k)||blocked(x,y))continue;
+   const g=cur.g+1;
+   if(g>=(best.get(k)??Infinity))continue;
+   best.set(k,g);
+   open.push({x,y,g,f:g+Math.abs(ex-x)+Math.abs(ey-y),parent:cur});
+  }
+ }
+ if(!found)return null;
+ const cells=[];
+ for(let n=found;n;n=n.parent)cells.push({x:n.x*step,y:n.y*step});
+ cells.reverse();
+ return simplifyRoute([start,...cells,end]);
+}
+
+function findRoute(start,end,obs){
+ const gap=55,mx=(start.x+end.x)/2,my=(start.y+end.y)/2;
+ const candidates=[
+  [start,{x:mx,y:start.y},{x:mx,y:end.y},end],
+  [start,{x:start.x+gap,y:start.y},{x:start.x+gap,y:my},{x:end.x-gap,y:my},{x:end.x-gap,y:end.y},end],
+  [start,{x:start.x-gap,y:start.y},{x:start.x-gap,y:my},{x:end.x+gap,y:my},{x:end.x+gap,y:end.y},end],
+  [start,{x:start.x+gap,y:start.y},{x:start.x+gap,y:start.y-gap},{x:end.x+gap,y:start.y-gap},{x:end.x+gap,y:end.y},end],
+  [start,{x:start.x-gap,y:start.y},{x:start.x-gap,y:start.y+gap},{x:end.x-gap,y:start.y+gap},{x:end.x-gap,y:end.y},end]
+ ];
+ for(const r of candidates){
+  const clean=simplifyRoute(r);
+  if(routeClear(clean,obs))return clean;
+ }
+ for(let offset=100;offset<=700;offset+=40){
+  const candidatesAtOffset=[
+   [start,{x:start.x+offset,y:start.y},{x:start.x+offset,y:end.y},end],
+   [start,{x:start.x-offset,y:start.y},{x:start.x-offset,y:end.y},end],
+   [start,{x:start.x+gap,y:start.y},{x:start.x+gap,y:start.y-offset},{x:end.x-gap,y:start.y-offset},{x:end.x-gap,y:end.y},end],
+   [start,{x:start.x+gap,y:start.y},{x:start.x+gap,y:start.y+offset},{x:end.x-gap,y:start.y+offset},{x:end.x-gap,y:end.y},end]
+  ];
+  for(const r of candidatesAtOffset){
+   const clean=simplifyRoute(r);
+   if(routeClear(clean,obs))return clean;
+  }
+ }
+ return gridRoute(start,end,obs)||[];
+}
+
+function horizontalEscape(pin,c){
+ const center=c.x+c.w/2;
+ return{x:pin.x+(pin.x<center?-52:52),y:pin.y};
+}
+
+function routeWire(w,reservedRoutes=[]){
+ const a=findPin(w.a,w.ap),b=findPin(w.b,w.bp);
+ const ca=components.find(c=>c.id===w.a),cb=components.find(c=>c.id===w.b);
+ if(!a||!b||!ca||!cb)return[];
+ const start=horizontalEscape(a,ca),end=horizontalEscape(b,cb);
+
+ if(w.route&&w.route.length>=4){
+  const old=w.route;
+  const dxA=a.x-old[0].x,dyA=a.y-old[0].y;
+  const dxB=b.x-old.at(-1).x,dyB=b.y-old.at(-1).y;
+  const adjusted=old.map((p,i)=>
+   i===0?{...a}:
+   i===old.length-1?{...b}:
+   i===1?{x:p.x+dxA,y:p.y+dyA}:
+   i===old.length-2?{x:p.x+dxB,y:p.y+dyB}:{...p}
+  );
+  const clean=simplifyRoute(adjusted);
+  if(routeClear(clean,makeObstacles(ca.id,cb.id,reservedRoutes,11)))return clean;
+  delete w.route;
+ }
+ for(const clearance of [11,6,2,0]){
+  const obstacles=makeObstacles(ca.id,cb.id,reservedRoutes,clearance);
+  const middle=findRoute(start,end,obstacles);
+  if(!middle||middle.length<2)continue;
+  const result=simplifyRoute([a,start,...middle,end,b]);
+  if(routeClear(result,obstacles))return result;
+ }
+ return[];
+}
+
+function shiftWholeRoute(base,dx,dy){
+ if(base.length<2)return base.map(p=>({...p}));
+ const s={...base[0]},e={...base.at(-1)};
+ if(base.length===2){
+  const midX=(s.x+e.x)/2+dx;
+  const midY=(s.y+e.y)/2+dy;
+  return simplifyRoute([s,{x:midX,y:s.y},{x:midX,y:midY},{x:midX,y:e.y},e]);
+ }
+ if(base.length===3){
+  const midX=(s.x+e.x)/2+dx;
+  const midY=(s.y+e.y)/2+dy;
+  return simplifyRoute([s,{x:midX,y:s.y},{x:midX,y:midY},{x:midX,y:e.y},e]);
+ }
+ const se={...base[1]},ee={...base.at(-2)};
+ let inner=base.slice(2,-2).map(p=>({x:p.x+dx,y:p.y+dy}));
+ if(!inner.length)inner=[{x:(se.x+ee.x)/2+dx,y:(se.y+ee.y)/2+dy}];
+ return simplifyRoute([s,se,{x:inner[0].x,y:se.y},...inner,{x:ee.x,y:inner.at(-1).y},ee,e]);
+}
+
+function pathForRoute(p){return p.length?'M '+p.map(v=>v.x+' '+v.y).join(' L '):''}
+function svgPath(d,cls){
+ let p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ p.setAttribute('d',d);p.setAttribute('class',cls);return p;
+}
+function findPin(id,index){
+ let c=components.find(v=>v.id===id);
+ if(!c)return null;
+ return pinPositions(c)[index]||null;
+}
+
+function startWireGrouping(index){
+ if(!wires[index])return;
+ wireGroupingActive=true;
+ selectedWireIndices.clear();
+ selectedWireIndices.add(index);
+ selectedWireIndex=index;
+ const help=document.getElementById('wireGroupHelp');
+ if(help)help.textContent='GROUPING MODE: tap/click any number of additional wires to add them. Press Finish Grouping when you are done.';
+ log('Wire grouping started. Select other wires; there is no selection limit.');
+ render();
+}
+function finishWireGrouping(){
+ if(!wireGroupingActive){
+  log('Double-tap/double-click a wire first to start grouping.');
+  return;
+ }
+ const indices=[...selectedWireIndices].filter(i=>wires[i]);
+ wireGroupingActive=false;
+ if(indices.length<2){
+  log('Select at least one more wire. Grouping cancelled.');
+  const help=document.getElementById('wireGroupHelp');
+  if(help)help.textContent='Double-tap/double-click a wire to start grouping, then tap/click as many other wires as needed. Press Finish Grouping when done.';
+  render();return;
+ }
+ const id=wireGroupCounter++;
+ indices.forEach(i=>{
+  wires[i].groupId=id;
+  delete wires[i].route;
+ });
+ const help=document.getElementById('wireGroupHelp');
+ if(help)help.textContent='Double-tap/double-click another wire to create a new group, or select grouped wires to ungroup them.';
+ log(indices.length+' wires added to Group '+id+'. Routes automatically rearranged.');
+ render();
+}
+function ungroupSelectedWires(){
+ const indices=[...selectedWireIndices].filter(i=>wires[i]);
+ if(!indices.length){log('Select one or more grouped wires first.');return}
+ indices.forEach(i=>{delete wires[i].groupId;delete wires[i].route});
+ log('Selected wires removed from their groups and automatically re-routed.');
+ render();
+}
+function deselectWire(){selectedWireIndex=null;selectedWireIndices.clear();wireDrag=null;render()}
+function resetSelectedWire(){
+ if(selectedWireIndex===null||!wires[selectedWireIndex])return;
+ delete wires[selectedWireIndex].route;
+ wireDrag=null;render();log('Wire restored to automatic routing.');
+}
+function deleteSelectedWire(){
+ if(selectedWireIndex===null||!wires[selectedWireIndex])return;
+ wires.splice(selectedWireIndex,1);
+ selectedWireIndex=null;selectedWireIndices.clear();wireDrag=null;
+ render();log('Selected wire deleted.');
+}
+
+/* FIX: Capture the pointer on the stable board wrapper.
+   Do not render on pointer-down; that would destroy the hit target
+   before the user's drag movement begins. */
+function beginWholeWireDrag(e,index){
+ e.preventDefault();e.stopPropagation();
+ if(!wires[index])return;
+ selectedWireIndex=index;
+ selectedWireIndices.clear();
+ selectedWireIndices.add(index);
+ wireDrag=null;
+ render();
+}
+function beginHandleDrag(e,index,segment,axis){
+ e.preventDefault();e.stopPropagation();
+ let w=wires[index];if(!w)return;
+ selectedWireIndex=index;
+ selectedWireIndices.clear();
+ selectedWireIndices.add(index);
+ wireDrag={
+  index,mode:'segment',segment,axis,pointerId:e.pointerId,
+  startPoint:boardPoint(e.clientX,e.clientY),
+  original:routeWire(w).map(p=>({...p})),
+  blockedAttempt:false
+ };
+ try{boardWrap.setPointerCapture(e.pointerId)}catch(err){}
+}
+function routeIntersections(a,b){
+ const hits=[];
+ const seen=new Set();
+ const EPS=0.75;
+ const BRIDGE_RADIUS=12;
+ for(let i=0;i<a.length-1;i++){
+  const p=a[i],q=a[i+1];
+  const aHorizontal=Math.abs(p.y-q.y)<EPS;
+  const aVertical=Math.abs(p.x-q.x)<EPS;
+  if(!aHorizontal&&!aVertical)continue;
+  for(let j=0;j<b.length-1;j++){
+   const r=b[j],t=b[j+1];
+   const bHorizontal=Math.abs(r.y-t.y)<EPS;
+   const bVertical=Math.abs(r.x-t.x)<EPS;
+   if((aHorizontal&&bHorizontal)||(aVertical&&bVertical)||(!bHorizontal&&!bVertical))continue;
+
+   // The later route (b) is rendered above the earlier route (a).
+   // Store the orientation of that overpassing segment (route b).
+   const horizontal=bHorizontal;
+   const h=horizontal?{p:r,q:t}:{p,q};
+   const v=horizontal?{p,q}:{p:r,q:t};
+   const x=v.p.x;
+   const y=h.p.y;
+   const hMin=Math.min(h.p.x,h.q.x),hMax=Math.max(h.p.x,h.q.x);
+   const vMin=Math.min(v.p.y,v.q.y),vMax=Math.max(v.p.y,v.q.y);
+
+   // Keep the bridge away from corners, endpoints and component terminals.
+   if(x<=hMin+BRIDGE_RADIUS||x>=hMax-BRIDGE_RADIUS||
+      y<=vMin+BRIDGE_RADIUS||y>=vMax-BRIDGE_RADIUS)continue;
+   const key=`${Math.round(x*10)/10}:${Math.round(y*10)/10}:${horizontal?'H':'V'}`;
+   if(seen.has(key))continue;
+   seen.add(key);
+   hits.push({x,y,horizontal});
+  }
+ }
+ return hits;
+}
+function drawWireJunctions(){
+ const terminalCounts=new Map();
+ wires.forEach(w=>{
+  for(const key of [w.a+':'+w.ap,w.b+':'+w.bp])
+   terminalCounts.set(key,(terminalCounts.get(key)||0)+1);
+ });
+ terminalCounts.forEach((count,key)=>{
+  if(count<2)return;
+  const [id,pin]=key.split(':');
+  const p=findPin(id,Number(pin));if(!p)return;
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);
+  dot.setAttribute('r','5');dot.setAttribute('class','wire-junction');
+  svg.appendChild(dot);
+ });
+}
+
+function drawWireJumps(routes){
+ const NS='http://www.w3.org/2000/svg';
+ const colorFor=code=>code==='L'?'var(--red)':code==='N'?'var(--blue)':'var(--green)';
+ const BRIDGE_HALF=12;
+ const BRIDGE_RISE=13;
+
+ // Routes are kept in their wire-array order. The later wire is the
+ // overpass; masking is visual only and never adds a circuit connection.
+ for(let over=1;over<routes.length;over++){
+  for(let under=0;under<over;under++){
+   const crossings=routeIntersections(routes[under].route,routes[over].route);
+   crossings.forEach(c=>{
+    const mask=document.createElementNS(NS,'path');
+    const arc=document.createElementNS(NS,'path');
+    let maskPath,arcPath;
+
+    if(c.horizontal){
+     // Horizontal wire jumps over a vertical wire.
+     maskPath=`M ${c.x} ${c.y-BRIDGE_HALF} L ${c.x} ${c.y+BRIDGE_HALF}`;
+     arcPath=`M ${c.x-BRIDGE_HALF} ${c.y} C ${c.x-BRIDGE_HALF*0.55} ${c.y-BRIDGE_RISE}, ${c.x+BRIDGE_HALF*0.55} ${c.y-BRIDGE_RISE}, ${c.x+BRIDGE_HALF} ${c.y}`;
+    }else{
+     // Vertical wire jumps over a horizontal wire.
+     maskPath=`M ${c.x-BRIDGE_HALF} ${c.y} L ${c.x+BRIDGE_HALF} ${c.y}`;
+     arcPath=`M ${c.x} ${c.y-BRIDGE_HALF} C ${c.x+BRIDGE_RISE} ${c.y-BRIDGE_HALF*0.55}, ${c.x+BRIDGE_RISE} ${c.y+BRIDGE_HALF*0.55}, ${c.x} ${c.y+BRIDGE_HALF}`;
+    }
+
+    mask.setAttribute('d',maskPath);
+    mask.setAttribute('class','wire-jump-mask');
+    mask.setAttribute('aria-hidden','true');
+    arc.setAttribute('d',arcPath);
+    arc.setAttribute('class','wire-jump-arc');
+    arc.style.stroke=colorFor(routes[over].color);
+    arc.setAttribute('aria-hidden','true');
+
+    // The board surface is the masking color; this keeps the crossing
+    // clean while preserving the actual route and electrical connectivity.
+    const board=document.getElementById('board');
+    const surface=board?getComputedStyle(board).backgroundColor:'#e9eef1';
+    mask.style.stroke=surface;
+    svg.appendChild(mask);
+    svg.appendChild(arc);
+   });
+  }
+ }
+}
+function render(){
+ document.querySelectorAll('.component').forEach(e=>e.remove());
+ svg.innerHTML='';
+
+ const reservedWireRoutes=[];
+ const renderedWireRoutes=[];
+
+ wires.forEach((w,index)=>{
+  let route=routeWire(w,reservedWireRoutes);
+  if(route.length>=2){
+   reservedWireRoutes.push(route);
+   renderedWireRoutes.push({route,color:w.color});
+  }
+  if(route.length<2)return;
+
+  let d=pathForRoute(route);
+  let hit=svgPath(d,'wire-hit');
+
+  hit.addEventListener('pointerdown',e=>beginWholeWireDrag(e,index));
+
+  hit.addEventListener('click',e=>{
+   e.stopPropagation();
+   if(wireGroupingActive){
+    selectedWireIndices.add(index);
+    selectedWireIndex=index;
+    log('Added wire '+selectedWireIndices.size+' to the current group. Keep selecting wires or press Finish Grouping.');
+   }else if(e.ctrlKey||e.metaKey){
+    if(selectedWireIndices.has(index))selectedWireIndices.delete(index);
+    else selectedWireIndices.add(index);
+    selectedWireIndex=index;
+   }else{
+    selectedWireIndices.clear();
+    selectedWireIndices.add(index);
+    selectedWireIndex=index;
+   }
+   render();
+  });
+
+
+  svg.appendChild(hit);
+
+  let visible=svgPath(
+   d,
+   'wire '+w.color+
+   (selectedWireIndices.has(index)||selectedWireIndex===index?' selected':'')
+  );
+  visible.style.pointerEvents='none';
+  svg.appendChild(visible);
+
+ });
+
+ drawWireJumps(renderedWireRoutes);
+ drawWireJunctions();
+
+ if(wireStart&&previewPoint){
+  let s=findPin(wireStart.id,wireStart.pin);
+  let c=components.find(v=>v.id===wireStart.id);
+  if(s&&c){
+   let ex=horizontalEscape(s,c);
+   svg.appendChild(svgPath(
+    pathForRoute(simplifyRoute([s,ex,{x:previewPoint.x,y:ex.y},previewPoint])),
+    'wire-preview'
+   ));
+  }
+ }
+
+ let nameBoxes=[];
+
+ components.forEach(c=>{
+  let el=document.createElement('div');
+  el.className='component'+
+   (selected===c.id?' selected':'')+
+   (mode==='schematic'?' schematic-component':'');
+  el.dataset.id=c.id;
+  el.dataset.type=c.type;
+  el.style.cssText=`left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;transform:rotate(${c.rotation||0}deg);transform-origin:center center`;
+
+  let name=document.createElement('div');
+  name.className='name';
+  name.textContent=definitions[c.type].name;
+
+  let nameTop=-19;
+  for(let box of nameBoxes){
+   let overlap=!(c.x+c.w<box.x||c.x>box.x+box.w);
+   if(overlap&&Math.abs(c.y-box.y)<35)
+    nameTop=Math.min(nameTop,box.top-22);
+  }
+  name.style.top=nameTop+'px';
+  nameBoxes.push({x:c.x,y:c.y,w:c.w,top:nameTop});
+  el.appendChild(name);
+
+  let b=document.createElement('div');
+  b.className='body';
+  b.innerHTML=body(c);
+  el.appendChild(b);
+
+  if(c.type==='panel'&&mode==='schematic'){
+   let control=document.createElement('div');
+   control.className='cb-standard-control';
+   control.innerHTML=`
+    <span>CB SYMBOL:</span>
+    <button type="button" data-cb-standard="IEC" class="${cbSymbolStandard==='IEC'?'active':''}">IEC</button>
+    <button type="button" data-cb-standard="ANSI" class="${cbSymbolStandard==='ANSI'?'active':''}">ANSI</button>
+   `;
+   el.appendChild(control);
+  }
+
+  pinPositions(c).forEach((p,i)=>{
+   let pin=document.createElement('div');
+   pin.className='pin'+(wires.some(w=>
+    (w.a===c.id&&w.ap===i)||(w.b===c.id&&w.bp===i)
+   )?' connected':'');
+   if(wireStart&&wireStart.id===c.id&&wireStart.pin===i)
+    pin.classList.add('wire-start');
+
+   pin.dataset.pin='true';
+   pin.dataset.component=c.id;
+   pin.dataset.index=i;
+   pin.style.left=(p.x-c.x)+'px';
+   pin.style.top=(p.y-c.y)+'px';
+   pin.title=label(c,i)||'Terminal';
+
+   pin.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(wireColor)pinClick(c.id,i);
+   });
+   el.appendChild(pin);
+
+   if((mode==='schematic'||c.type==='panel')&&label(c,i)){
+    let t=document.createElement('div');
+    t.className='pin-label';
+    t.textContent=label(c,i);
+
+    const leftSide=p.x<=c.x;
+    const rightSide=p.x>=c.x+c.w;
+    const switchComponent=c.type==='switch1'||c.type==='switch3';
+
+    if(switchComponent){
+     t.style.top=(p.y-c.y-9)+'px';
+     if(leftSide){
+      t.style.left='-7px';
+      t.style.transform='translate(-100%,-50%)';
+      t.style.textAlign='right';
+     }else{
+      t.style.left=(c.w+7)+'px';
+      t.style.transform='translate(0,-50%)';
+     }
+    }else{
+     if(rightSide)t.style.left=(p.x-c.x+9)+'px';
+     else if(leftSide)t.style.left=(p.x-c.x-55)+'px';
+     else t.style.left=(p.x-c.x+8)+'px';
+     t.style.top=(p.y-c.y-13)+'px';
+    }
+
+    if(c.type==='panel'){
+     if(i===2||i===3){
+      t.style.top=(p.y-c.y+3)+'px';
+      t.style.left=(p.x-c.x-12)+'px';
+     }
+     if(i===0||i===1||i===6||i===7){
+      t.style.left=(p.x-c.x-58)+'px';
+     }
+    }
+    el.appendChild(t);
+   }
+  });
+
+  board.appendChild(el);
+ });
+}
+
+/* Wire dragging: retain the last valid route when an attempted movement
+   would pass through a component. Pointer capture is on boardWrap. */
+document.addEventListener('pointermove',e=>{
+ if(!wireDrag||e.pointerId!==wireDrag.pointerId)return;
+
+ let w=wires[wireDrag.index];
+ if(!w)return;
+
+ let now=boardPoint(e.clientX,e.clientY);
+ let dx=now.x-wireDrag.startPoint.x;
+ let dy=now.y-wireDrag.startPoint.y;
+ let route=wireDrag.original.map(p=>({...p}));
+
+ if(wireDrag.mode==='whole'){
+  route=shiftWholeRoute(route,dx,dy);
+ }else{
+  let i=wireDrag.segment;
+  if(!route[i]||!route[i+1])return;
+
+  if(wireDrag.axis==='horizontal'){
+   route[i].y+=dy;
+   route[i+1].y+=dy;
+  }else{
+   route[i].x+=dx;
+   route[i+1].x+=dx;
+  }
+  route=simplifyRoute(route);
+ }
+
+ const dragObstacles=makeObstacles(w.a,w.b,[],0);
+ const safe=route.length>=2&&routeClear(route,dragObstacles);
+
+ if(safe){
+  w.route=route;
+  wireDrag.blockedAttempt=false;
+ }else{
+  wireDrag.blockedAttempt=true;
+ }
+
+ render();
+});
+
+document.addEventListener('pointerup',e=>{
+ if(wireDrag&&e.pointerId===wireDrag.pointerId){
+  const blocked=wireDrag.blockedAttempt;
+  wireDrag=null;
+  if(blocked)
+   log('Drag stopped: wires cannot pass through component bodies. Route kept at the last clear position.');
+  else
+   log('Wire route arrangement updated.');
+ }
+});
+
+document.addEventListener('pointercancel',e=>{
+ if(wireDrag&&e.pointerId===wireDrag.pointerId){
+  wireDrag=null;
+  render();
+ }
+});
+
+function completeWire(id,i){
+ if(!wireStart)return;
+ if(wireStart.id===id&&wireStart.pin===i){
+  cancelWire();return;
+ }
+
+ let a=components.find(c=>c.id===wireStart.id);
+ let b=components.find(c=>c.id===id);
+ if(!a||!b)return;
+
+ if(a.type==='switch3'&&b.type==='switch3'){
+  let x=label(a,wireStart.pin),y=label(b,i);
+  if((x==='1'||x==='3')&&(y==='1'||y==='3')&&x!==y){
+   alert('Incorrect traveler wiring. Terminal 1 must connect to 1, and terminal 3 must connect to 3.');
+   log('Crossed 3-way traveler connection rejected.');
+   wireStart=null;previewPoint=null;render();return;
+  }
+ }
+
+ const roleA=terminalRole(a,wireStart.pin);
+ const roleB=terminalRole(b,i);
+
+ if(roleA&&roleB&&roleA!==roleB){
+  alert('Terminal mismatch: '+label(a,wireStart.pin)+' is '+roleA+
+        ', while '+label(b,i)+' is '+roleB+'. Choose the correct wire color and terminals.');
+  log('Incompatible terminal connection rejected: '+roleA+' to '+roleB+'.');
+  wireStart=null;previewPoint=null;render();return;
+ }
+
+ if(roleA&&roleA!==wireColor){
+  alert('Wire color mismatch. '+label(a,wireStart.pin)+' must use '+roleA+' wiring.');
+  log('Incorrect wire color rejected at '+label(a,wireStart.pin)+'.');
+  wireStart=null;previewPoint=null;render();return;
+ }
+
+ if(roleB&&roleB!==wireColor){
+  alert('Wire color mismatch. '+label(b,i)+' must use '+roleB+' wiring.');
+  log('Incorrect wire color rejected at '+label(b,i)+'.');
+  wireStart=null;previewPoint=null;render();return;
+ }
+
+ let dup=wires.some(w=>
+  (w.a===wireStart.id&&w.ap===wireStart.pin&&w.b===id&&w.bp===i)||
+  (w.b===wireStart.id&&w.bp===wireStart.pin&&w.a===id&&w.ap===i)
+ );
+
+ if(!dup){
+  wires.push({a:wireStart.id,ap:wireStart.pin,b:id,bp:i,color:wireColor});
+ }
+
+ wireStart=null;
+ previewPoint=null;
+ selectedWireIndex=null;
+ render();
+ log(wireColor+' wire connected.');
+ document.getElementById('wireHint').textContent='Selected '+wireColor+' wire. Connect another pair.';
+}
+
+function pinClick(id,i){
+ if(!wireColor){
+  log('Choose a wire color first.');
+  return;
+ }
+ if(!wireStart){
+  wireStart={id,pin:i};
+  document.getElementById('wireHint').textContent='Select the second terminal.';
+  render();
+  return;
+ }
+ completeWire(id,i);
+}
+
+
+/* The EIM tools now live directly in the persistent taskbar. */
+let boardToolbarAutoHide=false;
+let boardToolbarTimer=null;
+function boardToolbar(){return document.querySelector('.eim-taskbar')}
+function revealBoardToolbar(){const bar=boardToolbar();if(bar)bar.classList.remove('toolbar-auto-hidden')}
+function scheduleBoardToolbarHide(){/* Taskbar stays visible for immediate access. */}
+function toggleToolbarAutoHide(){boardToolbarAutoHide=false;revealBoardToolbar();}
+function initBoardToolbarAutoHide(){revealBoardToolbar();}
+function syncWireQuickToolbar(){
+ const label=document.getElementById('dockWireLabel');
+ const status=document.getElementById('dockWireStatus');
+ if(label)label.textContent=wireColor==='L'?'Line Selected':wireColor==='N'?'Neutral Selected':wireColor==='G'?'Ground Selected':'No Wire';
+ if(status)status.classList.toggle('active',!!wireColor);
+ document.querySelectorAll('.eim-taskbar .wire-tool').forEach(b=>b.classList.toggle('active',b.classList.contains(wireColor==='L'?'line':wireColor==='N'?'neutral':wireColor==='G'?'ground':'__none')));
+}
+
+function setWire(c){
+ if(!['L','N','G'].includes(c))return;
+ wireColor=c;
+ wireStart=null;
+ previewPoint=null;
+ document.getElementById('wireHint').textContent='Selected '+(c==='L'?'Line (red)':c==='N'?'Neutral (blue)':'Ground (green)')+' wire. Click two terminals.';
+ syncWireQuickToolbar();
+ render();
+}
+function cancelWire(){
+ wireColor=null;
+ wireStart=null;
+ previewPoint=null;
+ document.getElementById('wireHint').textContent='Choose a wire color.';
+ syncWireQuickToolbar();
+ render();
+}
+function setMode(m){
+ mode=m;
+ document.getElementById('schematicBtn').classList.toggle('active',m==='schematic');
+ document.getElementById('realBtn').classList.toggle('active',m==='real');
+ render();
+}
+
+/* Zoom controls */
+function updateZoom(){
+ board.style.zoom=boardZoom;
+ document.getElementById('zoomLabel').textContent=Math.round(boardZoom*100)+'%';
+}
+function changeZoom(a){
+ window.__userBoardZoom=true;
+ let r=boardWrap.getBoundingClientRect();
+ setZoomAt(Math.max(.25,Math.min(2,boardZoom+a)),r.left+r.width/2,r.top+r.height/2);
+}
+function resetZoom(){
+ window.__userBoardZoom=true;
+ let r=boardWrap.getBoundingClientRect();
+ setZoomAt(1,r.left+r.width/2,r.top+r.height/2);
+}
+function setZoomAt(next,x,y){
+ let r=board.getBoundingClientRect();
+ let bx=(x-r.left)/boardZoom,by=(y-r.top)/boardZoom;
+ boardZoom=next;
+ updateZoom();
+ let nr=board.getBoundingClientRect();
+ boardWrap.scrollLeft+=nr.left+bx*boardZoom-x;
+ boardWrap.scrollTop+=nr.top+by*boardZoom-y;
+}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function midpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function boardPoint(x,y){
+ let r=board.getBoundingClientRect();
+ return{x:(x-r.left)/boardZoom,y:(y-r.top)/boardZoom};
+}
+
+/* Board gestures and component dragging */
+boardWrap.addEventListener('pointerdown',e=>{
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(activePointers.size>=2){
+  drag=null;
+  let pts=[...activePointers.values()];
+  gesture={
+   distance:distance(pts[0],pts[1]),
+   midpoint:midpoint(pts[0],pts[1]),
+   zoom:boardZoom
+  };
+  e.preventDefault();
+  return;
+ }
+
+ if(e.target.closest('.pin,.breaker-toggle,.device-toggle,.cb-standard-control,.wire-handle,.wire-hit,.resize-handle,.rotate-handle'))return;
+
+ let el=e.target.closest('.component');
+ if(!el||wireColor&&wireStart)return;
+
+ let c=components.find(v=>v.id===el.dataset.id);
+ if(!c)return;
+
+ let pt=boardPoint(e.clientX,e.clientY);
+ drag={id:c.id,ox:pt.x-c.x,oy:pt.y-c.y,pointerId:e.pointerId};
+ selected=c.id;
+ selectedWireIndex=null;
+ e.preventDefault();
+ render();
+});
+
+boardWrap.addEventListener('pointermove',e=>{
+ if(activePointers.has(e.pointerId))
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(activePointers.size>=2){
+  e.preventDefault();
+  drag=null;
+  let pts=[...activePointers.values()];
+  let mid=midpoint(pts[0],pts[1]);
+  let dist=distance(pts[0],pts[1]);
+
+  if(gesture){
+   let z=Math.max(.25,Math.min(2,gesture.zoom*dist/(gesture.distance||1)));
+   setZoomAt(z,mid.x,mid.y);
+   boardWrap.scrollLeft-=mid.x-gesture.midpoint.x;
+   boardWrap.scrollTop-=mid.y-gesture.midpoint.y;
+  }
+  return;
+ }
+
+ if(!drag||drag.pointerId!==e.pointerId)return;
+
+ let c=components.find(v=>v.id===drag.id);
+ if(!c)return;
+
+ e.preventDefault();
+ let p=boardPoint(e.clientX,e.clientY);
+ c.x=Math.max(0,p.x-drag.ox);
+ c.y=Math.max(0,p.y-drag.oy);
+ render();
+});
+
+function finishPointer(e){
+ activePointers.delete(e.pointerId);
+ if(drag&&drag.pointerId===e.pointerId){
+  drag=null;
+  render();
+ }
+ if(activePointers.size<2)gesture=null;
+}
+boardWrap.addEventListener('pointerup',finishPointer);
+boardWrap.addEventListener('pointercancel',finishPointer);
+
+/* Breaker and device buttons */
+document.addEventListener('click',e=>{
+ let standardButton=e.target.closest('[data-cb-standard]');
+ if(standardButton){
+  cbSymbolStandard=standardButton.dataset.cbStandard;
+  log('Circuit-breaker symbols changed to '+cbSymbolStandard+' style.');
+  render();
+  return;
+ }
+
+ let btn=e.target.closest('.breaker-toggle');
+ if(btn){
+  let c=components.find(v=>v.id===btn.dataset.id);
+  if(!c)return;
+  let k=btn.dataset.key;
+  if(k==='main')c.main=!c.main;
+  else c.branches[k]=!c.branches[k];
+  log(k+' breaker '+((k==='main'?c.main:c.branches[k])?'ON':'OFF'));
+  render();
+  return;
+ }
+
+ let device=e.target.closest('.device-toggle');
+ if(device){
+  let c=components.find(v=>v.id===device.dataset.device);
+  if(!c)return;
+  c.on=!c.on;
+  log(definitions[c.type].name+' switched '+(c.on?'ON':'OFF'));
+  render();
+ }
+});
+
+/* Project defaults and layout */
+function addDefaults(){
+ components=[];
+ wires=[];
+ idCounter=1;
+ selected=null;
+ selectedWireIndex=null;
+ selectedWireIndices.clear();
+ wireStart=null;
+ wireColor=null;
+ previewPoint=null;
+ wireDrag=null;
+ wireGroupingActive=false;
+ cbSymbolStandard='IEC';
+
+ addComponent('source',500,40);
+ addComponent('meter',490,175);
+ addComponent('panel',450,340);
+ addComponent('lamp',1120,100);
+ addComponent('lamp',1450,100);
+ addComponent('lamp',1780,100);
+ addComponent('switch3',1180,600);
+ addComponent('switch1',1180,735);
+ // Second switch pair positioned slightly to the right of the first pair.
+ addComponent('switch3',1370,600);
+ addComponent('switch1',1370,735);
+ addComponent('ground',120,760);
+ addComponent('spo',570,900);
+ addComponent('co',1050,900);
+ render();
+}
+
+function autoLayout(){
+ let pos={
+  source:[500,40],meter:[490,175],panel:[450,340],
+  ground:[120,760],spo:[570,900],co:[1050,900]
+ };
+ let n=0, switch3n=0, switch1n=0;
+ components.forEach(c=>{
+  if(c.type==='lamp'){
+   c.x=1120+n++*330;
+   c.y=100;
+  }else if(c.type==='switch3'){
+   c.x=1180+switch3n++*190;
+   c.y=600;
+  }else if(c.type==='switch1'){
+   c.x=1180+switch1n++*190;
+   c.y=735;
+  }else if(pos[c.type]){
+   c.x=pos[c.type][0];
+   c.y=pos[c.type][1];
+  }
+ });
+ wires.forEach(w=>delete w.route);
+ render();
+ log('Default installation layout arranged.');
+}
+
+function clearWires(){
+ wires=[];
+ selectedWireIndex=null;
+ selectedWireIndices.clear();
+ wireDrag=null;
+ wireGroupingActive=false;
+ render();
+ log('All wires cleared.');
+}
+
+function deleteSelected(){
+ if(!selected)return;
+ components=components.filter(c=>c.id!==selected);
+ wires=wires.filter(w=>w.a!==selected&&w.b!==selected);
+ selected=null;
+ selectedWireIndex=null;
+ render();
+ log('Component deleted.');
+}
+
+function resetBoard(){
+ if(confirm('Reset board?')){
+  addDefaults();
+  log('Board reset.');
+ }
+}
+
+function saveProject(){
+ let data={components,wires,idCounter,mode,cbSymbolStandard,wireGroupCounter};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ let url=URL.createObjectURL(blob);
+ a.href=url;
+ a.download='EIM-Lab-Project.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function loadProject(){
+ let input=document.createElement('input');
+ input.type='file';
+ input.accept='.json';
+
+ input.onchange=()=>{
+  let f=input.files[0];
+  if(!f)return;
+
+  let r=new FileReader();
+  r.onload=()=>{
+   try{
+    let d=JSON.parse(r.result);
+    components=(d.components||[]).filter(c=>c.type!=='trunking');
+    wires=d.wires||[];
+
+    /* Keep the current four-terminal switch arrangement.
+       Older project files are migrated to the current terminal layout. */
+    components.forEach(c=>{
+     if(c.type==='switch1'){
+      wires.forEach(w=>{
+       if(w.a===c.id&&w.ap>3)w.ap=0;
+       if(w.b===c.id&&w.bp>3)w.bp=0;
+      });
+     }
+     if(c.type==='switch3'){
+      wires.forEach(w=>{
+       if(w.a===c.id&&w.ap>3)w.ap=0;
+       if(w.b===c.id&&w.bp>3)w.bp=0;
+      });
+     }
+    });
+
+    idCounter=d.idCounter||1;
+    mode=d.mode||'schematic';
+    wireGroupCounter=d.wireGroupCounter||1;
+    cbSymbolStandard=d.cbSymbolStandard==='ANSI'?'ANSI':'IEC';
+
+    components.forEach(c=>{
+     if(c.type==='panel'){
+      c.w=definitions.panel.w;
+      c.h=definitions.panel.h;
+      c.branches=c.branches||{b40:true,b30:true,b20:true,b15:true};
+      if(c.main===undefined)c.main=true;
+     }
+     if(c.on===undefined)c.on=true;
+    });
+
+    selected=null;
+    selectedWireIndex=null;
+    selectedWireIndices.clear();
+    wireDrag=null;
+    wireGroupingActive=false;
+    setMode(mode);
+    render();
+    log('Project loaded. CB symbol standard: '+cbSymbolStandard+'.');
+   }catch(e){
+    alert('Invalid project file.');
+   }
+  };
+  r.readAsText(f);
+ };
+ input.click();
+}
+
+/* ==========================================================
+   ELECTRICAL CONNECTION GRAPH
+   ========================================================== */
+function graph(options={}){
+ let adj={};
+ let gn=(id,p)=>id+':'+p;
+ let edge=(a,b)=>{
+  (adj[a]??=[]).push(b);
+  (adj[b]??=[]).push(a);
+ };
+
+ components.forEach(c=>
+  definitions[c.type].pins.forEach((_,i)=>{
+   adj[gn(c.id,i)]=[];
+  })
+ );
+
+ wires.forEach(w=>{
+  if(!options.color||w.color===options.color){
+   edge(gn(w.a,w.ap),gn(w.b,w.bp));
+  }
+ });
+
+ components.filter(c=>c.type==='meter').forEach(c=>{
+  edge(gn(c.id,0),gn(c.id,2));
+  edge(gn(c.id,1),gn(c.id,3));
+ });
+
+ components.filter(c=>c.type==='panel').forEach(c=>{
+  edge(gn(c.id,2),gn(c.id,3));
+  if(options.ignorePanelBus)return;
+
+  if(c.main||options.ignoreBreakerState){
+   Object.entries(breakerInfo).forEach(([key,v])=>{
+    if(c.branches[key]||options.ignoreBreakerState){
+     edge(gn(c.id,0),gn(c.id,v.livePin));
+     edge(gn(c.id,1),gn(c.id,v.neutralPin));
+    }
+   });
+  }
+ });
+
+ /* 1-gang switch: physical terminal 0 (R) connects to terminal 1.
+    The two lower terminals remain spare physical terminals. */
+ components.filter(c=>c.type==='switch1').forEach(c=>{
+  if(c.on||options.ignoreSwitchState)
+   edge(gn(c.id,0),gn(c.id,1));
+ });
+
+ /* 3-way switch terminal logic:
+    - terminal 0 is COM;
+    - terminals 1 and 3 are the two travelers;
+    - the unlabelled fourth physical terminal (index 3) is a
+      permanent Line feed-through linked to COM, so a 1-gang
+      switch can tap the incoming live feed from this point;
+    - the COM contact selects traveler 1 or traveler 3 by switch state. */
+ components.filter(c=>c.type==='switch3').forEach(c=>{
+  edge(gn(c.id,0),gn(c.id,3));
+  if(options.ignoreSwitchState){
+   edge(gn(c.id,0),gn(c.id,1));
+   edge(gn(c.id,0),gn(c.id,2));
+  }else{
+   edge(gn(c.id,0),gn(c.id,c.on?1:2));
+  }
+ });
+
+ return adj;
+}
+
+function path(adj,start,end){
+ if(!adj[start]||!adj[end])return false;
+ let q=[start],seen=new Set(q);
+ while(q.length){
+  let n=q.shift();
+  if(n===end)return true;
+  for(let x of adj[n]||[]){
+   if(!seen.has(x)){
+    seen.add(x);
+    q.push(x);
+   }
+  }
+ }
+ return false;
+}
+
+function comp(t){return components.find(c=>c.type===t)}
+function node(id,p){return id+':'+p}
+
+/* ==========================================================
+   SUPPLY AND MAIN BREAKER TEST
+   ========================================================== */
+function checkSupply(faults,warnings=[]){
+ let s=comp('source'),m=comp('meter'),p=comp('panel');
+
+ if(!s)faults.push('AC SUPPLY MISSING: Add an AC supply.');
+ if(!m)faults.push('METER BASE MISSING: Add a meter base.');
+ if(!p)faults.push('PANEL BOARD MISSING: Add a panel board.');
+ if(!s||!m||!p)return null;
+
+ let gL=graph({color:'L'});
+ let gN=graph({color:'N'});
+ let gG=graph({color:'G'});
+
+ if(!path(gL,node(s.id,0),node(m.id,0)))
+  faults.push('LIVE SUPPLY MISSING: Connect AC Supply L to Meter Base IN_L.');
+
+ if(!path(gN,node(s.id,1),node(m.id,1)))
+  faults.push('NEUTRAL SUPPLY MISSING: Connect AC Supply N to Meter Base IN_N.');
+
+ if(!path(gL,node(m.id,2),node(p.id,0)))
+  faults.push('MAIN L1 MISSING: Connect Meter Base OUT_L to Panel MAIN_L1.');
+
+ if(!path(gN,node(m.id,3),node(p.id,1)))
+  faults.push('MAIN L2 / NEUTRAL MISSING: Connect Meter Base OUT_N to Panel MAIN_L2 (Neutral).');
+
+ if(!path(gG,node(m.id,4),node(p.id,2)))
+  faults.push('GROUND MISSING: Connect Meter Base G to Panel G1.');
+
+ if(!p.main)
+  warnings.push('60A MAIN BREAKER IS OFF: All branch circuits are de-energized.');
+
+ return{s,m,p,gL,gN,gG};
+}
+/* ==========================================================
+   LIGHTING CIRCUIT TEST
+   ========================================================== */
+function testLighting(info,faults,warnings=[]){
+ const p=info.p;
+ const wiringL=graph({color:'L',ignorePanelBus:true,ignoreSwitchState:true});
+ const wiringN=graph({color:'N',ignorePanelBus:true,ignoreSwitchState:true});
+
+ components.filter(c=>c.type==='lamp').forEach((lamp,index)=>{
+  const lampName='LAMP '+String.fromCharCode(65+index);
+  const liveBranches=[];
+  const neutralBranches=[];
+  const validBranches=[];
+
+  Object.entries(breakerInfo).forEach(([key,b])=>{
+   const liveConnected=path(wiringL,node(p.id,b.livePin),node(lamp.id,0));
+   const neutralConnected=path(wiringN,node(p.id,b.neutralPin),node(lamp.id,1));
+
+   if(liveConnected)liveBranches.push(key);
+   if(neutralConnected)neutralBranches.push(key);
+   if(liveConnected&&neutralConnected)validBranches.push(key);
+  });
+
+  if(!liveBranches.length){
+   faults.push(lampName+' LIVE WIRING FAILED: Connect the lamp L terminal to any valid branch circuit breaker.');
+  }
+
+  if(!neutralBranches.length){
+   faults.push(lampName+' NEUTRAL WIRING FAILED: Connect the lamp N terminal to the neutral terminal of its branch circuit breaker.');
+  }
+
+  if(liveBranches.length&&neutralBranches.length&&!validBranches.length){
+   faults.push(lampName+' BRANCH MISMATCH: The lamp Line and Neutral must come from the same branch circuit breaker.');
+  }
+
+  if(validBranches.length>1){
+   faults.push(lampName+' MULTIPLE BREAKER CONNECTION: Connect this lamp to only one branch circuit breaker.');
+  }
+
+  if(!validBranches.length)return;
+
+  const branchKey=validBranches[0];
+  const branch=breakerInfo[branchKey];
+
+  if(!p.main){
+   warnings.push(lampName+' NOT ENERGIZED: Turn ON the 60A MAIN breaker.');
+   return;
+  }
+
+  if(!p.branches[branchKey]){
+   warnings.push(lampName+' NOT ENERGIZED: Turn ON its '+branch.label+' branch breaker.');
+   return;
+  }
+
+  if(!lampIsOn(lamp)){
+   warnings.push(lampName+' IS NOT LIT: Check the switch position and switching connections.');
+  }
+ });
+}
+
+/* ==========================================================
+   STRICT CO AND SPO BREAKER ASSIGNMENT
+   ========================================================== */
+function testOutlets(info,faults,warnings=[]){
+ let p=info.p;
+ const wiringL=graph({color:'L',ignorePanelBus:true,ignoreSwitchState:true});
+ const wiringN=graph({color:'N',ignorePanelBus:true,ignoreSwitchState:true});
+
+ components.filter(c=>c.type==='co'||c.type==='spo').forEach(o=>{
+  const required=o.type==='co'?'b30':'b20';
+  const requiredText=o.type==='co'?'30A':'20A';
+  const v=breakerInfo[required];
+
+  const correctLive=path(wiringL,node(p.id,v.livePin),node(o.id,0));
+  const correctNeutral=path(wiringN,node(p.id,v.neutralPin),node(o.id,1));
+
+  const wrongFeed=Object.entries(breakerInfo)
+   .filter(([key])=>key!==required)
+   .some(([key,b])=>{
+    const wrongLive=path(wiringL,node(p.id,b.livePin),node(o.id,0));
+    const wrongNeutral=path(wiringN,node(p.id,b.neutralPin),node(o.id,1));
+    return wrongLive||wrongNeutral;
+   });
+
+  if(wrongFeed)
+   faults.push(o.type.toUpperCase()+' BREAKER ASSIGNMENT ERROR: This outlet must be wired to its assigned '+requiredText+' branch only.');
+
+  if(!correctLive)
+   faults.push(o.type.toUpperCase()+' LIVE WIRING FAILED: Connect the assigned '+requiredText+' branch live terminal to outlet L.');
+
+  if(!correctNeutral)
+   faults.push(o.type.toUpperCase()+' NEUTRAL WIRING FAILED: Connect the assigned '+requiredText+' branch neutral terminal (L2/N) to outlet N.');
+
+  if(!p.main)
+   warnings.push(o.type.toUpperCase()+' NOT ENERGIZED: The 60A MAIN breaker is OFF.');
+  else if(!p.branches[required])
+   warnings.push(o.type.toUpperCase()+' NOT ENERGIZED: Turn ON its required '+requiredText+' breaker.');
+
+  if(!path(info.gG,node(p.id,3),node(o.id,2)))
+   faults.push(o.type.toUpperCase()+' GROUNDING FAILED: Connect outlet G to Panel G2.');
+ });
+}
+
+/* ==========================================================
+   GROUNDING TEST
+   ========================================================== */
+function testGrounding(info,faults){
+ let g=comp('ground');
+
+ if(!g){
+  faults.push('GROUNDING SYSTEM MISSING: Install a grounding system.');
+  return;
+ }
+
+ if(!path(info.gG,node(info.m.id,4),node(g.id,0)))
+  faults.push('GROUND ELECTRODE CONNECTION MISSING: Meter Base G is not connected to the grounding system.');
+
+ if(!path(info.gG,node(info.p.id,3),node(g.id,0)))
+  faults.push('PANEL GROUNDING MISSING: Panel G2 must connect to the grounding system.');
+}
+
+/* ==========================================================
+   SHORT CIRCUIT AND WIRING FAULT CHECK
+   ========================================================== */
+function testShorts(faults){
+ wires.forEach(w=>{
+  let a=components.find(c=>c.id===w.a);
+  let b=components.find(c=>c.id===w.b);
+  if(!a||!b)return;
+
+  const roleA=terminalRole(a,w.ap);
+  const roleB=terminalRole(b,w.bp);
+
+  if((roleA==='L'&&roleB==='N')||(roleA==='N'&&roleB==='L'))
+   faults.push('SHORT CIRCUIT: Line-to-Neutral connection detected.');
+
+  if((roleA==='L'&&roleB==='G')||(roleA==='G'&&roleB==='L'))
+   faults.push('GROUND FAULT: Line-to-Ground connection detected.');
+
+  if((roleA&&roleA!==w.color)||(roleB&&roleB!==w.color))
+   faults.push('WIRE COLOR ERROR: A conductor color does not match its connected terminal function.');
+ });
+
+ checkSwitchTerminalFaults(faults);
+}
+
+function checkSwitchTerminalFaults(faults){
+ let sw=components.filter(c=>c.type==='switch3');
+
+ for(let i=0;i<sw.length;i++){
+  for(let j=i+1;j<sw.length;j++){
+   let a=sw[i],b=sw[j];
+
+   let cross=wires.some(w=>
+    (w.a===a.id&&w.ap===1&&w.b===b.id&&w.bp===2)||
+    (w.a===a.id&&w.ap===2&&w.b===b.id&&w.bp===1)||
+    (w.b===a.id&&w.bp===1&&w.a===b.id&&w.ap===2)||
+    (w.b===a.id&&w.bp===2&&w.a===b.id&&w.ap===1)
+   );
+
+   if(cross)
+    faults.push('3-WAY TRAVELER FAULT: '+a.id+' and '+b.id+' must connect terminal 1 to 1 and terminal 3 to 3.');
+  }
+ }
+}
+
+/* ==========================================================
+   MAIN CIRCUIT TEST
+   ========================================================== */
+function runTest(){
+ let faults=[],warnings=[];
+ let info=checkSupply(faults,warnings);
+
+ if(info){
+  if(!info.p.branches.b40&&!info.p.branches.b30&&!info.p.branches.b20&&!info.p.branches.b15)
+   warnings.push('ALL BRANCH BREAKERS ARE OFF: No branch circuit is energized.');
+
+  testLighting(info,faults,warnings);
+  testOutlets(info,faults,warnings);
+  testGrounding(info,faults);
+ }
+
+ testShorts(faults);
+ faults=[...new Set(faults)];
+ warnings=[...new Set(warnings)];
+
+ let status=document.getElementById('testStatus');
+ let list=document.getElementById('faultList');
+ list.innerHTML='';
+
+ if(faults.length){
+  status.className='status fail';
+  status.textContent='FAILED – '+faults.length+' wiring fault(s) detected.';
+
+  faults.forEach(f=>{
+   let p=document.createElement('p');
+   p.textContent='✖ '+f;
+   list.appendChild(p);
+  });
+
+  warnings.forEach(w=>{
+   let p=document.createElement('p');
+   p.textContent='⚠ '+w;
+   list.appendChild(p);
+  });
+
+  showAlert(false,faults,warnings);
+  log('Circuit FAILED: '+faults.length+' fault(s).');
+
+ }else if(warnings.length){
+  status.className='status warn';
+  status.textContent='INCOMPLETE – Warnings detected.';
+
+  warnings.forEach(w=>{
+   let p=document.createElement('p');
+   p.textContent='⚠ '+w;
+   list.appendChild(p);
+  });
+
+  showAlert(false,[],warnings);
+  log('Circuit test completed with warnings.');
+
+ }else{
+  status.className='status pass';
+  status.textContent='PASSED – Required wiring paths are complete.';
+
+  let p=document.createElement('p');
+  p.textContent='✓ Supply, branch wiring, lighting, outlets, and grounding paths checked.';
+  list.appendChild(p);
+
+  showAlert(true,[],[]);
+  log('Circuit test PASSED.');
+ }
+
+ render();
+}
+
+/* ==========================================================
+   TEST RESULT ALERT
+   ========================================================== */
+function showAlert(pass,faults,warnings=[]){
+ let box=document.getElementById('alertBox');
+ let details=document.getElementById('alertDetails');
+ box.className='alert-box'+(pass?' pass':'');
+ details.innerHTML='';
+
+ let title=document.getElementById('alertTitle');
+ let message=document.getElementById('alertMessage');
+ let icon=document.getElementById('alertIcon');
+
+ if(pass){
+  icon.textContent='✓';
+  title.textContent='Circuit Passed!';
+  message.textContent='Required wiring paths are complete in this simulator.';
+
+ }else if(faults.length){
+  icon.textContent='✖';
+  title.textContent='Circuit Failed';
+  message.textContent='Incorrect or missing wiring connections have been detected.';
+
+ }else{
+  icon.textContent='⚠';
+  title.textContent='Circuit Incomplete';
+  message.textContent='The wiring may be complete, but one or more breakers or switches are not in the required operating position.';
+ }
+
+ if(faults.length){
+  let heading=document.createElement('li');
+  heading.style.fontWeight='bold';
+  heading.textContent='WIRING FAULTS';
+  details.appendChild(heading);
+
+  faults.forEach(f=>{
+   let li=document.createElement('li');
+   li.textContent=f;
+   details.appendChild(li);
+  });
+ }
+
+ if(warnings.length){
+  let heading=document.createElement('li');
+  heading.style.fontWeight='bold';
+  heading.textContent='WARNINGS';
+  details.appendChild(heading);
+
+  warnings.forEach(w=>{
+   let li=document.createElement('li');
+   li.textContent=w;
+   details.appendChild(li);
+  });
+ }
+
+ if(pass){
+  let li=document.createElement('li');
+  li.textContent='No missing required wiring paths detected.';
+  details.appendChild(li);
+ }
+
+ document.getElementById('alert').classList.add('show');
+}
+
+function closeAlert(){
+ document.getElementById('alert').classList.remove('show');
+}
+
+
+/* ==========================================================
+   WELCOME MENU AND TECHNICAL LEARNING CENTER
+   ========================================================== */
+const learningModules={
+ eim:{title:'EIM Installation',subtitle:'Electrical Installation and Maintenance',intro:'Learn how electrical installations are planned, wired, inspected and tested. The existing EIM Virtual Installation Lab is available for hands-on circuit layout and wiring practice.',sections:[['Core learning areas','<ul><li>Electrical supply, service entrance, meter base and panelboard functions</li><li>Line, neutral and equipment grounding conductors</li><li>Branch circuits for lighting, convenience outlets and special-purpose outlets</li><li>Switching circuits, including one-way and two-way/three-way control</li><li>Overcurrent protection, conductor ampacity and grounding/bonding</li></ul>'],['Common EIM tools','<ul><li><b>Combination pliers:</b> gripping, twisting and cutting conductors</li><li><b>Long-nose pliers:</b> reaching and bending wires in tight spaces</li><li><b>Side-cutting pliers:</b> cutting conductors</li><li><b>Wire stripper:</b> removing insulation without damaging the conductor</li><li><b>Insulated screwdrivers:</b> tightening terminal screws using properly rated tools</li><li><b>Fish tape:</b> pulling conductors through raceways</li><li><b>Conduit bender and hacksaw:</b> shaping and preparing raceways</li></ul>'],['Testing instruments','<ul><li><b>Digital multimeter:</b> measures voltage, resistance and current when used with correct settings and terminals</li><li><b>Clamp meter:</b> measures current around a conductor without opening the circuit</li><li><b>Insulation resistance tester:</b> checks insulation condition</li><li><b>Continuity tester:</b> checks whether a conductive path exists</li><li><b>Non-contact voltage detector:</b> preliminary indication only; not a substitute for proving de-energization with an appropriately rated tester</li></ul>']]},
+ fire:{title:'Fire Detection and Alarm System',subtitle:'Fire alarm fundamentals',intro:'A fire detection and alarm system detects signs of fire and alerts occupants. System design and installation must follow the applicable fire code, approved plans, equipment listing and manufacturer instructions.',sections:[['Main system components','<ul><li><b>Fire alarm control panel (FACP):</b> supervises devices and controls alarm functions</li><li><b>Smoke detector:</b> detects smoke particles</li><li><b>Heat detector:</b> responds to a specified temperature or rate of temperature rise</li><li><b>Manual call point / pull station:</b> allows a person to initiate an alarm</li><li><b>Notification appliances:</b> horns, bells, speakers and visual strobes</li><li><b>Power supply and batteries:</b> provide normal and standby power</li><li><b>Modules:</b> monitor inputs or control compatible external equipment</li></ul>'],['Common system types','<p><b>Conventional:</b> devices are grouped by zones; the panel indicates the zone in alarm. <b>Addressable:</b> compatible devices have individual addresses, allowing more precise identification and system diagnostics.</p>'],['Installation and testing concepts','<ul><li>Study approved plans and device coverage before installation.</li><li>Use the cable type, circuit class and wiring method specified for the system.</li><li>Separate and protect circuits as required by the applicable code and manufacturer.</li><li>Test initiating devices, notification appliances, supervision, trouble signals and standby power.</li></ul>']]},
+ cctv:{title:'CCTV Installation',subtitle:'Video surveillance fundamentals',intro:'A CCTV system captures, transmits, records and displays video for security monitoring. Good installation considers coverage, lighting, storage, network capacity, privacy and electrical safety.',sections:[['Main components','<ul><li><b>Camera:</b> fixed, varifocal, dome, bullet, PTZ or panoramic</li><li><b>DVR:</b> commonly records analog camera systems</li><li><b>NVR:</b> records IP camera video over a network</li><li><b>PoE switch:</b> can carry data and compatible camera power over Ethernet</li><li><b>Hard drive:</b> stores recorded footage</li><li><b>Monitor/router:</b> viewing and network access</li><li><b>Power supply/UPS:</b> provides suitable power and backup</li></ul>'],['Cabling and layout','<p>Coaxial cable is common in many analog systems. Ethernet cable such as Cat5e/Cat6 is common for IP cameras. Plan cable routes, maximum supported distances, weather protection, grounding/surge protection and service access according to equipment specifications.</p>'],['Installation checklist','<ul><li>Position cameras to cover the intended area while avoiding unnecessary privacy intrusion.</li><li>Check backlight, night lighting, focus and field of view.</li><li>Set recording schedule, time/date, retention and user access.</li><li>Test live view, playback, motion events, remote access and backup power.</li></ul>']]},
+ plc:{title:'Programmable Logic Controller',subtitle:'Industrial automation and control',intro:'A PLC is an industrial controller that reads input conditions, executes a user program and updates outputs to control a machine or process.',sections:[['PLC hardware','<ul><li><b>CPU:</b> executes the control program</li><li><b>Power supply:</b> provides required operating power</li><li><b>Input modules:</b> receive signals from pushbuttons, limit switches and sensors</li><li><b>Output modules:</b> operate relays, contactors, lamps, solenoid valves and other loads</li><li><b>Communication ports:</b> exchange data with HMIs, drives and other controllers</li></ul>'],['PLC scan cycle','<p>A typical scan reads inputs, executes program logic, updates outputs and performs housekeeping/communications. Actual behavior depends on the PLC family and configuration.</p>'],['Ladder logic basics','<ul><li><b>Normally open (NO) contact:</b> logical condition is true when its addressed bit is ON</li><li><b>Normally closed (NC) contact:</b> logical condition is true when its addressed bit is OFF</li><li><b>Output coil:</b> writes a logical result to an output or internal bit</li><li><b>Timer:</b> creates a time-based condition</li><li><b>Counter:</b> counts qualifying events</li><li><b>Interlock:</b> prevents incompatible operations from occurring together</li></ul>'],['Good practice','<p>Use correct I/O voltage ratings, isolation, fusing and grounding. Verify the I/O map and program offline where possible, then commission using a safe test procedure and emergency-stop provisions.</p>']]},
+ pneumatics:{title:'Pneumatics',subtitle:'Compressed-air control systems',intro:'Pneumatics uses compressed air to transmit and control energy. It is widely used for clamping, positioning, conveying and repetitive machine operations.',sections:[['Main components','<ul><li><b>Compressor:</b> supplies compressed air</li><li><b>Air receiver:</b> stores compressed air</li><li><b>FRL unit:</b> filter, regulator and lubricator where lubrication is required</li><li><b>Directional control valve:</b> directs airflow to actuator ports</li><li><b>Single-acting cylinder:</b> powered movement in one direction, typically returned by a spring or external force</li><li><b>Double-acting cylinder:</b> powered extension and retraction</li><li><b>Flow control valve:</b> adjusts actuator speed by restricting airflow</li></ul>'],['Valve notation','<p>Directional valves are described by the number of ports and switching positions, such as 3/2 or 5/2. The symbol shows flow paths and blocked ports in each position. Solenoid, manual, mechanical or pneumatic pilot actuation may be used.</p>'],['Safety and maintenance','<ul><li>Isolate and depressurize before servicing.</li><li>Secure hoses and fittings; never direct compressed air at people.</li><li>Check pressure ratings and regulator settings.</li><li>Inspect filters, drains, leaks and actuator mounting.</li><li>Use lockout/tagout and verify stored energy is released.</li></ul>']]},
+ electrical:{title:'Electrical Learning Center',subtitle:'Electrical fundamentals, formulas and tools',intro:'Build a foundation in electrical quantities, circuit behavior, measuring instruments, hand tools and safe work practices.',sections:[['Electrical quantities','<ul><li><b>Voltage (V):</b> electrical potential difference; measured in volts</li><li><b>Current (I):</b> rate of electric charge flow; measured in amperes</li><li><b>Resistance (R):</b> opposition to current; measured in ohms (Ω)</li><li><b>Power (P):</b> rate of electrical energy transfer; measured in watts</li><li><b>Energy:</b> power used over time; commonly measured in watt-hours or kilowatt-hours</li><li><b>Frequency:</b> cycles per second in AC; measured in hertz (Hz)</li></ul>'],['Ohm’s law','<p>For a simple resistive circuit, Ohm’s law relates voltage, current and resistance. If voltage increases while resistance stays constant, current increases. If resistance increases while voltage stays constant, current decreases.</p><div class="formula">V = I × R</div><div class="formula">I = V ÷ R &nbsp; · &nbsp; R = V ÷ I</div>'],['Power formulas','<div class="formula">P = V × I</div><p>For a resistive DC circuit, useful forms include P = I²R and P = V²/R. For AC circuits with reactive loads, real power also depends on power factor; do not apply the simple DC formula blindly.</p>'],['Series and parallel circuits','<p><b>Series:</b> the same current flows through each component; resistances add. <b>Parallel:</b> each branch has the same voltage; branch currents add. An open component in a simple series path interrupts the whole path, while an open branch in a parallel circuit does not necessarily stop other branches.</p>'],['Electrical tools and instruments','<ul><li><b>Multimeter:</b> voltage, resistance and current (correct jack and range are essential)</li><li><b>Clamp meter:</b> current measurement around one conductor</li><li><b>Insulation tester:</b> insulation resistance</li><li><b>Continuity tester:</b> continuity of a de-energized circuit</li><li><b>Wire stripper, pliers, screwdrivers, crimping tool:</b> conductor preparation and termination</li><li><b>Fish tape, conduit bender, level and tape measure:</b> installation and layout tools</li></ul>'],['Electrical safety','<ul><li>De-energize, isolate and apply lockout/tagout before work.</li><li>Verify absence of voltage with an appropriately rated tester; prove the tester before and after use.</li><li>Use tools and PPE suitable for the task and hazard.</li><li>Never measure resistance on an energized circuit.</li><li>Never place a meter in current mode directly across a voltage source.</li><li>Follow PEC, applicable regulations and equipment instructions.</li></ul>']]}
+};
+function showWelcome(){document.body.classList.add('app-hidden');document.getElementById('welcomeScreen').style.display='block';document.getElementById('learningScreen').style.display='none';}
+function launchEIMLab(){document.body.classList.remove('app-hidden');document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='none';window.scrollTo(0,0);const wrap=document.getElementById('boardWrap');if(wrap){wrap.scrollTop=0;wrap.scrollLeft=0;requestAnimationFrame(()=>{wrap.scrollTop=0;wrap.scrollLeft=0;});}}
+function openLearning(key){window.currentLearningKey=key;
+ const m=learningModules[key];if(!m)return;
+ let html=`<div class="learning-hero"><div class="welcome-kicker">${m.subtitle}</div><h1>${m.title}</h1><p>${m.intro}</p><div class="learning-actions">${key==='eim'?'<button class="success" onclick="launchEIMLab()">Open EIM Installation Simulator →</button>':(['fire','cctv','plc','pneumatics'].includes(key)?'<button class="success" onclick="scrollToBasicSimulator()">Open Practice Simulator →</button>':'')}<button onclick="showWelcome()">Choose another module</button></div></div>`;
+ m.sections.forEach((sec,i)=>{html+=`<section class="learning-section"><h2>${i+1}. ${sec[0]}</h2>${sec[1]}</section>`;});
+ if(['fire','cctv','plc','pneumatics'].includes(key))html+=renderBasicSimulator(key);
+ if(key==='electrical')html+=`<section class="learning-section"><h2>Ohm’s Law Quick Calculator</h2><p>Enter voltage and resistance to calculate current and power for a simple resistive circuit.</p><div class="calc-row"><label>Voltage (V)<input id="ohmV" type="number" min="0" step="any" value="12"></label><label>Resistance (Ω)<input id="ohmR" type="number" min="0.001" step="any" value="6"></label><button class="success" onclick="calculateOhms()">Calculate</button></div><div id="ohmResult" class="calc-result">Current: 2 A · Power: 24 W</div></section>`;
+ html+=`<div class="learning-note">Educational reference only. Actual electrical work, fire alarm systems, CCTV, PLCs and pneumatic equipment must be designed, installed, tested and maintained by competent persons using applicable codes, approved plans and manufacturer instructions.</div>`;
+ document.getElementById('learningContent').innerHTML=html;
+ if(['fire','cctv','plc','pneumatics'].includes(key))setBasicMode(key,basicSimState[key].mode||'schematic');
+ if(key==='plc'){plcLoadDefault();}
+ document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='block';document.body.classList.add('app-hidden');window.scrollTo(0,0);
+}
+
+const basicSimDefinitions={
+ fire:{title:'FDAS Basic System Simulator',desc:'Arrange common fire alarm devices, drag them around the board, connect the devices, then run a simple training check.',parts:[['Fire Alarm Control Panel','FACP'],['Smoke Detector','Initiating device'],['Manual Call Point','Initiating device'],['Heat Detector','Initiating device'],['Sounder / Horn','Notification'],['Strobe Light','Notification'],['Backup Battery','Power backup']],required:['Fire Alarm Control Panel','Smoke Detector','Sounder / Horn','Backup Battery'],requiredLinks:[['Fire Alarm Control Panel','Smoke Detector'],['Fire Alarm Control Panel','Sounder / Horn'],['Fire Alarm Control Panel','Backup Battery']],rules:'Training check only: include the panel, initiating device, notification appliance and standby power. Real FDAS circuits, end-of-line supervision, compatibility, zoning and alarm sequencing must follow the approved design and manufacturer documentation.'},
+ cctv:{title:'CCTV Basic System Simulator',desc:'Build a basic IP CCTV system. Add devices, drag to arrange, connect the video/network path, then check the layout.',parts:[['IP Camera 1','Video source'],['IP Camera 2','Video source'],['PoE Switch','Network / camera power'],['NVR','Video recorder'],['Hard Drive','Storage'],['Monitor','Live view'],['Router','Network access'],['UPS','Backup power']],required:['IP Camera 1','PoE Switch','NVR','Hard Drive','Monitor'],requiredLinks:[['IP Camera 1','PoE Switch'],['PoE Switch','NVR'],['NVR','Hard Drive'],['NVR','Monitor']],rules:'Training check only: connect at least one camera through the PoE switch to the NVR, and include storage and a monitor. Actual network addressing, bandwidth, PoE budget, retention and cybersecurity need separate design checks.'},
+ plc:{title:'PLC Industrial Wiring & Logic Simulator',desc:'Build a realistic 24 VDC PLC control panel: wire the supply, input devices and output loads to CPU terminals, then create ladder logic and run the PLC scan cycle. Inspired by the workflow of professional online PLC labs.'},
+ pneumatics:{title:'Pneumatics Basic Circuit Simulator',desc:'Build a basic compressed-air circuit with an air supply, air preparation unit, directional valve and cylinder. Drag components to arrange the circuit and connect the air/control path.',parts:[['Air Compressor','Compressed-air source'],['Air Receiver','Air storage'],['FRL Unit','Filter / regulator / lubricator'],['5/2 Directional Valve','Directional control'],['Double-Acting Cylinder','Actuator'],['Flow Control Valve A','Speed control'],['Flow Control Valve B','Speed control'],['Pressure Gauge','Pressure indication'],['Silencer','Exhaust noise reduction']],required:['Air Compressor','Air Receiver','FRL Unit','5/2 Directional Valve','Double-Acting Cylinder'],requiredLinks:[['Air Compressor','Air Receiver'],['Air Receiver','FRL Unit'],['FRL Unit','5/2 Directional Valve'],['5/2 Directional Valve','Double-Acting Cylinder']],rules:'Training check only: this represents a simplified 5/2-valve double-acting-cylinder circuit. It does not model pressure, flow, valve states or actuator forces. Isolate and fully depressurize equipment before servicing; use rated components and secure all tubing.'}
+};
+let basicSimState={fire:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'},cctv:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'},plc:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'},pneumatics:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'}};
+function scrollToBasicSimulator(){const el=document.getElementById('basicSimulator');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function renderBasicSimulator(key){
+ if(key==='plc')return renderPLCLab();
+ const d=basicSimDefinitions[key];
+ return `<section class="basic-sim" id="basicSimulator"><h2>${d.title}</h2><p>${d.desc}</p><div class="sim-layout"><div class="sim-palette"><h3>COMPONENT PALETTE</h3>${d.parts.map((part,i)=>`<button onclick="addBasicDevice('${key}',${i})">＋ ${part[0]}</button>`).join('')}</div><div class="sim-workspace"><h3>WORKING BOARD</h3><div class="sim-instructions">Choose Schematic for technical symbol-style components or Realistic for equipment-style components. Add components, select two to connect them, and drag to arrange the board.</div><div class="sim-board schematic-view" id="${key}Board"><div class="sim-quick-tools" role="toolbar" aria-label="${d.title} quick tools"><span class="tool-caption">Board tools</span><button class="success" onclick="checkBasicSimulator('${key}')">▶ Run System Check</button><button onclick="clearBasicSimulator('${key}')">Clear Board</button><button class="danger" onclick="removeBasicSelected('${key}')">Remove Selected</button><button onclick="showWelcome()">☰ Back to Menu</button><div class="mode-choice"><button id="${key}SchematicMode" class="active" onclick="setBasicMode('${key}','schematic')">Schematic</button><button id="${key}RealMode" onclick="setBasicMode('${key}','realistic')">Realistic</button></div></div><div class="sim-board-inner" id="${key}BoardInner"><svg class="sim-board-wires" id="${key}Wires" viewBox="0 0 1200 700"></svg></div></div><div class="sim-links" id="${key}Links">No connections yet.</div><div class="sim-status" id="${key}Status">Ready. Add components to begin.</div></div></div></section>`;
+}
+function setBasicMode(key,mode){
+ const st=basicSimState[key];if(!st)return;st.mode=mode;
+ const board=document.getElementById(key+'Board');if(board){board.classList.toggle('schematic-view',mode==='schematic');board.classList.toggle('realistic-view',mode==='realistic');}
+ const a=document.getElementById(key+'SchematicMode'),b=document.getElementById(key+'RealMode');if(a)a.classList.toggle('active',mode==='schematic');if(b)b.classList.toggle('active',mode==='realistic');
+}
+function basicSymbol(name,key){
+ const n=name.toLowerCase();
+ if(key==='fire')return n.includes('panel')?'▣':n.includes('smoke')?'◉':n.includes('heat')?'⊙':n.includes('manual')?'□':n.includes('horn')?')))':n.includes('strobe')?'✳':'▤';
+ if(key==='cctv')return n.includes('camera')?'◉':n.includes('switch')?'▦':n.includes('nvr')?'▣':n.includes('monitor')?'▭':n.includes('drive')?'▤':n.includes('router')?'⌁':'▣';
+ if(key==='plc')return n.includes('pushbutton')?'○':n.includes('sensor')?'◇':n.includes('lamp')?'⊗':n.includes('coil')?'( )':n.includes('hmi')?'▭':n.includes('supply')?'⎓':'▣';
+ return n.includes('cylinder')?'▱':n.includes('valve')?'□':n.includes('compressor')?'◉':n.includes('receiver')?'▯':n.includes('gauge')?'◷':n.includes('frl')?'▤':'⇢';
+}
+function addBasicDevice(key,index){
+ const def=basicSimDefinitions[key],part=def.parts[index],state=basicSimState[key];if(!part)return;
+ if(state.devices.some(x=>x.name===part[0])){setBasicStatus(key,'That component is already on the board.');return;}
+ const n=state.devices.length;state.devices.push({id:key+'-'+Date.now()+'-'+n,name:part[0],kind:part[1],x:35+(n%4)*220,y:35+Math.floor(n/4)*145});renderBasicBoard(key);
+}
+function setBasicStatus(key,message,kind=''){const el=document.getElementById(key+'Status');if(el){el.className='sim-status'+(kind?' '+kind:'');el.textContent=message;}}
+function selectBasicDevice(key,id){
+ const st=basicSimState[key];if(!st.selected){st.selected=id;renderBasicBoard(key);return;}
+ if(st.selected===id){st.selected=null;renderBasicBoard(key);return;}
+ const a=st.selected,b=id;
+ if(!st.links.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a)))st.links.push({a,b});
+ st.selected=null;renderBasicBoard(key);setBasicStatus(key,'Connection added. Continue building or run the system check.');
+}
+function renderBasicBoard(key){
+ const st=basicSimState[key],inner=document.getElementById(key+'BoardInner'),svg=document.getElementById(key+'Wires');if(!inner||!svg)return;
+ inner.querySelectorAll('.sim-device').forEach(el=>el.remove());svg.innerHTML='';
+ const byId=id=>st.devices.find(x=>x.id===id);
+ st.links.forEach(l=>{const a=byId(l.a),b=byId(l.b);if(!a||!b)return;const x1=a.x+142,y1=a.y+41,x2=b.x,y2=b.y+41,mx=(x1+x2)/2;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${x1} ${y1} H ${mx} V ${y2} H ${x2}`);svg.appendChild(path);});
+ st.devices.forEach(d=>{const el=document.createElement('button');el.type='button';el.className='sim-device'+(st.selected===d.id?' selected':'')+(st.links.some(l=>l.a===d.id||l.b===d.id)?' connected':'');el.dataset.symbol=basicSymbol(d.name,key);el.style.left=d.x+'px';el.style.top=d.y+'px';el.innerHTML=`<b></b><small></small><span class="sim-port left"></span><span class="sim-port"></span>`;el.querySelector('b').textContent=d.name;el.querySelector('small').textContent=d.kind;el.addEventListener('click',()=>{if(st.suppressClick){st.suppressClick=false;return;}selectBasicDevice(key,d.id);});el.addEventListener('pointerdown',e=>beginBasicDrag(e,key,d.id,el));inner.appendChild(el);});
+ setBasicMode(key,st.mode||'schematic');const names=id=>byId(id)?.name||'Unknown';const links=document.getElementById(key+'Links');if(links)links.textContent=st.links.length?'Connections: '+st.links.map(l=>names(l.a)+' ↔ '+names(l.b)).join('  |  '):'No connections yet.';
+}
+function beginBasicDrag(e,key,id,el){
+ if(e.button!==0&&e.pointerType==='mouse')return;const st=basicSimState[key],d=st.devices.find(x=>x.id===id);if(!d)return;st.suppressClick=false;
+ st.drag={id,startX:e.clientX,startY:e.clientY,baseX:d.x,baseY:d.y,moved:false,scaleX:1,scaleY:1};
+ try{el.setPointerCapture(e.pointerId);}catch(_){}
+ const move=ev=>{if(!st.drag||st.drag.id!==id)return;const dx=(ev.clientX-st.drag.startX)*st.drag.scaleX,dy=(ev.clientY-st.drag.startY)*st.drag.scaleY;if(Math.abs(dx)+Math.abs(dy)>5)st.drag.moved=true;if(st.drag.moved){d.x=Math.max(8,Math.min(1048,st.drag.baseX+dx));d.y=Math.max(8,Math.min(608,st.drag.baseY+dy));el.style.left=d.x+'px';el.style.top=d.y+'px';drawBasicLinks(key);}};
+ const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);const moved=st.drag?.moved;st.drag=null;if(moved){st.suppressClick=true;drawBasicLinks(key);}};
+ window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+}
+function drawBasicLinks(key){const st=basicSimState[key],svg=document.getElementById(key+'Wires');if(!svg)return;svg.innerHTML='';st.links.forEach(l=>{const a=st.devices.find(x=>x.id===l.a),b=st.devices.find(x=>x.id===l.b);if(!a||!b)return;const x1=a.x+142,y1=a.y+41,x2=b.x,y2=b.y+41,mx=(x1+x2)/2,p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M ${x1} ${y1} H ${mx} V ${y2} H ${x2}`);svg.appendChild(p);});}
+function clearBasicSimulator(key){basicSimState[key]={devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:basicSimState[key]?.mode||'schematic'};renderBasicBoard(key);setBasicStatus(key,'Board cleared. Add components to begin.');}
+function removeBasicSelected(key){const st=basicSimState[key];if(!st.selected){setBasicStatus(key,'Select a component on the board first.');return;}const id=st.selected;st.devices=st.devices.filter(d=>d.id!==id);st.links=st.links.filter(l=>l.a!==id&&l.b!==id);st.selected=null;renderBasicBoard(key);setBasicStatus(key,'Selected component and its connections removed.');}
+function checkBasicSimulator(key){
+ const st=basicSimState[key],def=basicSimDefinitions[key],names=st.devices.map(d=>d.name),missing=def.required.filter(n=>!names.includes(n));
+ const connected=(a,b)=>st.links.some(l=>{const x=st.devices.find(d=>d.id===l.a)?.name,y=st.devices.find(d=>d.id===l.b)?.name;return (x===a&&y===b)||(x===b&&y===a);});
+ const missingLinks=def.requiredLinks.filter(([a,b])=>!connected(a,b));let issues=[];
+ if(missing.length)issues.push('Missing required components: '+missing.join(', ')+'.');if(missingLinks.length)issues.push('Missing connections: '+missingLinks.map(([a,b])=>a+' ↔ '+b).join('; ')+'.');
+ if(issues.length)setBasicStatus(key,'INCOMPLETE — '+issues.join('\n')+'\n'+def.rules,'fail');else setBasicStatus(key,'BASIC TRAINING CHECK PASSED. Required components and connections are present.\n'+def.rules,'pass');
+}
+
+
+/* ==========================================================
+   PLC INDUSTRIAL PANEL — TERMINAL WIRING + LADDER SCAN ENGINE
+   ========================================================== */
+const plcLab={devices:[],wires:[],pending:null,selected:null,mode:'realistic',running:false,scanTimer:null,scan:0,motor:false,values:{START_PB:false,STOP_OK:true,ESTOP_OK:true,OL_OK:true,PROX:false},lastScan:0,history:[],schematic:true,program:[{id:0,type:'MOTOR',tag:'MOTOR_RUN'}],nextRung:1,functions:[],rung:{start:'START_PB',hold:'MOTOR_RUN',stop:'STOP_OK',estop:'ESTOP_OK',overload:'OL_OK',coil:'MOTOR_RUN'}};
+const plcTemplates=[
+ {type:'psu',name:'24 VDC POWER SUPPLY',x:35,y:65,terminals:[['L+','out'],['M','out']]},
+ {type:'cpu',name:'PLC CPU · 24VDC',x:340,y:45,terminals:[['L+','in'],['M','in'],['I0.0','in'],['I0.1','in'],['I0.2','in'],['I0.3','in'],['Q0.0','out'],['Q0.1','out'],['M-Q','out']]},
+ {type:'start',name:'START · NO',x:35,y:285,terminals:[['13','in'],['14','out']]},
+ {type:'stop',name:'STOP · NC',x:235,y:285,terminals:[['21','in'],['22','out']]},
+ {type:'estop',name:'E-STOP · NC',x:435,y:285,terminals:[['21','in'],['22','out']]},
+ {type:'overload',name:'OVERLOAD · NC',x:635,y:285,terminals:[['95','in'],['96','out']]},
+ {type:'coil',name:'CONTACTOR COIL K1',x:855,y:80,terminals:[['A1','in'],['A2','in']]},
+ {type:'lamp',name:'PILOT LAMP · RUN',x:855,y:260,terminals:[['X1','in'],['X2','in']]},
+ {type:'sensor',name:'PROXIMITY SENSOR',x:855,y:445,terminals:[['BN +24','in'],['BU 0V','in'],['BK OUT','out']]}
+];
+function renderPLCLab(){
+ return `<section class="basic-sim" id="basicSimulator"><h2>PLC IEC Schematic & Professional Ladder Simulator</h2><p>Build the field wiring, assign PLC I/O, write ladder logic and observe the scan cycle. This is a browser-based training model, not a physical PLC or a safety-rated commissioning tool.</p><div class="plc-lab">
+ <div class="plc-toolbar"><b style="font-size:11px;color:#cce5f3;margin-right:5px">PLC WORKBENCH</b><button class="success" onclick="plcRun()">▶ RUN PLC</button><button onclick="plcStop()">■ STOP</button><button onclick="plcStep()">▸ SINGLE SCAN</button><button onclick="plcReset()">↺ RESET</button><button onclick="plcCheckWiring()">✓ CHECK WIRING</button><button onclick="plcLoadDefault()">↻ LOAD PANEL</button><button class="plc-mode-btn" onclick="plcToggleSchematic()">IEC SCHEMATIC: ON/OFF</button><button onclick="showWelcome()">☰ MENU</button><span id="plcCpuState" style="font-size:10px;color:#8ee6b4;margin-left:auto">CPU: STOP</span></div>
+ <div class="plc-grid"><div class="plc-panel"><h3>01 · INDUSTRIAL CONTROL PANEL — 24 VDC</h3><div class="plc-field-palette"><button onclick="plcAddDevice('start')">＋ Start PB (NO)</button><button onclick="plcAddDevice('stop')">＋ Stop PB (NC)</button><button onclick="plcAddDevice('estop')">＋ E-Stop (NC)</button><button onclick="plcAddDevice('overload')">＋ Overload (NC)</button><button onclick="plcAddDevice('coil')">＋ Contactor Coil</button><button onclick="plcAddDevice('lamp')">＋ Pilot Lamp</button><button onclick="plcAddDevice('sensor')">＋ Proximity Sensor</button><button onclick="plcAddDevice('psu')">＋ 24V Supply</button></div><div class="sim-instructions">Select a terminal, then select a second terminal to create a wire. Drag components to reposition them. Click a pushbutton to operate it. Red = +24 V, blue = 0 V, amber = signal/control. A crossing is not an electrical junction unless terminals are connected.</div><div class="plc-board" id="plcBoard"><div class="plc-board-inner" id="plcBoardInner"><svg class="plc-wires" id="plcWires" viewBox="0 0 1120 620"></svg></div></div><div class="plc-io-strip" id="plcIOStrip"></div><div class="plc-status" id="plcWireStatus">Panel loaded. Wire the terminals, then check the wiring.</div></div>
+ <div style="display:grid;gap:12px"><div class="plc-panel"><h3>02 · LADDER LOGIC EDITOR</h3><div class="sim-instructions">Edit the tag assignments below. The default rung is a motor seal-in circuit: START or MOTOR_RUN holds the coil, while STOP, E-STOP and overload must remain healthy.</div><div class="plc-ladder-workspace"><div class="plc-ladder-toolbar"><button onclick="plcAddInstruction('NO')">＋ NO contact</button><button onclick="plcAddInstruction('NC')">＋ NC contact</button><button onclick="plcAddInstruction('COIL')">＋ Coil</button><button onclick="plcAddInstruction('TON')">＋ TON</button><button onclick="plcAddInstruction('TOF')">＋ TOF</button><button onclick="plcAddInstruction('CTU')">＋ CTU</button><button onclick="plcAddInstruction('CTD')">＋ CTD</button><button onclick="plcAddRung()">＋ New rung</button><button onclick="plcRestoreLogic()">Restore example</button></div><div class="plc-instruction-palette"><small style="color:#45616f">IEC ladder symbols · Select an instruction to add it to the program. Default motor rung includes a parallel seal-in branch.</small></div><div id="plcLadder"></div><div id="plcFunctionBlocks" class="plc-instruction-list"></div></div><div class="plc-monitor" id="plcLogicMonitor">PLC stopped · Waiting for RUN command.</div></div><div class="plc-panel"><h3>03 · OPERATOR STATION / PROCESS RESPONSE</h3><div class="plc-control-panel"><div class="plc-control"><button id="plcStartBtn" class="success" onclick="plcPress('START_PB')">START</button><small>Momentary NO pushbutton</small></div><div class="plc-control"><button id="plcStopBtn" class="danger" onclick="plcPress('STOP_OK')">STOP</button><small>NC contact · press to open</small></div><div class="plc-control"><button id="plcEStopBtn" class="danger" onclick="plcPress('ESTOP_OK')">EMERGENCY STOP</button><small>NC safety input model</small></div><div class="plc-control"><button id="plcOLBtn" onclick="plcPress('OL_OK')">OVERLOAD TRIP</button><small>NC overload auxiliary</small></div></div><div class="plc-motor" id="plcMotor"><span><span class="rotor">◉</span>MOTOR K1 · STOPPED</span></div><div class="plc-monitor" id="plcScanMonitor">Scan: 0\nInputs: awaiting wiring validation\nOutputs: Q0.0 = OFF</div></div><div class="plc-panel"><h3>04 · I/O WATCH TABLE</h3><table class="plc-tag-table"><thead><tr><th>TAG</th><th>ADDRESS</th><th>TYPE</th><th>VALUE</th></tr></thead><tbody id="plcTagRows"></tbody></table></div></div></div></div></section>`;
+}
+function plcLoadDefault(){plcStop();plcLab.devices=plcTemplates.map((d,i)=>({...d,id:'plc-'+d.type+'-'+i,terminals:d.terminals.map(t=>({name:t[0],dir:t[1]}))}));plcLab.wires=[];plcLab.pending=null;plcLab.scan=0;plcLab.motor=false;plcLab.functions.forEach(f=>{f.acc=0;f.enabled=false;f.lastInput=false;});plcLab.values={START_PB:false,STOP_OK:true,ESTOP_OK:true,OL_OK:true,PROX:false};plcRenderPanel();plcRestoreLogic();plcSetStatus('Default 24 VDC training panel loaded. Connect all required terminals.');}
+function plcAddDevice(type){const labels={start:['START · NO',[['13','in'],['14','out']]],stop:['STOP · NC',[['21','in'],['22','out']]],estop:['E-STOP · NC',[['21','in'],['22','out']]],overload:['OVERLOAD · NC',[['95','in'],['96','out']]],coil:['CONTACTOR COIL K1',[['A1','in'],['A2','in']]],lamp:['PILOT LAMP · RUN',[['X1','in'],['X2','in']]],sensor:['PROXIMITY SENSOR',[['BN +24','in'],['BU 0V','in'],['BK OUT','out']]],psu:['24 VDC POWER SUPPLY',[['L+','out'],['M','out']]]};const a=labels[type];if(!a)return;const i=plcLab.devices.length;plcLab.devices.push({id:'plc-'+type+'-'+Date.now(),type,name:a[0],x:35+(i%4)*205,y:70+Math.floor(i/4)*155,terminals:a[1].map(t=>({name:t[0],dir:t[1]}))});plcRenderPanel();}
+function plcTermId(d,t){return d.id+'::'+t.name;}
+function plcFindTerm(id){for(const d of plcLab.devices){const t=d.terminals.find(x=>plcTermId(d,x)===id);if(t)return {d,t};}return null;}
+function plcTerminalPoint(d,t){const i=d.terminals.indexOf(t);const y=d.y+48+(i-(d.terminals.length-1)/2)*24;return {x:d.x+(d.type==='cpu'?230:154),y};}
+function plcWireColor(a,b){const names=[a,b].map(x=>plcFindTerm(x)?.t.name||'');if(names.some(x=>x==='L+'||x.includes('+24')))return 'l';if(names.some(x=>x==='M'||x.includes('0V')||x==='A2'||x==='X2'))return 'n';return 'signal';}
+function plcRenderPanel(){const inner=document.getElementById('plcBoardInner'),svg=document.getElementById('plcWires'),board=document.getElementById('plcBoard');if(!inner||!svg)return;if(board)board.classList.toggle('schematic',!!plcLab.schematic);inner.querySelectorAll('.plc-device').forEach(x=>x.remove());svg.innerHTML='';plcLab.devices.forEach(d=>{const el=document.createElement('div');el.className='plc-device '+d.type;el.style.left=d.x+'px';el.style.top=d.y+'px';const isOn=(d.type==='coil'&&plcLab.motor)||(d.type==='lamp'&&plcLab.motor);el.innerHTML=`<div class="plc-dev-head"><span>${d.name}</span><span class="plc-led ${isOn?'on':''}"></span></div><div class="plc-dev-body">${d.type==='cpu'?'CPU · DI 24V · DO RELAY<br>RUN / STOP · I/O STATUS':d.type==='psu'?'INPUT 100–240 VAC<br>OUTPUT 24 VDC / 2.5 A':d.type==='start'?'MOMENTARY CONTACT · NO':d.type==='stop'||d.type==='estop'||d.type==='overload'?'NORMALLY CLOSED CONTACT':d.type==='sensor'?'3-WIRE PNP · BN / BU / BK':d.type==='coil'?'A1 / A2 · 24 VDC':d.type==='lamp'?'24 VDC INDICATOR':''}</div>`;d.terminals.forEach(t=>{const pin=document.createElement('button');pin.className='plc-terminal '+(plcLab.pending===plcTermId(d,t)?'pending':'')+(plcLab.wires.some(w=>w.a===plcTermId(d,t)||w.b===plcTermId(d,t))?' connected':'');pin.textContent=t.name;pin.title=d.name+' · '+t.name;pin.style.top=(48+(d.terminals.indexOf(t)-(d.terminals.length-1)/2)*24)+'px';pin.style.left=d.type==='cpu'?'auto':'auto';pin.style.right='-14px';pin.addEventListener('click',e=>{e.stopPropagation();plcSelectTerminal(plcTermId(d,t));});el.appendChild(pin);});el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('plc-terminal'))return;plcDragStart(e,d,el);});inner.appendChild(el);});
+ plcLab.wires.forEach(w=>{const a=plcFindTerm(w.a),b=plcFindTerm(w.b);if(!a||!b)return;const p1=plcTerminalPoint(a.d,a.t),p2=plcTerminalPoint(b.d,b.t),mx=(p1.x+p2.x)/2,path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M${p1.x} ${p1.y} H${mx} V${p2.y} H${p2.x}`);path.setAttribute('class','plc-wire '+plcWireColor(w.a,w.b));svg.appendChild(path);});plcRenderIO();plcRenderTags();}
+function plcSelectTerminal(id){if(!plcLab.pending){plcLab.pending=id;plcRenderPanel();plcSetStatus('Terminal selected: '+id+'. Select the destination terminal.');return;}if(plcLab.pending===id){plcLab.pending=null;plcRenderPanel();return;}const exists=plcLab.wires.some(w=>(w.a===plcLab.pending&&w.b===id)||(w.a===id&&w.b===plcLab.pending));if(!exists)plcLab.wires.push({a:plcLab.pending,b:id});plcLab.pending=null;plcRenderPanel();plcSetStatus(exists?'That wire already exists.':'Wire connection added.');}
+function plcDragStart(e,d,el){if(e.button!==0&&e.pointerType==='mouse')return;const sx=e.clientX,sy=e.clientY,bx=d.x,by=d.y;let moved=false;try{el.setPointerCapture(e.pointerId)}catch(_){}const move=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){d.x=Math.max(10,Math.min(940,bx+dx));d.y=Math.max(10,Math.min(500,by+dy));el.style.left=d.x+'px';el.style.top=d.y+'px';plcRedrawWires();}};const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);};window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);}
+function plcRedrawWires(){const svg=document.getElementById('plcWires');if(!svg)return;svg.innerHTML='';plcLab.wires.forEach(w=>{const a=plcFindTerm(w.a),b=plcFindTerm(w.b);if(!a||!b)return;const p1=plcTerminalPoint(a.d,a.t),p2=plcTerminalPoint(b.d,b.t),mx=(p1.x+p2.x)/2,p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${p1.x} ${p1.y} H${mx} V${p2.y} H${p2.x}`);p.setAttribute('class','plc-wire '+plcWireColor(w.a,w.b));svg.appendChild(p);});}
+function plcSetStatus(msg,kind=''){const e=document.getElementById('plcWireStatus');if(e){e.className='plc-status'+(kind?' '+kind:'');e.textContent=msg;}}
+function plcHasWire(d1,t1,d2,t2){const a=plcLab.devices.find(d=>d.type===d1),b=plcLab.devices.find(d=>d.type===d2);if(!a||!b)return false;const x=plcTermId(a,a.terminals.find(t=>t.name===t1)),y=plcTermId(b,b.terminals.find(t=>t.name===t2));return plcLab.wires.some(w=>(w.a===x&&w.b===y)||(w.a===y&&w.b===x));}
+function plcCheckWiring(){const required=[['psu','L+','cpu','L+'],['psu','M','cpu','M'],['psu','L+','start','13'],['start','14','cpu','I0.0'],['psu','L+','stop','21'],['stop','22','cpu','I0.1'],['psu','L+','estop','21'],['estop','22','cpu','I0.2'],['cpu','Q0.0','coil','A1'],['coil','A2','psu','M']];const missing=required.filter(x=>!plcHasWire(...x));if(missing.length){plcSetStatus('WIRING INCOMPLETE\nMissing connections:\n'+missing.map(x=>x[0]+'.'+x[1]+' → '+x[2]+'.'+x[3]).join('\n'),'fail');return false;}plcSetStatus('WIRING CHECK PASSED\n24 VDC supply, CPU power, start/stop/E-stop input paths and contactor output path are connected. This is a training check, not a hardware safety validation.','pass');return true;}
+function plcRestoreLogic(){plcLab.rung={start:'START_PB',hold:'MOTOR_RUN',stop:'STOP_OK',estop:'ESTOP_OK',overload:'OL_OK',coil:'MOTOR_RUN'};plcLab.program=[{id:0,type:'MOTOR',tag:'MOTOR_RUN'}];plcLab.nextRung=1;plcLab.functions=[];plcRenderLadder();}
+function plcToggleSchematic(){plcLab.schematic=!plcLab.schematic;plcRenderPanel();plcSetStatus('Panel display: '+(plcLab.schematic?'IEC-style schematic symbols':'device layout view')+'.');}
+function plcAddRung(){plcLab.program.push({id:plcLab.nextRung++,type:'GENERIC',tag:'MOTOR_RUN',contact:'PROX'});plcRenderLadder();plcSetStatus('New ladder rung added. Configure its contact and output tags.');}
+function plcAddInstruction(type){if(type==='TON'||type==='TOF'||type==='CTU'||type==='CTD'){plcLab.functions.push({id:Date.now()+Math.random(),type,tag:type+'_1',preset:type.startsWith('CT')?5:3000,acc:0,enabled:false});plcRenderLadder();return;}const last=plcLab.program[plcLab.program.length-1];if(!last||last.type!=='GENERIC')plcAddRung();const rung=plcLab.program[plcLab.program.length-1];if(type==='COIL')rung.output='MOTOR_RUN';else rung.contact=type==='NC'?'STOP_OK':'PROX';rung.contactType=type;plcRenderLadder();}
+function plcRenderLadder(){const e=document.getElementById('plcLadder');if(!e)return;const r=plcLab.rung,opts=['START_PB','MOTOR_RUN','STOP_OK','ESTOP_OK','OL_OK','PROX'];const select=(value,field)=>`<select aria-label="${field}" onchange="plcSetRungTag('${field}',this.value)">${opts.map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}</select>`;let html=`<div class="plc-iec-rung"><span class="plc-iec-no">000</span><div class="plc-iec-rails"><div class="plc-iec-branch"></div><div class="plc-iec-block ${plcLab.values[r.start]?'active':''}"><span class="plc-iec-symbol">—| |—</span>${select(r.start,'start')}<small>NO · START</small></div><div class="plc-iec-block ${plcLab.motor?'active':''}"><span class="plc-iec-symbol">—| |—</span>${select(r.hold,'hold')}<small>NO · SEAL-IN</small></div><div class="plc-iec-block ${plcLab.values[r.stop]?'active':''}"><span class="plc-iec-symbol">—|/|—</span>${select(r.stop,'stop')}<small>NC · STOP</small></div><div class="plc-iec-block"><span class="plc-iec-symbol">—|/|—</span>${select(r.estop,'estop')}<small>NC · E-STOP</small></div><div class="plc-iec-block"><span class="plc-iec-symbol">—|/|—</span>${select(r.overload,'overload')}<small>NC · OVERLOAD</small></div><div class="plc-iec-block plc-iec-coil ${plcLab.motor?'active':''}"><span class="plc-iec-symbol">( )</span><small>${r.coil}</small></div></div></div>`;
+plcLab.program.filter(x=>x.type==='GENERIC').forEach((x,i)=>{html+=`<div class="plc-iec-rung"><span class="plc-iec-no">${String(x.id).padStart(3,'0')}</span><div class="plc-iec-rails"><div class="plc-iec-block"><span class="plc-iec-symbol">${x.contactType==='NC'?'—|/|—':'—| |—'}</span><select onchange="plcSetProgramTag(${x.id},this.value)">${opts.map(t=>`<option ${x.contact===t?'selected':''}>${t}</option>`).join('')}</select><small>${x.contactType||'NO'} CONTACT</small></div><div class="plc-iec-block plc-iec-coil"><span class="plc-iec-symbol">( )</span><small>${x.output||'MOTOR_RUN'}</small></div><button onclick="plcDeleteRung(${x.id})" title="Delete rung">×</button></div></div>`;});
+e.innerHTML=html;const f=document.getElementById('plcFunctionBlocks');if(f)f.innerHTML=plcLab.functions.map(x=>`<div class="plc-function-card"><strong>${x.type} · ${x.tag}</strong><div>Preset: <input type="number" min="1" value="${x.preset}" onchange="plcSetFunctionPreset('${x.id}',this.value)"> ${x.type.startsWith('CT')?'counts':'ms'}</div><div>Accumulated: <span class="state">${x.acc}</span></div><div>Status: <span class="state">${x.enabled?'ACTIVE':'READY'}</span></div><button onclick="plcRemoveFunction('${x.id}')">Remove</button></div>`).join('');}
+function plcSetRungTag(k,v){plcLab.rung[k]=v;plcRenderLadder();}
+function plcSetProgramTag(id,v){const x=plcLab.program.find(a=>a.id===id);if(x)x.contact=v;plcRenderLadder();}
+function plcDeleteRung(id){plcLab.program=plcLab.program.filter(x=>x.id!==id);plcRenderLadder();}
+function plcSetFunctionPreset(id,v){const x=plcLab.functions.find(a=>String(a.id)===String(id));if(x)x.preset=Math.max(1,Number(v)||1);plcRenderLadder();}
+function plcRemoveFunction(id){plcLab.functions=plcLab.functions.filter(x=>String(x.id)!==String(id));plcRenderLadder();}
+function plcRenderIO(){const e=document.getElementById('plcIOStrip');if(!e)return;const items=[['I0.0','START'],['I0.1','STOP OK'],['I0.2','E-STOP OK'],['Q0.0','MOTOR']];e.innerHTML=items.map(([a,n])=>`<div class="plc-io-card"><strong>${a} · ${n}</strong><span class="plc-io-state">${a==='I0.0'?(plcLab.values.START_PB?'ON':'OFF'):a==='I0.1'?(plcLab.values.STOP_OK?'ON':'OFF'):a==='I0.2'?(plcLab.values.ESTOP_OK?'ON':'OFF'):(plcLab.motor?'ON':'OFF')}</span></div>`).join('');}
+function plcRenderTags(){const e=document.getElementById('plcTagRows');if(!e)return;const rows=[['START_PB','%I0.0','BOOL',plcLab.values.START_PB],['STOP_OK','%I0.1','BOOL',plcLab.values.STOP_OK],['ESTOP_OK','%I0.2','BOOL',plcLab.values.ESTOP_OK],['OL_OK','%I0.3','BOOL',plcLab.values.OL_OK],['MOTOR_RUN','%M0.0','BOOL',plcLab.motor],['MOTOR_OUT','%Q0.0','BOOL',plcLab.motor]];e.innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td style="color:${x[3]?'#6fe0a6':'#8ea8b9'};font-weight:900">${x[3]?'TRUE':'FALSE'}</td></tr>`).join('');}
+function plcPress(tag){if(tag==='START_PB'){plcLab.values.START_PB=true;plcScan();setTimeout(()=>{plcLab.values.START_PB=false;plcScan();},180);}else{plcLab.values[tag]=!plcLab.values[tag];plcScan();}plcRenderIO();plcRenderTags();}
+function plcScan(){if(!plcCheckWiringQuiet()){plcLab.motor=false;plcUpdateOutput();return;}const r=plcLab.rung,tag=(k)=>!!plcLab.values[k]||(k==='MOTOR_RUN'&&plcLab.motor);const rung=((tag(r.start)||tag(r.hold))&&tag(r.stop)&&tag(r.estop)&&tag(r.overload));plcLab.motor=!!rung;plcLab.scan++;plcLab.functions.forEach(f=>{if(f.type==='TON'){f.acc=f.enabled?Math.min(f.preset,f.acc+100):0;f.enabled=!!plcLab.motor;}else if(f.type==='TOF'){if(plcLab.motor){f.enabled=true;f.acc=0;}else if(f.enabled){f.acc=Math.min(f.preset,f.acc+100);if(f.acc>=f.preset)f.enabled=false;}}else if(f.type==='CTU'){if(plcLab.values.PROX&&!f.lastInput)f.acc=Math.min(f.preset,f.acc+1);f.lastInput=!!plcLab.values.PROX;f.enabled=f.acc>=f.preset;}else if(f.type==='CTD'){if(plcLab.values.PROX&&!f.lastInput)f.acc=Math.max(0,f.acc-1);f.lastInput=!!plcLab.values.PROX;f.enabled=f.acc===0;}});plcUpdateOutput();plcRenderLadder();const log=document.getElementById('plcLogicMonitor');if(log)log.textContent=`SCAN ${plcLab.scan} · ${plcLab.running?'RUN':'SINGLE STEP'}\nRung 000: ${rung?'POWER FLOW TRUE':'POWER FLOW FALSE'}\n${r.start}: ${tag(r.start)?'1':'0'} | ${r.hold}: ${tag(r.hold)?'1':'0'}\n${r.stop}: ${tag(r.stop)?'1':'0'} | ${r.estop}: ${tag(r.estop)?'1':'0'} | ${r.overload}: ${tag(r.overload)?'1':'0'}\n${r.coil}: ${plcLab.motor?'ENERGIZED':'DE-ENERGIZED'}`;}
+function plcCheckWiringQuiet(){return plcHasWire('psu','L+','cpu','L+')&&plcHasWire('psu','M','cpu','M')&&plcHasWire('psu','L+','start','13')&&plcHasWire('start','14','cpu','I0.0')&&plcHasWire('psu','L+','stop','21')&&plcHasWire('stop','22','cpu','I0.1')&&plcHasWire('psu','L+','estop','21')&&plcHasWire('estop','22','cpu','I0.2')&&plcHasWire('cpu','Q0.0','coil','A1')&&plcHasWire('coil','A2','psu','M');}
+function plcUpdateOutput(){const m=document.getElementById('plcMotor');if(m){m.classList.toggle('running',plcLab.motor);m.innerHTML=`<span><span class="rotor">${plcLab.motor?'⟳':'◉'}</span>MOTOR K1 · ${plcLab.motor?'RUNNING':'STOPPED'}</span>`;}const c=document.getElementById('plcCpuState');if(c)c.textContent='CPU: '+(plcLab.running?'RUN':'STOP');plcRenderIO();plcRenderTags();plcLab.devices.forEach(d=>{if(d.type==='coil'||d.type==='lamp'){const led=document.querySelector('#plcBoardInner .plc-device.'+d.type+' .plc-led');if(led)led.classList.toggle('on',plcLab.motor);}});const sm=document.getElementById('plcScanMonitor');if(sm)sm.textContent=`Scan: ${plcLab.scan}\nI0.0 START = ${plcLab.values.START_PB?'ON':'OFF'}\nI0.1 STOP_OK = ${plcLab.values.STOP_OK?'ON':'OFF'}\nI0.2 ESTOP_OK = ${plcLab.values.ESTOP_OK?'ON':'OFF'}\nQ0.0 MOTOR = ${plcLab.motor?'ON':'OFF'}`;}
+function plcRun(){if(!plcCheckWiring()){plcLab.running=false;return;}if(plcLab.scanTimer)clearInterval(plcLab.scanTimer);plcLab.running=true;plcScan();plcLab.scanTimer=setInterval(plcScan,100);plcUpdateOutput();}
+function plcStop(){plcLab.running=false;if(plcLab.scanTimer)clearInterval(plcLab.scanTimer);plcLab.scanTimer=null;plcUpdateOutput();}
+function plcStep(){if(!plcCheckWiring())return;plcScan();}
+function plcReset(){plcStop();plcLab.scan=0;plcLab.motor=false;plcLab.functions.forEach(f=>{f.acc=0;f.enabled=false;f.lastInput=false;});plcLab.values={START_PB:false,STOP_OK:true,ESTOP_OK:true,OL_OK:true,PROX:false};plcUpdateOutput();const l=document.getElementById('plcLogicMonitor');if(l)l.textContent='PLC reset · outputs de-energized.';plcSetStatus('PLC reset. Inputs returned to their normal state.');}
+
+function calculateOhms(){
+ const v=Number(document.getElementById('ohmV').value),r=Number(document.getElementById('ohmR').value),out=document.getElementById('ohmResult');
+ if(!Number.isFinite(v)||!Number.isFinite(r)||v<0||r<=0){out.textContent='Enter a voltage of 0 or more and a resistance greater than 0 Ω.';return;}
+ const i=v/r,p=v*i;out.textContent=`Current: ${i.toPrecision(5)} A · Power: ${p.toPrecision(5)} W`;
+}
+
+/* ==========================================================
+   INITIALIZE SIMULATOR
+   ========================================================== */
+addDefaults();
+updateZoom();
+render();
+syncWireQuickToolbar();
+
+
+/* ==========================================================
+   INTEGRATED ANIMATION CONTROLLER — ALL MODULES
+   Wraps existing functions; does not replace simulator logic.
+   ========================================================== */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let overlayTimer=null;
+ function ensureOverlay(){
+  if(document.getElementById('hubLoadingOverlay'))return;
+  const el=document.createElement('div');el.id='hubLoadingOverlay';
+  el.innerHTML='<div class="hub-loader" aria-hidden="true"></div><div class="hub-loading-text">OPENING TRAINING MODULE</div><div class="hub-loading-sub">Philippine Technical Learning Hub</div>';
+  document.body.appendChild(el);
+ }
+ function loading(label,duration=420){
+  if(reduce)return;
+  ensureOverlay();const el=document.getElementById('hubLoadingOverlay');
+  el.querySelector('.hub-loading-text').textContent=label;
+  el.classList.add('active');clearTimeout(overlayTimer);
+  overlayTimer=setTimeout(()=>el.classList.remove('active'),duration);
+ }
+ function enter(el){if(!el||reduce)return;el.classList.remove('hub-screen-enter');void el.offsetWidth;el.classList.add('hub-screen-enter');}
+ function animateCards(root){if(!root||reduce)return;root.querySelectorAll('.module-card,.learning-card,.menu-card,.sim-palette button').forEach((el,i)=>{el.style.animation='none';void el.offsetWidth;el.style.animation='hubCardIn .48s ease both';el.style.animationDelay=Math.min(i*.045,.5)+'s';});}
+ function animateBoard(selector){const el=document.querySelector(selector);if(!el||reduce)return;el.classList.remove('view-switch-animation');void el.offsetWidth;el.classList.add('view-switch-animation');}
+ function animatePanels(root=document){if(reduce)return;root.querySelectorAll('.monitor-card,.sim-palette,.sim-workspace,.sim-controls,.learning-section').forEach((el,i)=>{el.classList.remove('hub-panel-enter');el.style.animationDelay=Math.min(i*.035,.35)+'s';void el.offsetWidth;el.classList.add('hub-panel-enter');});}
+ function wrap(name,after,before){const original=window[name];if(typeof original!=='function'||original.__hubWrapped)return;const wrapped=function(...args){if(before)before.apply(this,args);const result=original.apply(this,args);if(after)after.apply(this,args);return result;};wrapped.__hubWrapped=true;window[name]=wrapped;}
+ window.hubShowLoading=(label='OPENING TRAINING MODULE')=>loading(label,700);
+ window.hubHideLoading=()=>{const el=document.getElementById('hubLoadingOverlay');if(el){clearTimeout(overlayTimer);el.classList.remove('active');}};
+ window.hubAnimateView=animateBoard;
+ window.hubAnimatePanels=animatePanels;
+ window.hubAnimateResult=(el,ok)=>{if(!el||reduce)return;el.classList.remove('hub-result-pass','hub-result-fail');void el.offsetWidth;el.classList.add(ok?'hub-result-pass':'hub-result-fail');};
+ window.hubOpeningAnimation=()=>{const w=document.getElementById('welcomeScreen');enter(w);animateCards(w);};
+ // Attach to existing navigation functions after they have been declared.
+ wrap('showWelcome',()=>{window.hubHideLoading();window.hubOpeningAnimation();});
+ wrap('launchEIMLab',()=>{window.hubHideLoading();animateBoard('#boardWrap');animatePanels(document);});
+ wrap('openLearning',(key)=>{window.hubHideLoading();const screen=document.getElementById('learningScreen');enter(screen);animateCards(screen);animatePanels(screen);});
+ wrap('setMode',()=>animateBoard('#boardWrap'));
+ wrap('setBasicMode',(key)=>animateBoard('#'+key+'Board'));
+ wrap('addBasicDevice',(key)=>{animateBoard('#'+key+'Board');});
+ wrap('checkBasicSimulator',(key)=>{const status=document.getElementById(key+'Status');if(status)window.hubAnimateResult(status,status.classList.contains('pass'));});
+ wrap('runTest',()=>{const result=document.getElementById('alert');if(result)window.hubAnimateResult(result,result.querySelector('.alert-box.pass')!==null);});
+ // Initial welcome/menu animation. No artificial wait before interaction.
+ const start=()=>{ensureOverlay();window.hubHideLoading();window.hubOpeningAnimation();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ // Animate dynamically rendered learning content and module boards.
+ const observer=new MutationObserver(records=>{for(const rec of records){for(const node of rec.addedNodes){if(node.nodeType===1){if(node.matches('.learning-section,.basic-sim,.sim-board')){if(!reduce){node.classList.remove('hub-panel-enter');void node.offsetWidth;node.classList.add('hub-panel-enter');}}}}}});
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+
+<script>
+/* Mobile viewport/orientation refresh; does not alter simulator logic. */
+(()=>{
+ const refresh=()=>{document.documentElement.style.setProperty('--hub-vh',`${window.innerHeight*0.01}px`);};
+ window.addEventListener('resize',refresh,{passive:true});
+ window.addEventListener('orientationchange',()=>requestAnimationFrame(refresh),{passive:true});
+ refresh();
+})();
+</script>
+
+<script>
+
+/* Responsive fit + consistent category tool menu. Keeps all existing simulator actions intact. */
+(()=>{
+ const fitOne=(wrap,inner,baseW,baseH)=>{
+  if(!wrap||!inner)return;
+  const mobile=window.matchMedia('(max-width:760px)').matches;
+  if(!mobile){inner.style.transform='';inner.style.transformOrigin='top left';return;}
+  const available=Math.max(240,wrap.clientWidth-12);
+  const scale=Math.min(1,available/baseW);
+  inner.style.transformOrigin='top left';inner.style.transform=`scale(${scale})`;
+  const viewH=Math.max(300,Math.min(window.innerHeight*.55,560));
+  wrap.style.height=viewH+'px';
+  const naturalH=baseH*scale;
+  inner.style.marginBottom=Math.max(0,naturalH-baseH)+'px';
+ };
+ const fitAll=()=>{
+  fitOne(document.getElementById('plcBoard'),document.getElementById('plcBoardInner'),1120,620);
+  const basic=document.querySelector('.sim-board');
+  if(basic)fitOne(basic,basic.querySelector('.sim-board-inner'),1200,700);
+  const bw=document.getElementById('boardWrap'),b=document.getElementById('board');
+  if(bw&&b){
+   const usableW=Math.max(260,bw.clientWidth-8);
+   const usableH=Math.max(220,bw.clientHeight-(window.matchMedia('(max-width:760px)').matches?76:92));
+   const fit=Math.min(1,usableW/2400);
+   if(typeof boardZoom!=='undefined' && !window.__userBoardZoom){boardZoom=Math.max(.22,fit);b.style.zoom=boardZoom;const z=document.getElementById('zoomLabel');if(z)z.textContent=Math.round(boardZoom*100)+'%';}
+  }
+ };
+ const makeMenu=(key,host)=>{
+  if(!host||host.querySelector('.mobile-tool-menu'))return;
+  const menu=document.createElement('nav');menu.className='mobile-tool-menu';menu.setAttribute('aria-label',key+' simulator tools');
+  const label=document.createElement('span');label.className='menu-label';label.textContent=(key||'SIMULATOR').toUpperCase()+' TOOLS';menu.appendChild(label);
+  const add=(txt,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.addEventListener('click',fn);menu.appendChild(b);};
+  const scrollTo=(selector)=>{const el=document.querySelector(selector);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+  if(key==='plc'){
+   add('Board',()=>scrollTo('#plcBoard'));
+   add('Components',()=>scrollTo('.plc-field-palette'));
+   add('Ladder',()=>scrollTo('.plc-ladder-workspace'));
+   add('I/O Watch',()=>scrollTo('#plcTagRows'));
+   add('Run',()=>window.plcRun?.(),'success');
+   add('Stop',()=>window.plcStop?.());
+   add('Single Scan',()=>window.plcStep?.());
+   add('Reset',()=>window.plcReset?.());
+   add('Check Wiring',()=>window.plcCheckWiring?.());
+   add('Schematic',()=>window.plcToggleSchematic?.());
+   add('Menu',()=>window.showWelcome?.());
+   const toolbar=host.querySelector('.plc-toolbar');if(toolbar)toolbar.parentNode.insertBefore(menu,toolbar.nextSibling);else host.prepend(menu);
+   const panel=host.querySelector('.plc-grid>.plc-panel');const board=host.querySelector('#plcBoard');const heading=panel?.querySelector('h3');if(panel&&board&&heading)heading.after(board);
+  } else {
+   add('Board',()=>scrollTo('.sim-board'));
+   add('Components',()=>scrollTo('.sim-palette'));
+   add('Run Check',()=>window.checkBasicSimulator?.(key),'success');
+   add('Clear',()=>window.clearBasicSimulator?.(key));
+   add('Schematic',()=>window.setBasicMode?.(key,'schematic'));
+   add('Realistic',()=>window.setBasicMode?.(key,'realistic'));
+   add('Menu',()=>window.showWelcome?.());
+   const workspace=host.querySelector('.sim-workspace');if(workspace)workspace.insertBefore(menu,workspace.firstChild);else host.prepend(menu);
+  }
+ };
+ const decorate=()=>{
+  const content=document.getElementById('learningContent');if(!content)return;
+  const sim=content.querySelector('.basic-sim');if(!sim)return;
+  const id=sim.id==='basicSimulator'?(window.currentLearningKey||'simulator'):'simulator';
+  const title=(sim.querySelector('h2')?.textContent||'').toLowerCase();
+  const key=title.includes('plc')?'plc':title.includes('cctv')?'cctv':title.includes('fire')?'fire':title.includes('pneumatic')?'pneumatics':id;
+  makeMenu(key,sim);
+  requestAnimationFrame(fitAll);
+ };
+ const start=()=>{
+  const content=document.getElementById('learningContent');if(content){new MutationObserver(()=>{decorate();}).observe(content,{childList:true,subtree:true});decorate();}
+  window.addEventListener('resize',()=>requestAnimationFrame(fitAll),{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(fitAll,180),{passive:true});
+  document.addEventListener('click',e=>{if(e.target.closest('[onclick*="openLearning"],[onclick*="launchEIMLab"]'))setTimeout(fitAll,80);});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
+</script>
+<script>
+function focusSimulatorBoard(){
+ const wrap=document.getElementById('boardWrap');
+ if(!wrap)return;
+ wrap.scrollIntoView({behavior:'smooth',block:'start'});
+ wrap.scrollTop=0;
+ wrap.setAttribute('tabindex','-1');
+ try{wrap.focus({preventScroll:true});}catch(e){wrap.focus();}
+ log('Simulator board focused.');
+}
+
+function toggleDockPanel(panelId,buttonId){
+ const panel=document.getElementById(panelId),btn=document.getElementById(buttonId);
+ if(!panel)return;
+ const aside=panel.matches('aside')?panel:panel.closest('aside');
+ if(!aside)return;
+ const wasOpen=aside.classList.contains('mobile-panel-open');
+ document.querySelectorAll('main>aside').forEach(a=>a.classList.remove('mobile-panel-open'));
+ if(!wasOpen){aside.classList.add('mobile-panel-open');const fold=aside.querySelector('details');if(fold)fold.open=true;}
+ document.querySelectorAll('.eim-taskbar button').forEach(b=>{if(['dockComponents','dockProject','dockMonitor'].includes(b.id))b.classList.remove('active')});
+ if(btn)btn.classList.toggle('active',!wasOpen);
+}
+function syncDockPanelButtons(){
+ [['componentsFold','dockComponents'],['projectFold','dockProject'],['testMonitorPanel','dockMonitor']].forEach(([pid,bid])=>{
+  const p=document.getElementById(pid),b=document.getElementById(bid);
+  if(p&&b){const sync=()=>b.classList.toggle('active',p.matches('aside')?p.classList.contains('mobile-panel-open'):p.open);sync();if(p.matches('aside'))return;p.addEventListener('toggle',sync);}
+ });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ initBoardToolbarAutoHide();syncDockPanelButtons();
+ const bw=document.getElementById('boardWrap');
+ if(bw)bw.addEventListener('pointerdown',()=>{if(matchMedia('(max-width:760px)').matches){document.querySelectorAll('main>aside.mobile-panel-open').forEach(a=>a.classList.remove('mobile-panel-open'));document.querySelectorAll('.eim-taskbar button').forEach(b=>{if(b.id==='dockComponents'||b.id==='dockProject')b.classList.remove('active');});}},{passive:true});
+});
+</script>
+
+<script>
+/* Show the landscape recommendation only while a simulator/learning page is open on a narrow portrait screen. */
+(()=>{
+ const prompt=()=>document.getElementById('landscapePrompt');
+ const isMobilePortrait=()=>window.matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+ const isLearningOpen=()=>{const el=document.getElementById('learningScreen');if(!el)return false;const st=getComputedStyle(el);return st.display!=='none'&&st.visibility!=='hidden'&&el.getBoundingClientRect().height>0;};
+ const update=()=>{const p=prompt();if(!p)return;if(isMobilePortrait()&&isLearningOpen())p.classList.add('visible');else p.classList.remove('visible');};
+ document.addEventListener('DOMContentLoaded',update);
+ window.addEventListener('resize',update,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(update,180),{passive:true});
+ const watch=()=>{const el=document.getElementById('learningScreen');if(el)new MutationObserver(update).observe(el,{attributes:true,attributeFilter:['style','class','hidden']});const content=document.getElementById('learningContent');if(content)new MutationObserver(update).observe(content,{childList:true,subtree:true});update();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch,{once:true});else watch();
+})();
+</script>
+
+</body>
+</html>
+<script>
+/* Refit the EIM drawing board to the actual visible workspace, eliminating empty bands. */
+(()=>{
+ const fit=()=>{const w=document.getElementById('boardWrap'),b=document.getElementById('board');if(!w||!b||document.body.classList.contains('app-hidden'))return;const ww=Math.max(260,w.clientWidth-8),hh=Math.max(220,w.clientHeight-(matchMedia('(max-width:760px)').matches?76:92));const scale=Math.min(1,ww/2400);if(!window.__userBoardZoom){boardZoom=Math.max(.22,scale);b.style.zoom=boardZoom;const z=document.getElementById('zoomLabel');if(z)z.textContent=Math.round(boardZoom*100)+'%';}};
+ window.addEventListener('resize',()=>requestAnimationFrame(fit),{passive:true});window.addEventListener('orientationchange',()=>setTimeout(fit,120),{passive:true});
+ const oldLaunch=window.launchEIMLab;window.addEventListener('load',()=>setTimeout(fit,160));
+ const observer=new MutationObserver(()=>{if(!document.body.classList.contains('app-hidden'))requestAnimationFrame(fit)});observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',fit,{passive:true});
+})();
+</script>
