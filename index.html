@@ -498,6 +498,22 @@ input,select,textarea{max-width:100%;font-size:16px;}
 }
 @media(min-width:761px) and (max-width:1050px){.sim-layout{grid-template-columns:180px minmax(0,1fr)}.plc-grid{grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)}}
 
+
+/* Collapsible EIM side panels and auto-hiding board toolbar */
+.panel-fold{border:1px solid #31536d;border-radius:9px;background:#0d2132;padding:0 9px 9px}
+.panel-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 2px;color:#c4d9e8;font-size:12px;font-weight:800;letter-spacing:.35px;user-select:none}
+.panel-fold>summary::-webkit-details-marker{display:none}
+.panel-fold>summary:after{content:'▾';color:#65c9f2;font-size:15px;transition:transform .18s}
+.panel-fold:not([open])>summary:after{transform:rotate(-90deg)}
+.fold-hint{margin-left:auto;color:#7898ad;font-size:9px;font-weight:400;letter-spacing:0}
+.panel-fold .palette{padding-top:3px}
+.canvas-tools{transition:transform .28s ease,opacity .22s ease;transform-origin:top center;will-change:transform}
+.canvas-tools.toolbar-auto-hidden{opacity:0;transform:translateY(calc(-100% - 18px));pointer-events:none}
+.toolbar-reveal{display:none;position:fixed;z-index:500;top:62px;left:50%;transform:translateX(-50%);border-radius:0 0 10px 10px;padding:5px 18px;min-height:30px;background:#123b56;border-color:#4d8eaf;box-shadow:0 5px 18px #0007;font-size:11px}
+.toolbar-reveal.visible{display:block}
+.toolbar-auto-btn{background:#174a3e;border-color:#26785f;font-size:10px;padding:6px 9px;min-height:30px}
+@media(max-width:760px){.panel-fold{padding-left:7px;padding-right:7px}.panel-fold>summary{min-height:42px}.toolbar-reveal{top:60px}.canvas-tools{position:sticky;top:0;z-index:80}}
+
 </style>
 </head>
 <body class="app-hidden">
@@ -537,8 +553,8 @@ input,select,textarea{max-width:100%;font-size:16px;}
 
 <main>
 <aside>
- <div class="section">
-  <h3>COMPONENTS</h3>
+ <details class="section panel-fold" id="componentsFold" open>
+  <summary>COMPONENTS <span class="fold-hint">Show / hide</span></summary>
   <div class="palette">
    <button onclick="addComponent('source')"><strong>⚡</strong>AC Supply</button>
    <button onclick="addComponent('meter')"><strong>▣</strong>Meter Base</button>
@@ -550,7 +566,7 @@ input,select,textarea{max-width:100%;font-size:16px;}
    <button onclick="addComponent('spo')"><strong>▣</strong>Special Outlet</button>
    <button onclick="addComponent('ground')"><strong>⏚</strong>Grounding</button>
   </div>
- </div>
+ </details>
  <div class="section">
   <h3>WIRING TOOLS</h3>
   <button style="width:100%;margin-bottom:5px" onclick="setWire('L')">Line – Red</button>
@@ -560,24 +576,18 @@ input,select,textarea{max-width:100%;font-size:16px;}
   <button class="danger" style="width:100%;margin-bottom:5px" onclick="deleteSelectedWire()">Delete Selected Wire</button>
   <button style="width:100%" onclick="deselectWire()">Deselect Wire</button>
  </div>
- <div class="section">
-  <h3>PROJECT</h3>
-  <button style="width:100%;margin-bottom:5px" onclick="autoLayout()">Auto Layout</button>
+ <details class="section panel-fold" id="projectFold">
+  <summary>PROJECT / LAYOUT <span class="fold-hint">Show / hide</span></summary>
+  <button style="width:100%;margin:7px 0 5px" onclick="autoLayout()">Auto Layout</button>
   <button style="width:100%;margin-bottom:5px" onclick="saveProject()">Save Project</button>
   <button style="width:100%;margin-bottom:5px" onclick="loadProject()">Load Project</button>
   <button class="danger" style="width:100%" onclick="resetBoard()">Reset Board</button>
- </div>
+ </details>
  <p class="small">Drag components to move them. Click terminals to connect wires. Wires are routed automatically. Select a conductor color, then click terminals to connect devices.</p>
 </aside>
 
 <section class="center">
    <div class="canvas-tools" role="toolbar" aria-label="EIM wiring board quick tools">
-   <div class="tool-group"><span class="tool-caption">Wires</span>
-    <button id="quickLineBtn" class="wire-tool line" aria-pressed="false" onclick="setWire('L')">● Line</button>
-    <button id="quickNeutralBtn" class="wire-tool neutral" aria-pressed="false" onclick="setWire('N')">● Neutral</button>
-    <button id="quickGroundBtn" class="wire-tool ground" aria-pressed="false" onclick="setWire('G')">● Ground</button>
-    <button onclick="cancelWire()">Cancel</button>
-   </div>
    <div class="tool-group"><span class="tool-caption">Edit</span>
     <button onclick="deleteSelectedWire()">Delete Wire</button>
     <button onclick="deselectWire()">Deselect</button>
@@ -594,7 +604,9 @@ input,select,textarea{max-width:100%;font-size:16px;}
     <span class="small" id="zoomLabel">100%</span>
    </div>
    <span class="small" id="wireHint">Choose a wire color.</span>
+   <button id="toolbarAutoBtn" class="toolbar-auto-btn" onclick="toggleToolbarAutoHide()">Auto-hide: ON</button>
   </div>
+  <button id="toolbarReveal" class="toolbar-reveal" onclick="revealBoardToolbar()" aria-label="Show board toolbar">⌄ Tools</button>
  <div id="boardWrap">
   <div id="board">
   <svg id="wires" viewBox="0 0 2400 1600" preserveAspectRatio="none"></svg>
@@ -1600,14 +1612,44 @@ function pinClick(id,i){
  completeWire(id,i);
 }
 
+
+/* Board toolbar auto-hide controller. It hides only the quick toolbar, never the board. */
+let boardToolbarAutoHide=true;
+let boardToolbarTimer=null;
+function boardToolbar(){return document.querySelector('.canvas-tools')}
+function revealBoardToolbar(){
+ const bar=boardToolbar(),tab=document.getElementById('toolbarReveal');
+ if(!bar)return;
+ bar.classList.remove('toolbar-auto-hidden');
+ if(tab)tab.classList.remove('visible');
+ scheduleBoardToolbarHide();
+}
+function scheduleBoardToolbarHide(){
+ clearTimeout(boardToolbarTimer);
+ const bar=boardToolbar(),tab=document.getElementById('toolbarReveal');
+ if(!bar||!boardToolbarAutoHide)return;
+ boardToolbarTimer=setTimeout(()=>{
+  bar.classList.add('toolbar-auto-hidden');
+  if(tab)tab.classList.add('visible');
+ },4200);
+}
+function toggleToolbarAutoHide(){
+ boardToolbarAutoHide=!boardToolbarAutoHide;
+ const btn=document.getElementById('toolbarAutoBtn'),bar=boardToolbar(),tab=document.getElementById('toolbarReveal');
+ if(btn){btn.textContent='Auto-hide: '+(boardToolbarAutoHide?'ON':'OFF');btn.classList.toggle('active',!boardToolbarAutoHide)}
+ if(!boardToolbarAutoHide){clearTimeout(boardToolbarTimer);if(bar)bar.classList.remove('toolbar-auto-hidden');if(tab)tab.classList.remove('visible')}
+ else{revealBoardToolbar()}
+}
+function initBoardToolbarAutoHide(){
+ const bar=boardToolbar();if(!bar)return;
+ ['pointermove','pointerdown','touchstart','focusin'].forEach(evt=>bar.addEventListener(evt,()=>{if(boardToolbarAutoHide)revealBoardToolbar()},{passive:true}));
+ const wrap=document.getElementById('boardWrap');
+ if(wrap){['pointerdown','touchstart'].forEach(evt=>wrap.addEventListener(evt,()=>{if(boardToolbarAutoHide)scheduleBoardToolbarHide()},{passive:true}))}
+ scheduleBoardToolbarHide();
+}
+
 function syncWireQuickToolbar(){
- const buttons={L:document.getElementById('quickLineBtn'),N:document.getElementById('quickNeutralBtn'),G:document.getElementById('quickGroundBtn')};
- Object.entries(buttons).forEach(([color,button])=>{
-  if(!button)return;
-  const active=wireColor===color;
-  button.classList.toggle('active',active);
-  button.setAttribute('aria-pressed',String(active));
- });
+ /* Wire-color selection remains in the sidebar Wiring Tools section. */
 }
 function setWire(c){
  if(!['L','N','G'].includes(c))return;
@@ -2648,6 +2690,9 @@ syncWireQuickToolbar();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',initBoardToolbarAutoHide);
 </script>
 </body>
 </html>
