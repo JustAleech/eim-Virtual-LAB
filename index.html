@@ -25,7 +25,7 @@ h3{font-size:13px;color:#c4d9e8;margin:5px 0 12px}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .palette button{font-size:10px;min-height:54px}
 .palette strong{display:block;font-size:18px;margin-bottom:4px}
-.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
 .canvas-tools{display:flex;gap:6px;padding:9px;background:#0c2031;flex-wrap:wrap;align-items:center}
 #boardWrap{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
 #board{position:relative;width:2400px;height:1600px;background-color:#e9eef1;background-image:linear-gradient(#d5dde3 1px,transparent 1px),linear-gradient(90deg,#d5dde3 1px,transparent 1px);background-size:20px 20px;border:2px solid #7892a5;transform-origin:top left}
@@ -340,7 +340,7 @@ input,select,textarea{max-width:100%;font-size:16px;}
 
 
 /* BOARD-LEVEL QUICK ACCESS TOOLBARS */
-.canvas-tools{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:10px;backdrop-filter:blur(14px);box-shadow:0 5px 18px #0005;margin:0 0 10px}
+.canvas-tools{position:absolute;left:10px;right:10px;bottom:10px;z-index:100;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(8,25,40,.97);border:1px solid #5b829c;border-radius:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px #0008;margin:0;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .canvas-tools .tool-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-right:7px;border-right:1px solid #35566d}
 .canvas-tools .tool-group:last-of-type{border-right:0}
 .canvas-tools .tool-caption{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
@@ -349,19 +349,21 @@ input,select,textarea{max-width:100%;font-size:16px;}
 .canvas-tools .wire-tool.line{border-color:#ef5050;background:#702d35}.canvas-tools .wire-tool.neutral{border-color:#399cff;background:#174b78}.canvas-tools .wire-tool.ground{border-color:#22c98b;background:#14533f}
 #wireHint{flex:1;min-width:145px;padding:4px 8px;border-radius:6px;background:#102d42;color:#c4d9e8}
 #boardWrap{padding-top:8px}
-.sim-quick-tools{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px;margin:0 0 9px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:9px;backdrop-filter:blur(12px);box-shadow:0 4px 14px #0004}
+#board>#wires{position:absolute;inset:0;z-index:1;}
+.sim-board>.sim-quick-tools{width:max-content;max-width:calc(100% - 16px);margin:8px;}
+.sim-quick-tools{position:sticky;top:8px;left:8px;z-index:80;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px;margin:0 0 9px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:9px;backdrop-filter:blur(12px);box-shadow:0 4px 14px #0004}
 .sim-quick-tools .tool-caption{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
 .sim-quick-tools button{font-size:11px;min-height:35px;padding:7px 10px}
 .sim-quick-tools .mode-choice{display:flex;gap:5px;margin-left:auto}
 .sim-quick-tools .mode-choice button.active{background:#1b668e;border-color:#63bce9}
 @media(max-width:760px){
- .canvas-tools{top:0;padding:7px;gap:5px;border-radius:8px}
- .canvas-tools .tool-group{border-right:0;padding-right:0}
+ .canvas-tools{left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));max-height:40dvh;padding:7px;gap:5px;border-radius:12px}
+ .canvas-tools .tool-group{border-right:0;padding-right:0;flex:1 1 100%;display:flex;flex-wrap:wrap}
  .canvas-tools .tool-caption{display:none}
- .canvas-tools button{flex:1;min-width:76px;min-height:38px;font-size:10px;padding:6px}
+ .canvas-tools button{flex:1 1 auto;min-width:74px;min-height:42px;font-size:11px;padding:7px}
  #wireHint{order:10;flex-basis:100%;min-width:0;font-size:10px}
- .sim-quick-tools{top:0;padding:7px;gap:5px}
- .sim-quick-tools button{flex:1;min-width:100px;font-size:10px}
+ .sim-quick-tools{top:6px;left:6px;max-width:calc(100% - 12px);padding:7px;gap:5px;background:rgba(8,25,40,.97);box-shadow:0 6px 18px #0008}
+ .sim-quick-tools button{flex:1 1 auto;min-width:105px;min-height:42px;font-size:11px}
  .sim-quick-tools .mode-choice{margin-left:0;flex-basis:100%}
  .sim-quick-tools .mode-choice button{min-width:0}
 }
@@ -439,8 +441,7 @@ input,select,textarea{max-width:100%;font-size:16px;}
 </aside>
 
 <section class="center">
- <div id="boardWrap">
-  <div class="canvas-tools" role="toolbar" aria-label="EIM wiring board quick tools">
+   <div class="canvas-tools" role="toolbar" aria-label="EIM wiring board quick tools">
    <div class="tool-group"><span class="tool-caption">Wires</span>
     <button id="quickLineBtn" class="wire-tool line" aria-pressed="false" onclick="setWire('L')">● Line</button>
     <button id="quickNeutralBtn" class="wire-tool neutral" aria-pressed="false" onclick="setWire('N')">● Neutral</button>
@@ -464,8 +465,9 @@ input,select,textarea{max-width:100%;font-size:16px;}
    </div>
    <span class="small" id="wireHint">Choose a wire color.</span>
   </div>
+ <div id="boardWrap">
   <div id="board">
-   <svg id="wires" viewBox="0 0 2400 1600" preserveAspectRatio="none"></svg>
+  <svg id="wires" viewBox="0 0 2400 1600" preserveAspectRatio="none"></svg>
   </div>
  </div>
 </section>
@@ -2206,7 +2208,7 @@ let basicSimState={fire:{devices:[],links:[],selected:null,drag:null,suppressCli
 function scrollToBasicSimulator(){const el=document.getElementById('basicSimulator');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function renderBasicSimulator(key){
  const d=basicSimDefinitions[key];
- return `<section class="basic-sim" id="basicSimulator"><h2>${d.title}</h2><p>${d.desc}</p><div class="sim-layout"><div class="sim-palette"><h3>COMPONENT PALETTE</h3>${d.parts.map((part,i)=>`<button onclick="addBasicDevice('${key}',${i})">＋ ${part[0]}</button>`).join('')}</div><div class="sim-workspace"><h3>WORKING BOARD</h3><div class="sim-instructions">Choose Schematic for technical symbol-style components or Realistic for equipment-style components. Add components, select two to connect them, and drag to arrange the board.</div><div class="sim-quick-tools" role="toolbar" aria-label="${d.title} quick tools"><span class="tool-caption">Board tools</span><button class="success" onclick="checkBasicSimulator('${key}')">▶ Run System Check</button><button onclick="clearBasicSimulator('${key}')">Clear Board</button><button class="danger" onclick="removeBasicSelected('${key}')">Remove Selected</button><button onclick="showWelcome()">☰ Back to Menu</button><div class="mode-choice"><button id="${key}SchematicMode" class="active" onclick="setBasicMode('${key}','schematic')">Schematic</button><button id="${key}RealMode" onclick="setBasicMode('${key}','realistic')">Realistic</button></div></div><div class="sim-board schematic-view" id="${key}Board"><div class="sim-board-inner" id="${key}BoardInner"><svg class="sim-board-wires" id="${key}Wires" viewBox="0 0 1200 700"></svg></div></div><div class="sim-links" id="${key}Links">No connections yet.</div><div class="sim-status" id="${key}Status">Ready. Add components to begin.</div></div></div></section>`;
+ return `<section class="basic-sim" id="basicSimulator"><h2>${d.title}</h2><p>${d.desc}</p><div class="sim-layout"><div class="sim-palette"><h3>COMPONENT PALETTE</h3>${d.parts.map((part,i)=>`<button onclick="addBasicDevice('${key}',${i})">＋ ${part[0]}</button>`).join('')}</div><div class="sim-workspace"><h3>WORKING BOARD</h3><div class="sim-instructions">Choose Schematic for technical symbol-style components or Realistic for equipment-style components. Add components, select two to connect them, and drag to arrange the board.</div><div class="sim-board schematic-view" id="${key}Board"><div class="sim-quick-tools" role="toolbar" aria-label="${d.title} quick tools"><span class="tool-caption">Board tools</span><button class="success" onclick="checkBasicSimulator('${key}')">▶ Run System Check</button><button onclick="clearBasicSimulator('${key}')">Clear Board</button><button class="danger" onclick="removeBasicSelected('${key}')">Remove Selected</button><button onclick="showWelcome()">☰ Back to Menu</button><div class="mode-choice"><button id="${key}SchematicMode" class="active" onclick="setBasicMode('${key}','schematic')">Schematic</button><button id="${key}RealMode" onclick="setBasicMode('${key}','realistic')">Realistic</button></div></div><div class="sim-board-inner" id="${key}BoardInner"><svg class="sim-board-wires" id="${key}Wires" viewBox="0 0 1200 700"></svg></div></div><div class="sim-links" id="${key}Links">No connections yet.</div><div class="sim-status" id="${key}Status">Ready. Add components to begin.</div></div></div></section>`;
 }
 function setBasicMode(key,mode){
  const st=basicSimState[key];if(!st)return;st.mode=mode;
