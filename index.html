@@ -454,6 +454,50 @@ input,select,textarea{max-width:100%;font-size:16px;}
 .plc-function-card .state{font-weight:900;color:#087a48}
 @media(max-width:520px){.plc-iec-rung{grid-template-columns:25px minmax(560px,1fr)}.plc-ladder-workspace{padding:6px}}
 
+
+/* Unified mobile simulator tool menus and board-first responsive layout */
+.mobile-tool-menu{display:flex;align-items:center;gap:7px;position:sticky;top:0;z-index:120;padding:8px;margin:8px 0;background:rgba(7,22,35,.96);border:1px solid #42627a;border-radius:10px;box-shadow:0 7px 18px #0005;backdrop-filter:blur(14px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.mobile-tool-menu .menu-label{font-size:9px;letter-spacing:.08em;font-weight:900;color:#9fc0d4;white-space:nowrap;padding:0 4px}
+.mobile-tool-menu button{flex:0 0 auto;min-height:38px;padding:7px 11px;font-size:11px;white-space:nowrap}
+.mobile-tool-menu button.active{background:#167cbf;border-color:#63bce9}
+.mobile-tool-menu .menu-spacer{flex:1 0 4px}
+.sim-board,.plc-board,#boardWrap{scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sim-board-inner,.plc-board-inner,#board{transform-origin:top left}
+@media(max-width:760px){
+ body{overflow:auto!important;min-height:100%;}
+ #learningScreen{padding:10px 9px 84px!important;min-height:100dvh;overflow:visible!important}
+ #learningScreen .learning-wrap{width:100%;max-width:100%;margin:0 auto}
+ .basic-sim{width:100%;min-width:0}
+ .basic-sim h2{font-size:18px;line-height:1.2;margin:8px 2px}
+ .basic-sim>p{font-size:11px;line-height:1.4;margin:4px 2px 8px}
+ .sim-layout{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:8px!important}
+ .sim-workspace{order:0;width:100%;padding:9px!important}
+ .sim-palette{order:1;width:100%;padding:9px!important}
+ .sim-palette h3{margin-bottom:7px}
+ .sim-palette button{display:inline-flex!important;width:auto!important;max-width:calc(50% - 7px);min-height:42px;margin:3px!important;vertical-align:top;white-space:normal;text-align:center;justify-content:center}
+ .sim-board{height:clamp(300px,58dvh,560px)!important;min-height:300px!important;width:100%;}
+ .sim-board>.sim-quick-tools{position:sticky;top:5px;max-width:calc(100% - 12px);width:max-content;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .sim-quick-tools .mode-choice{margin-left:0;flex:0 0 auto}
+ .sim-instructions{font-size:10px;line-height:1.35}
+ .sim-links,.sim-status{font-size:10px}
+ .plc-lab{gap:8px!important;margin-top:8px!important}
+ .plc-toolbar{display:none!important}
+ .plc-toolbar>*{flex:0 0 auto}
+ .plc-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .plc-panel{padding:9px!important}
+ .plc-board{height:clamp(300px,55dvh,520px)!important;min-height:300px!important;width:100%;}
+ .plc-field-palette{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .plc-field-palette button{min-height:40px;padding:6px 4px;font-size:10px}
+ .plc-ladder-workspace{padding:6px!important}
+ .plc-ladder-toolbar{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;padding-bottom:5px;-webkit-overflow-scrolling:touch}
+ .plc-ladder-toolbar button{flex:0 0 auto}
+ .plc-iec-rung{grid-template-columns:25px minmax(560px,1fr)!important}
+ .plc-io-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mobile-tool-menu{top:0;margin:6px 0}
+ header{position:sticky;top:0;z-index:150}
+}
+@media(min-width:761px) and (max-width:1050px){.sim-layout{grid-template-columns:180px minmax(0,1fr)}.plc-grid{grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)}}
+
 </style>
 </head>
 <body class="app-hidden">
@@ -644,7 +688,8 @@ function label(c,i){return definitions[c.type].pins[i]||''}
 function terminalRole(c,index){
  const t=label(c,index);
  // Explicit terminal functions for the physical switch layouts.
- // The 1-gang switch has four physical holes; its R terminal and// switched-output terminal are both Line conductors.
+ // The 1-gang switch has four physical holes; its R terminal and
+ // switched-output terminal are both Line conductors.
  if(c.type==='switch1'&&(index===0||index===1))return 'L';
  // The unlabelled fourth terminal below terminal 0 on the 3-way
  // switch is the live feed-through point used to tap Line to a 1-gang.
@@ -2267,7 +2312,8 @@ function showAlert(pass,faults,warnings=[]){
  }
 
  if(faults.length){
-  let heading=document.createElement('li');heading.style.fontWeight='bold';
+  let heading=document.createElement('li');
+  heading.style.fontWeight='bold';
   heading.textContent='WIRING FAULTS';
   details.appendChild(heading);
 
@@ -2318,7 +2364,7 @@ const learningModules={
 };
 function showWelcome(){document.body.classList.add('app-hidden');document.getElementById('welcomeScreen').style.display='block';document.getElementById('learningScreen').style.display='none';}
 function launchEIMLab(){document.body.classList.remove('app-hidden');document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='none';window.scrollTo(0,0);}
-function openLearning(key){
+function openLearning(key){window.currentLearningKey=key;
  const m=learningModules[key];if(!m)return;
  let html=`<div class="learning-hero"><div class="welcome-kicker">${m.subtitle}</div><h1>${m.title}</h1><p>${m.intro}</p><div class="learning-actions">${key==='eim'?'<button class="success" onclick="launchEIMLab()">Open EIM Installation Simulator →</button>':(['fire','cctv','plc','pneumatics'].includes(key)?'<button class="success" onclick="scrollToBasicSimulator()">Open Practice Simulator →</button>':'')}<button onclick="showWelcome()">Choose another module</button></div></div>`;
  m.sections.forEach((sec,i)=>{html+=`<section class="learning-section"><h2>${i+1}. ${sec[0]}</h2>${sec[1]}</section>`;});
@@ -2530,5 +2576,78 @@ syncWireQuickToolbar();
 })();
 </script>
 
+<script>
+
+/* Responsive fit + consistent category tool menu. Keeps all existing simulator actions intact. */
+(()=>{
+ const fitOne=(wrap,inner,baseW,baseH)=>{
+  if(!wrap||!inner)return;
+  const mobile=window.matchMedia('(max-width:760px)').matches;
+  if(!mobile){inner.style.transform='';inner.style.transformOrigin='top left';return;}
+  const available=Math.max(240,wrap.clientWidth-12);
+  const scale=Math.min(1,available/baseW);
+  inner.style.transformOrigin='top left';inner.style.transform=`scale(${scale})`;
+  const viewH=Math.max(300,Math.min(window.innerHeight*.55,560));
+  wrap.style.height=viewH+'px';
+  const naturalH=baseH*scale;
+  inner.style.marginBottom=Math.max(0,naturalH-baseH)+'px';
+ };
+ const fitAll=()=>{
+  fitOne(document.getElementById('plcBoard'),document.getElementById('plcBoardInner'),1120,620);
+  const basic=document.querySelector('.sim-board');
+  if(basic)fitOne(basic,basic.querySelector('.sim-board-inner'),1200,700);
+  const bw=document.getElementById('boardWrap'),b=document.getElementById('board');
+  if(bw&&b&&window.matchMedia('(max-width:760px)').matches){const scale=Math.min(1,Math.max(240,bw.clientWidth-20)/2400);b.style.transformOrigin='top left';b.style.transform=`scale(${scale})`;b.style.marginBottom=Math.max(0,1600*scale-1600)+'px';}
+ };
+ const makeMenu=(key,host)=>{
+  if(!host||host.querySelector('.mobile-tool-menu'))return;
+  const menu=document.createElement('nav');menu.className='mobile-tool-menu';menu.setAttribute('aria-label',key+' simulator tools');
+  const label=document.createElement('span');label.className='menu-label';label.textContent=(key||'SIMULATOR').toUpperCase()+' TOOLS';menu.appendChild(label);
+  const add=(txt,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.addEventListener('click',fn);menu.appendChild(b);};
+  const scrollTo=(selector)=>{const el=document.querySelector(selector);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+  if(key==='plc'){
+   add('Board',()=>scrollTo('#plcBoard'));
+   add('Components',()=>scrollTo('.plc-field-palette'));
+   add('Ladder',()=>scrollTo('.plc-ladder-workspace'));
+   add('I/O Watch',()=>scrollTo('#plcTagRows'));
+   add('Run',()=>window.plcRun?.(),'success');
+   add('Stop',()=>window.plcStop?.());
+   add('Single Scan',()=>window.plcStep?.());
+   add('Reset',()=>window.plcReset?.());
+   add('Check Wiring',()=>window.plcCheckWiring?.());
+   add('Schematic',()=>window.plcToggleSchematic?.());
+   add('Menu',()=>window.showWelcome?.());
+   const toolbar=host.querySelector('.plc-toolbar');if(toolbar)toolbar.parentNode.insertBefore(menu,toolbar.nextSibling);else host.prepend(menu);
+   const panel=host.querySelector('.plc-grid>.plc-panel');const board=host.querySelector('#plcBoard');const heading=panel?.querySelector('h3');if(panel&&board&&heading)heading.after(board);
+  } else {
+   add('Board',()=>scrollTo('.sim-board'));
+   add('Components',()=>scrollTo('.sim-palette'));
+   add('Run Check',()=>window.checkBasicSimulator?.(key),'success');
+   add('Clear',()=>window.clearBasicSimulator?.(key));
+   add('Schematic',()=>window.setBasicMode?.(key,'schematic'));
+   add('Realistic',()=>window.setBasicMode?.(key,'realistic'));
+   add('Menu',()=>window.showWelcome?.());
+   const workspace=host.querySelector('.sim-workspace');if(workspace)workspace.insertBefore(menu,workspace.firstChild);else host.prepend(menu);
+  }
+ };
+ const decorate=()=>{
+  const content=document.getElementById('learningContent');if(!content)return;
+  const sim=content.querySelector('.basic-sim');if(!sim)return;
+  const id=sim.id==='basicSimulator'?(window.currentLearningKey||'simulator'):'simulator';
+  const title=(sim.querySelector('h2')?.textContent||'').toLowerCase();
+  const key=title.includes('plc')?'plc':title.includes('cctv')?'cctv':title.includes('fire')?'fire':title.includes('pneumatic')?'pneumatics':id;
+  makeMenu(key,sim);
+  requestAnimationFrame(fitAll);
+ };
+ const start=()=>{
+  const content=document.getElementById('learningContent');if(content){new MutationObserver(()=>{decorate();}).observe(content,{childList:true,subtree:true});decorate();}
+  window.addEventListener('resize',()=>requestAnimationFrame(fitAll),{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(fitAll,180),{passive:true});
+  document.addEventListener('click',e=>{if(e.target.closest('[onclick*="openLearning"],[onclick*="launchEIMLab"]'))setTimeout(fitAll,80);});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
+</script>
 </body>
 </html>
