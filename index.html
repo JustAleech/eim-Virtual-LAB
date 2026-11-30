@@ -557,6 +557,13 @@ function label(c,i){return definitions[c.type].pins[i]||''}
 
 function terminalRole(c,index){
  const t=label(c,index);
+ // Explicit terminal functions for the physical switch layouts.
+ // The 1-gang switch has four physical holes; its R terminal and
+ // switched-output terminal are both Line conductors.
+ if(c.type==='switch1'&&(index===0||index===1))return 'L';
+ // The unlabelled fourth terminal below terminal 0 on the 3-way
+ // switch is the live feed-through point used to tap Line to a 1-gang.
+ if(c.type==='switch3'&&index===3)return 'L';
  if(['N','IN_N','OUT_N','MAIN_L2','CB40_L2','CB30_L2','CB20_L2','CB15_L2'].includes(t))return 'N';
  if(['L','IN_L','OUT_L','MAIN_L1','CB40_L1','CB30_L1','CB20_L1','CB15_L1','COM','LOAD','LINE','RETURN','R','0','1','3','COM_LINK'].includes(t))return 'L';
  if(['G','G1','G2'].includes(t))return 'G';
@@ -1799,9 +1806,15 @@ function graph(options={}){
    edge(gn(c.id,0),gn(c.id,1));
  });
 
- /* 3-way switch: COM terminal 0 selects traveler 1 or traveler 3.
-    The fourth physical terminal remains an unused spare terminal. */
+ /* 3-way switch terminal logic:
+    - terminal 0 is COM;
+    - terminals 1 and 3 are the two travelers;
+    - the unlabelled fourth physical terminal (index 3) is a
+      permanent Line feed-through linked to COM, so a 1-gang
+      switch can tap the incoming live feed from this point;
+    - the COM contact selects traveler 1 or traveler 3 by switch state. */
  components.filter(c=>c.type==='switch3').forEach(c=>{
+  edge(gn(c.id,0),gn(c.id,3));
   if(options.ignoreSwitchState){
    edge(gn(c.id,0),gn(c.id,1));
    edge(gn(c.id,0),gn(c.id,2));
