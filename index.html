@@ -90,6 +90,11 @@ h3{font-size:13px;color:#c4d9e8;margin:5px 0 12px}
 #alert.show{display:flex}
 .alert-box{max-width:470px;width:100%;background:#142a3b;border:2px solid var(--red);border-radius:12px;padding:22px;box-shadow:0 15px 60px #0009;text-align:center}
 .alert-box.pass{border-color:var(--green)}
+/* Circuit result sound/flash feedback */
+#alert.arc-fail::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,rgba(190,235,255,.72),rgba(80,165,255,.18) 38%,transparent 72%);animation:arcFlash .48s ease-out both}
+#alert.arc-fail .alert-box,#alert.chime-pass .alert-box{position:relative;z-index:1}
+@keyframes arcFlash{0%{opacity:0}12%{opacity:1}28%{opacity:.18}43%{opacity:.82}100%{opacity:0}}
+
 .alert-icon{font-size:42px}
 .alert-box h1{font-size:24px;margin:7px 0}
 .alert-box p{font-size:13px;color:#c5d4df;line-height:1.5}
@@ -547,6 +552,16 @@ body{padding-bottom:76px}
 @keyframes rotatePhoneHint{0%,15%{transform:rotate(0)}45%,75%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
 @media (orientation:landscape),(min-width:761px){#landscapePrompt{display:none!important}}
 @media(prefers-reduced-motion:reduce){#landscapePrompt .rotate-icon{animation:none}}
+
+/* Keep simulator result/confirmation dialog above the fixed mobile taskbar. */
+#alert{z-index:1000001;overflow-y:auto;overscroll-behavior:contain;}
+#alert .alert-box{max-height:calc(100dvh - 40px);overflow-y:auto;}
+@media(max-width:760px){
+ #alert{padding:14px 14px calc(14px + env(safe-area-inset-bottom));}
+ #alert .alert-box{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:18px 16px;}
+ #alert .alert-box button{position:relative;z-index:2;min-height:46px;touch-action:manipulation;}
+}
+
 
 
 
@@ -2405,9 +2420,56 @@ function runTest(){
 }
 
 /* ==========================================================
+   CIRCUIT RESULT SOUND FEEDBACK (Web Audio; no external files)
+   Sounds are started by the user's Run Test action.
+   ========================================================== */
+let circuitAudioContext=null;
+function getCircuitAudioContext(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return null;
+ try{if(!circuitAudioContext)circuitAudioContext=new AudioCtx();if(circuitAudioContext.state==='suspended')circuitAudioContext.resume();return circuitAudioContext;}catch(e){return null;}
+}
+function playCircuitFailSound(){
+ const ctx=getCircuitAudioContext();if(!ctx)return;
+ const now=ctx.currentTime;
+ // Short electric-arc crackle: filtered noise burst plus a descending, rough buzz.
+ const length=Math.floor(ctx.sampleRate*.24),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++){const decay=1-i/length;data[i]=(Math.random()*2-1)*decay*decay;}
+ const noise=ctx.createBufferSource();noise.buffer=buffer;
+ const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.setValueAtTime(2600,now);filter.frequency.exponentialRampToValueAtTime(420,now+.22);filter.Q.value=.8;
+ const ng=ctx.createGain();ng.gain.setValueAtTime(.0001,now);ng.gain.exponentialRampToValueAtTime(.24,now+.012);ng.gain.exponentialRampToValueAtTime(.0001,now+.24);
+ noise.connect(filter);filter.connect(ng);ng.connect(ctx.destination);noise.start(now);noise.stop(now+.25);
+ const osc=ctx.createOscillator(),og=ctx.createGain();osc.type='sawtooth';osc.frequency.setValueAtTime(190,now);osc.frequency.exponentialRampToValueAtTime(48,now+.2);
+ og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(.12,now+.015);og.gain.exponentialRampToValueAtTime(.0001,now+.22);
+ osc.connect(og);og.connect(ctx.destination);osc.start(now);osc.stop(now+.23);
+}
+function playCircuitPassSound(){
+ const ctx=getCircuitAudioContext();if(!ctx)return;
+ const now=ctx.currentTime;
+ // Bright two-note green-check chime.
+ [[784,0],[1174.66,.13]].forEach(([freq,delay])=>{
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(freq,now+delay);
+  gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(.16,now+delay+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.42);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+.44);
+ });
+}
+function playCircuitWarningSound(){
+ const ctx=getCircuitAudioContext();if(!ctx)return;const now=ctx.currentTime;
+ const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(440,now);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.09,now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.21);
+}
+
+/* ==========================================================
    TEST RESULT ALERT
    ========================================================== */
 function showAlert(pass,faults,warnings=[]){
+ const alertLayer=document.getElementById('alert');
+ alertLayer.classList.remove('arc-fail','chime-pass');
+ if(pass){alertLayer.classList.add('chime-pass');playCircuitPassSound();}
+ else if(faults.length){alertLayer.classList.add('arc-fail');playCircuitFailSound();}
+ else{playCircuitWarningSound();}
  let box=document.getElementById('alertBox');
  let details=document.getElementById('alertDetails');
  box.className='alert-box'+(pass?' pass':'');
@@ -2468,7 +2530,7 @@ function showAlert(pass,faults,warnings=[]){
  document.getElementById('alert').classList.add('show');
 }
 
-function closeAlert(){
+function closeAlert(){document.getElementById('alert').classList.remove('arc-fail','chime-pass');
  document.getElementById('alert').classList.remove('show');
 }
 
