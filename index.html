@@ -140,9 +140,73 @@ h3{font-size:13px;color:#c4d9e8;margin:5px 0 12px}
  .canvas-tools button{flex:1;font-size:11px}
  .sub{font-size:10px}
 }
+
+/* WELCOME MENU + LEARNING CENTER */
+body.app-hidden{overflow:auto}
+body.app-hidden>header,body.app-hidden>main,body.app-hidden>#alert{display:none!important}
+#welcomeScreen{min-height:100vh;padding:34px clamp(16px,4vw,64px);background:radial-gradient(ellipse at 15% 5%,#174365 0,transparent 38%),radial-gradient(ellipse at 90% 90%,#123a43 0,transparent 36%),#071321;color:#eaf4fc}
+.welcome-wrap{max-width:1240px;margin:0 auto}
+.welcome-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:42px}
+.brand-mark{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em;font-size:13px}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:#163d59;border:1px solid #3d6c8c;display:grid;place-items:center;font-size:22px}
+.welcome-kicker{color:#69c6ef;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800}
+.welcome-hero{max-width:800px;margin-bottom:34px}
+.welcome-hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;margin:12px 0 16px;letter-spacing:-.04em}
+.welcome-hero p{color:#a9bfd0;font-size:16px;line-height:1.7;max-width:720px;margin:0}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.module-card{min-height:178px;text-align:left;padding:20px;background:linear-gradient(145deg,#122b40,#0d2031);border:1px solid #294a63;border-radius:14px;color:#eaf4fc;transition:.18s;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.module-card:hover{transform:translateY(-3px);border-color:#54a9d8;background:linear-gradient(145deg,#183c57,#10283b)}
+.module-icon{width:42px;height:42px;border-radius:10px;background:#1b4968;display:grid;place-items:center;font-size:21px;color:#83d2fa}
+.module-card strong{font-size:16px}.module-card small{font-size:12px;line-height:1.5;color:#9db5c8}
+.welcome-footer{margin-top:28px;color:#718da3;font-size:11px;line-height:1.6}
+#learningScreen{display:none;min-height:100vh;padding:24px clamp(16px,4vw,64px) 50px;background:#081522}
+.learning-wrap{max-width:1120px;margin:0 auto}
+.learning-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.learning-hero{padding:26px;border:1px solid #31536d;border-radius:16px;background:linear-gradient(120deg,#12314a,#0d2031);margin-bottom:18px}
+.learning-hero h1{margin:8px 0;font-size:clamp(25px,4vw,38px)}
+.learning-hero p{color:#b0c4d4;line-height:1.65;margin:0;max-width:850px}
+.learning-section{background:#102638;border:1px solid #29465c;border-radius:12px;padding:18px;margin:14px 0}
+.learning-section h2{font-size:18px;margin:0 0 12px;color:#d8ecf9}
+.learning-section h3{font-size:14px;color:#8bd4fa;margin:14px 0 6px}
+.learning-section p,.learning-section li{font-size:13px;color:#b8cbd9;line-height:1.65}
+.learning-section ul{padding-left:20px;margin:8px 0}
+.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.learning-tile{padding:14px;border:1px solid #31536d;background:#0b1d2c;border-radius:9px}
+.learning-tile b{display:block;color:#e7f4fc;margin-bottom:6px}
+.formula{font-size:20px;font-weight:800;color:#8bd4fa;letter-spacing:.02em;margin:8px 0}
+.calc-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.calc-row label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#9fb6c8}
+.calc-row input{width:130px;background:#081522;border:1px solid #42627a;color:#fff;border-radius:6px;padding:10px;min-height:40px}
+.calc-result{font-size:14px;color:#9ee6c6;font-weight:700;min-height:22px;margin-top:12px}
+.learning-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.learning-note{border-left:3px solid #e0b34e;padding:9px 12px;background:#2b281c;color:#e5d7ac;font-size:12px;line-height:1.6;border-radius:0 6px 6px 0}
+@media(max-width:850px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#welcomeScreen{padding-top:20px}.welcome-top{margin-bottom:30px}.module-grid,.learning-grid{grid-template-columns:1fr}.module-card{min-height:140px}.welcome-hero p{font-size:14px}}
+
 </style>
 </head>
-<body>
+<body class="app-hidden">
+
+<div id="welcomeScreen">
+ <div class="welcome-wrap">
+  <div class="welcome-top"><div class="brand-mark"><div class="brand-icon">⌁</div><div>TECHNICAL LEARNING HUB<div class="sub">VIRTUAL TRAINING ENVIRONMENT</div></div></div><div class="welcome-kicker">Learn · Practice · Build</div></div>
+  <div class="welcome-hero"><div class="welcome-kicker">Welcome to the workshop</div><h1>Explore. Learn.<br>Master the systems.</h1><p>Choose a training area to open its learning guide, essential concepts, tools, and practical activities. Start with electrical installation or explore automation and security systems.</p></div>
+  <div class="module-grid">
+   <button class="module-card" onclick="openLearning('eim')"><span class="module-icon">ϟ</span><strong>EIM Installation</strong><small>Electrical wiring, PEC-based installation concepts, circuit simulation, tools and testing.</small></button>
+   <button class="module-card" onclick="openLearning('fire')"><span class="module-icon">♧</span><strong>Fire Detection and Alarm System</strong><small>Fire alarm components, initiating devices, notification appliances and system layout.</small></button>
+   <button class="module-card" onclick="openLearning('cctv')"><span class="module-icon">◉</span><strong>CCTV Installation</strong><small>Camera types, recording systems, cabling, power, networking and positioning.</small></button>
+   <button class="module-card" onclick="openLearning('plc')"><span class="module-icon">▦</span><strong>Programmable Logic Controller</strong><small>PLC hardware, inputs and outputs, ladder logic, timers, counters and control.</small></button>
+   <button class="module-card" onclick="openLearning('pneumatics')"><span class="module-icon">⇢</span><strong>Pneumatics</strong><small>Compressed air, actuators, directional valves, FRL units and pneumatic circuits.</small></button>
+   <button class="module-card" onclick="openLearning('electrical')"><span class="module-icon">Ω</span><strong>Electrical Learning Center</strong><small>Ohm’s law, electrical quantities, circuit rules, instruments, hand tools and safety.</small></button>
+  </div>
+  <div class="welcome-footer">Training and learning resource. Always follow current Philippine Electrical Code requirements, applicable laws, manufacturer instructions, and qualified supervision during actual installation work.</div>
+ </div>
+</div>
+<div id="learningScreen"><div class="learning-wrap">
+ <div class="learning-nav"><div class="brand-mark"><div class="brand-icon">⌁</div><div>TECHNICAL LEARNING HUB<div class="sub">LEARNING MODULE</div></div></div><button onclick="showWelcome()">← Back to menu</button></div>
+ <div id="learningContent"></div>
+</div></div>
+
 <header>
  <div>
   <h2>PHILIPPINE EIM VIRTUAL INSTALLATION LAB</h2>
@@ -1953,6 +2017,35 @@ function showAlert(pass,faults,warnings=[]){
 
 function closeAlert(){
  document.getElementById('alert').classList.remove('show');
+}
+
+
+/* ==========================================================
+   WELCOME MENU AND TECHNICAL LEARNING CENTER
+   ========================================================== */
+const learningModules={
+ eim:{title:'EIM Installation',subtitle:'Electrical Installation and Maintenance',intro:'Learn how electrical installations are planned, wired, inspected and tested. The existing EIM Virtual Installation Lab is available for hands-on circuit layout and wiring practice.',sections:[['Core learning areas','<ul><li>Electrical supply, service entrance, meter base and panelboard functions</li><li>Line, neutral and equipment grounding conductors</li><li>Branch circuits for lighting, convenience outlets and special-purpose outlets</li><li>Switching circuits, including one-way and two-way/three-way control</li><li>Overcurrent protection, conductor ampacity and grounding/bonding</li></ul>'],['Common EIM tools','<ul><li><b>Combination pliers:</b> gripping, twisting and cutting conductors</li><li><b>Long-nose pliers:</b> reaching and bending wires in tight spaces</li><li><b>Side-cutting pliers:</b> cutting conductors</li><li><b>Wire stripper:</b> removing insulation without damaging the conductor</li><li><b>Insulated screwdrivers:</b> tightening terminal screws using properly rated tools</li><li><b>Fish tape:</b> pulling conductors through raceways</li><li><b>Conduit bender and hacksaw:</b> shaping and preparing raceways</li></ul>'],['Testing instruments','<ul><li><b>Digital multimeter:</b> measures voltage, resistance and current when used with correct settings and terminals</li><li><b>Clamp meter:</b> measures current around a conductor without opening the circuit</li><li><b>Insulation resistance tester:</b> checks insulation condition</li><li><b>Continuity tester:</b> checks whether a conductive path exists</li><li><b>Non-contact voltage detector:</b> preliminary indication only; not a substitute for proving de-energization with an appropriately rated tester</li></ul>']]},
+ fire:{title:'Fire Detection and Alarm System',subtitle:'Fire alarm fundamentals',intro:'A fire detection and alarm system detects signs of fire and alerts occupants. System design and installation must follow the applicable fire code, approved plans, equipment listing and manufacturer instructions.',sections:[['Main system components','<ul><li><b>Fire alarm control panel (FACP):</b> supervises devices and controls alarm functions</li><li><b>Smoke detector:</b> detects smoke particles</li><li><b>Heat detector:</b> responds to a specified temperature or rate of temperature rise</li><li><b>Manual call point / pull station:</b> allows a person to initiate an alarm</li><li><b>Notification appliances:</b> horns, bells, speakers and visual strobes</li><li><b>Power supply and batteries:</b> provide normal and standby power</li><li><b>Modules:</b> monitor inputs or control compatible external equipment</li></ul>'],['Common system types','<p><b>Conventional:</b> devices are grouped by zones; the panel indicates the zone in alarm. <b>Addressable:</b> compatible devices have individual addresses, allowing more precise identification and system diagnostics.</p>'],['Installation and testing concepts','<ul><li>Study approved plans and device coverage before installation.</li><li>Use the cable type, circuit class and wiring method specified for the system.</li><li>Separate and protect circuits as required by the applicable code and manufacturer.</li><li>Test initiating devices, notification appliances, supervision, trouble signals and standby power.</li></ul>']]},
+ cctv:{title:'CCTV Installation',subtitle:'Video surveillance fundamentals',intro:'A CCTV system captures, transmits, records and displays video for security monitoring. Good installation considers coverage, lighting, storage, network capacity, privacy and electrical safety.',sections:[['Main components','<ul><li><b>Camera:</b> fixed, varifocal, dome, bullet, PTZ or panoramic</li><li><b>DVR:</b> commonly records analog camera systems</li><li><b>NVR:</b> records IP camera video over a network</li><li><b>PoE switch:</b> can carry data and compatible camera power over Ethernet</li><li><b>Hard drive:</b> stores recorded footage</li><li><b>Monitor/router:</b> viewing and network access</li><li><b>Power supply/UPS:</b> provides suitable power and backup</li></ul>'],['Cabling and layout','<p>Coaxial cable is common in many analog systems. Ethernet cable such as Cat5e/Cat6 is common for IP cameras. Plan cable routes, maximum supported distances, weather protection, grounding/surge protection and service access according to equipment specifications.</p>'],['Installation checklist','<ul><li>Position cameras to cover the intended area while avoiding unnecessary privacy intrusion.</li><li>Check backlight, night lighting, focus and field of view.</li><li>Set recording schedule, time/date, retention and user access.</li><li>Test live view, playback, motion events, remote access and backup power.</li></ul>']]},
+ plc:{title:'Programmable Logic Controller',subtitle:'Industrial automation and control',intro:'A PLC is an industrial controller that reads input conditions, executes a user program and updates outputs to control a machine or process.',sections:[['PLC hardware','<ul><li><b>CPU:</b> executes the control program</li><li><b>Power supply:</b> provides required operating power</li><li><b>Input modules:</b> receive signals from pushbuttons, limit switches and sensors</li><li><b>Output modules:</b> operate relays, contactors, lamps, solenoid valves and other loads</li><li><b>Communication ports:</b> exchange data with HMIs, drives and other controllers</li></ul>'],['PLC scan cycle','<p>A typical scan reads inputs, executes program logic, updates outputs and performs housekeeping/communications. Actual behavior depends on the PLC family and configuration.</p>'],['Ladder logic basics','<ul><li><b>Normally open (NO) contact:</b> logical condition is true when its addressed bit is ON</li><li><b>Normally closed (NC) contact:</b> logical condition is true when its addressed bit is OFF</li><li><b>Output coil:</b> writes a logical result to an output or internal bit</li><li><b>Timer:</b> creates a time-based condition</li><li><b>Counter:</b> counts qualifying events</li><li><b>Interlock:</b> prevents incompatible operations from occurring together</li></ul>'],['Good practice','<p>Use correct I/O voltage ratings, isolation, fusing and grounding. Verify the I/O map and program offline where possible, then commission using a safe test procedure and emergency-stop provisions.</p>']]},
+ pneumatics:{title:'Pneumatics',subtitle:'Compressed-air control systems',intro:'Pneumatics uses compressed air to transmit and control energy. It is widely used for clamping, positioning, conveying and repetitive machine operations.',sections:[['Main components','<ul><li><b>Compressor:</b> supplies compressed air</li><li><b>Air receiver:</b> stores compressed air</li><li><b>FRL unit:</b> filter, regulator and lubricator where lubrication is required</li><li><b>Directional control valve:</b> directs airflow to actuator ports</li><li><b>Single-acting cylinder:</b> powered movement in one direction, typically returned by a spring or external force</li><li><b>Double-acting cylinder:</b> powered extension and retraction</li><li><b>Flow control valve:</b> adjusts actuator speed by restricting airflow</li></ul>'],['Valve notation','<p>Directional valves are described by the number of ports and switching positions, such as 3/2 or 5/2. The symbol shows flow paths and blocked ports in each position. Solenoid, manual, mechanical or pneumatic pilot actuation may be used.</p>'],['Safety and maintenance','<ul><li>Isolate and depressurize before servicing.</li><li>Secure hoses and fittings; never direct compressed air at people.</li><li>Check pressure ratings and regulator settings.</li><li>Inspect filters, drains, leaks and actuator mounting.</li><li>Use lockout/tagout and verify stored energy is released.</li></ul>']]},
+ electrical:{title:'Electrical Learning Center',subtitle:'Electrical fundamentals, formulas and tools',intro:'Build a foundation in electrical quantities, circuit behavior, measuring instruments, hand tools and safe work practices.',sections:[['Electrical quantities','<ul><li><b>Voltage (V):</b> electrical potential difference; measured in volts</li><li><b>Current (I):</b> rate of electric charge flow; measured in amperes</li><li><b>Resistance (R):</b> opposition to current; measured in ohms (Ω)</li><li><b>Power (P):</b> rate of electrical energy transfer; measured in watts</li><li><b>Energy:</b> power used over time; commonly measured in watt-hours or kilowatt-hours</li><li><b>Frequency:</b> cycles per second in AC; measured in hertz (Hz)</li></ul>'],['Ohm’s law','<p>For a simple resistive circuit, Ohm’s law relates voltage, current and resistance. If voltage increases while resistance stays constant, current increases. If resistance increases while voltage stays constant, current decreases.</p><div class="formula">V = I × R</div><div class="formula">I = V ÷ R &nbsp; · &nbsp; R = V ÷ I</div>'],['Power formulas','<div class="formula">P = V × I</div><p>For a resistive DC circuit, useful forms include P = I²R and P = V²/R. For AC circuits with reactive loads, real power also depends on power factor; do not apply the simple DC formula blindly.</p>'],['Series and parallel circuits','<p><b>Series:</b> the same current flows through each component; resistances add. <b>Parallel:</b> each branch has the same voltage; branch currents add. An open component in a simple series path interrupts the whole path, while an open branch in a parallel circuit does not necessarily stop other branches.</p>'],['Electrical tools and instruments','<ul><li><b>Multimeter:</b> voltage, resistance and current (correct jack and range are essential)</li><li><b>Clamp meter:</b> current measurement around one conductor</li><li><b>Insulation tester:</b> insulation resistance</li><li><b>Continuity tester:</b> continuity of a de-energized circuit</li><li><b>Wire stripper, pliers, screwdrivers, crimping tool:</b> conductor preparation and termination</li><li><b>Fish tape, conduit bender, level and tape measure:</b> installation and layout tools</li></ul>'],['Electrical safety','<ul><li>De-energize, isolate and apply lockout/tagout before work.</li><li>Verify absence of voltage with an appropriately rated tester; prove the tester before and after use.</li><li>Use tools and PPE suitable for the task and hazard.</li><li>Never measure resistance on an energized circuit.</li><li>Never place a meter in current mode directly across a voltage source.</li><li>Follow PEC, applicable regulations and equipment instructions.</li></ul>']]}
+};
+function showWelcome(){document.body.classList.add('app-hidden');document.getElementById('welcomeScreen').style.display='block';document.getElementById('learningScreen').style.display='none';}
+function launchEIMLab(){document.body.classList.remove('app-hidden');document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='none';window.scrollTo(0,0);}
+function openLearning(key){
+ const m=learningModules[key];if(!m)return;
+ let html=`<div class="learning-hero"><div class="welcome-kicker">${m.subtitle}</div><h1>${m.title}</h1><p>${m.intro}</p><div class="learning-actions">${key==='eim'?'<button class="success" onclick="launchEIMLab()">Open EIM Installation Simulator →</button>':''}<button onclick="showWelcome()">Choose another module</button></div></div>`;
+ m.sections.forEach((sec,i)=>{html+=`<section class="learning-section"><h2>${i+1}. ${sec[0]}</h2>${sec[1]}</section>`;});
+ if(key==='electrical')html+=`<section class="learning-section"><h2>Ohm’s Law Quick Calculator</h2><p>Enter voltage and resistance to calculate current and power for a simple resistive circuit.</p><div class="calc-row"><label>Voltage (V)<input id="ohmV" type="number" min="0" step="any" value="12"></label><label>Resistance (Ω)<input id="ohmR" type="number" min="0.001" step="any" value="6"></label><button class="success" onclick="calculateOhms()">Calculate</button></div><div id="ohmResult" class="calc-result">Current: 2 A · Power: 24 W</div></section>`;
+ html+=`<div class="learning-note">Educational reference only. Actual electrical work, fire alarm systems, CCTV, PLCs and pneumatic equipment must be designed, installed, tested and maintained by competent persons using applicable codes, approved plans and manufacturer instructions.</div>`;
+ document.getElementById('learningContent').innerHTML=html;
+ document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='block';document.body.classList.add('app-hidden');window.scrollTo(0,0);
+}
+function calculateOhms(){
+ const v=Number(document.getElementById('ohmV').value),r=Number(document.getElementById('ohmR').value),out=document.getElementById('ohmResult');
+ if(!Number.isFinite(v)||!Number.isFinite(r)||v<0||r<=0){out.textContent='Enter a voltage of 0 or more and a resistance greater than 0 Ω.';return;}
+ const i=v/r,p=v*i;out.textContent=`Current: ${i.toPrecision(5)} A · Power: ${p.toPrecision(5)} W`;
 }
 
 /* ==========================================================
