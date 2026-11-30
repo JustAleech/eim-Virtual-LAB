@@ -339,6 +339,11 @@ input,select,textarea{max-width:100%;font-size:16px;}
 }
 
 
+/* Keep conductor selection on the simulator board, not in the center taskbar. */
+.board-wire-tools.canvas-tools{top:10px;bottom:auto;left:10px;right:10px;width:max-content;max-width:calc(100% - 20px);max-height:none;overflow:visible;padding:7px 9px;z-index:120}
+.board-wire-tools .tool-group{border-right:0;padding-right:0}
+@media(max-width:760px){.board-wire-tools.canvas-tools{top:6px;left:6px;right:6px;width:max-content;max-width:calc(100% - 12px);padding:6px}.board-wire-tools .tool-caption:last-child{display:none}}
+
 /* BOARD-LEVEL QUICK ACCESS TOOLBARS */
 .canvas-tools{position:absolute;left:10px;right:10px;bottom:10px;z-index:100;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(8,25,40,.97);border:1px solid #5b829c;border-radius:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px #0008;margin:0;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .canvas-tools .tool-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-right:7px;border-right:1px solid #35566d}
@@ -507,13 +512,28 @@ input,select,textarea{max-width:100%;font-size:16px;}
 .panel-fold:not([open])>summary:after{transform:rotate(-90deg)}
 .fold-hint{margin-left:auto;color:#7898ad;font-size:9px;font-weight:400;letter-spacing:0}
 .panel-fold .palette{padding-top:3px}
-.canvas-tools{transition:transform .28s ease,opacity .22s ease;transform-origin:top center;will-change:transform}
+.canvas-tools{transition:transform .16s ease,opacity .12s ease;transform-origin:top center;will-change:transform;touch-action:manipulation}
+.canvas-tools button,.toolbar-reveal,.toolbar-auto-btn{touch-action:manipulation;cursor:pointer; -webkit-t-tap-highlight-color:transparent}
 .canvas-tools.toolbar-auto-hidden{opacity:0;transform:translateY(calc(-100% - 18px));pointer-events:none}
 .toolbar-reveal{display:none;position:fixed;z-index:500;top:62px;left:50%;transform:translateX(-50%);border-radius:0 0 10px 10px;padding:5px 18px;min-height:30px;background:#123b56;border-color:#4d8eaf;box-shadow:0 5px 18px #0007;font-size:11px}
 .toolbar-reveal.visible{display:block}
 .toolbar-auto-btn{background:#174a3e;border-color:#26785f;font-size:10px;padding:6px 9px;min-height:30px}
 @media(max-width:760px){.panel-fold{padding-left:7px;padding-right:7px}.panel-fold>summary{min-height:42px}.toolbar-reveal{top:60px}.canvas-tools{position:sticky;top:0;z-index:80}}
 
+
+
+/* Dynamic taskbar dock */
+.eim-taskbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(112,190,230,.42);border-radius:18px;background:linear-gradient(135deg,rgba(13,35,54,.96),rgba(5,16,29,.94));box-shadow:0 12px 34px #0009, inset 0 1px #ffffff18;backdrop-filter:blur(18px);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.eim-taskbar::-webkit-scrollbar{display:none}
+.dock-hint{position:sticky;bottom:82px;text-align:center;opacity:.8;padding:3px 6px}
+#boardWrap{padding-bottom:78px}
+.eim-taskbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:66px;min-height:52px;padding:6px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:#d7edfb;font-size:10px;white-space:nowrap;touch-action:manipulation}
+.eim-taskbar button .dock-icon{font-size:19px;line-height:20px}
+.eim-taskbar button:hover,.eim-taskbar button.active{background:linear-gradient(135deg,#17496a,#12334b);border-color:#4b9ac4;color:#fff;box-shadow:0 3px 12px #0005}
+.eim-taskbar .dock-separator{height:34px;width:1px;background:#55758a;margin:0 2px;flex:0 0 1px}
+body{padding-bottom:76px}
+@media(max-width:760px){.eim-taskbar{bottom:7px;gap:3px;padding:6px;border-radius:15px;width:max-content;max-width:calc(100vw - 12px)}.eim-taskbar button{min-width:58px;min-height:48px;font-size:9px;padding:5px 6px}.eim-taskbar button .dock-icon{font-size:17px}.toolbar-reveal{top:60px}}
+@media(orientation:landscape) and (max-height:520px){.eim-taskbar{bottom:5px;padding:4px 7px}.eim-taskbar button{min-height:40px;min-width:62px}.eim-taskbar button .dock-icon{font-size:15px}}
 
 /* Mobile landscape orientation guidance */
 #landscapePrompt{display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,10,18,.94);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px;text-align:center;color:#eaf6ff}
@@ -527,6 +547,52 @@ input,select,textarea{max-width:100%;font-size:16px;}
 @keyframes rotatePhoneHint{0%,15%{transform:rotate(0)}45%,75%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
 @media (orientation:landscape),(min-width:761px){#landscapePrompt{display:none!important}}
 @media(prefers-reduced-motion:reduce){#landscapePrompt .rotate-icon{animation:none}}
+
+
+
+/* Full-screen board workspace: panels float over the board only when requested. */
+html,body{width:100%;height:100%;min-height:0}
+body:not(.app-hidden){display:flex;flex-direction:column;overflow:hidden}
+body:not(.app-hidden)>header{flex:0 0 58px}
+body:not(.app-hidden)>main{flex:1 1 auto;height:auto!important;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);overflow:hidden;position:relative}
+main>.center{grid-column:1;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.center>.eim-taskbar{flex:0 0 auto;position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);align-self:center;margin:0;z-index:9000;max-width:calc(100vw - 18px)}
+.center>.dock-hint{flex:0 0 auto;margin:5px 10px 0}
+#boardWrap{display:block;flex:1 1 0%;height:auto!important;min-height:0!important;max-height:none!important;width:100%;padding:4px 4px 82px!important;overflow:auto;overscroll-behavior:contain;position:relative;background:radial-gradient(ellipse at center,#172d40 0%,#0a1a28 72%)}
+#board{margin:0;flex:none;max-width:none;box-shadow:0 10px 32px #0005}
+main>aside{display:none!important;position:fixed;z-index:8500;top:68px;bottom:82px;left:12px;width:min(320px,calc(100vw - 24px));max-height:none;background:#102638;border:1px solid #4b7189;border-radius:13px;box-shadow:0 14px 42px #000b;padding:12px;overflow:auto}
+main>aside.right{left:auto;right:12px;width:min(290px,calc(100vw - 24px))}
+main>aside.mobile-panel-open{display:block!important}
+/* Landscape phones: board gets the full usable screen; panels open as overlays from taskbar. */
+@media(max-width:760px){
+ body:not(.app-hidden)>header{flex-basis:48px;height:48px;padding:0 9px}
+ body:not(.app-hidden)>main{height:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ main>.center{grid-column:1;grid-row:1;width:100%;height:100%;min-height:0}
+ .center>.eim-taskbar{bottom:max(6px,env(safe-area-inset-bottom));max-width:calc(100vw - 12px)}
+ .center>.dock-hint{display:none}
+ #boardWrap{height:100%!important;min-height:0!important;max-height:none!important;padding:2px 2px 68px!important}
+ main>aside{top:54px;bottom:68px;left:8px;width:min(310px,calc(100vw - 16px));padding:10px}
+ main>aside.right{left:auto;right:8px;width:min(280px,calc(100vw - 16px))}
+}
+@media(max-width:760px) and (orientation:landscape){
+ body:not(.app-hidden)>header{display:none}
+ body:not(.app-hidden)>main{height:100dvh!important}
+ #boardWrap{padding-top:4px!important}
+ main>aside.mobile-panel-open{top:6px;bottom:58px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #boardWrap{padding-bottom:76px!important}
+}
+
+
+/* FINAL FIX: anchor the EIM drawing grid to the top of the available workspace.
+   The previous layout could leave an empty dark band above the board. */
+.center{min-height:0!important}
+.center>.dock-hint{flex:0 0 auto!important;line-height:14px!important;margin:2px 10px 2px!important;padding:0!important}
+#boardWrap{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;padding:0 4px 82px!important;scroll-padding-top:0!important;overflow:auto!important}
+#board{position:relative!important;top:0!important;left:0!important;margin:0!important;align-self:flex-start!important;flex:0 0 auto!important}
+@media(max-width:760px){#boardWrap{padding:0 2px 68px!important}}
+@media(max-width:760px) and (orientation:landscape){#boardWrap{padding-top:0!important}}
 
 </style>
 </head>
@@ -601,40 +667,46 @@ input,select,textarea{max-width:100%;font-size:16px;}
 </aside>
 
 <section class="center">
-   <div class="canvas-tools" role="toolbar" aria-label="EIM board tools">
-   <div class="tool-group"><span class="tool-caption">Wiring</span>
-    <button class="wire-tool line" onclick="setWire('L')">Line – Red</button>
-    <button class="wire-tool neutral" onclick="setWire('N')">Neutral – Blue</button>
-    <button class="wire-tool ground" onclick="setWire('G')">Ground – Green</button>
-    <button onclick="cancelWire()">Cancel Wiring</button>
-   </div>
-   <div class="tool-group"><span class="tool-caption">Edit</span>
-    <button onclick="deleteSelectedWire()">Delete Wire</button>
-    <button onclick="deselectWire()">Deselect</button>
-    <button onclick="finishWireGrouping()">Group Wires</button>
-    <button onclick="ungroupSelectedWires()">Ungroup</button>
-   </div>
-   <div class="tool-group"><span class="tool-caption">Board</span>
-    <button class="success" onclick="runTest()">▶ Test</button>
-    <button onclick="clearWires()">Clear Wires</button>
-    <button onclick="deleteSelected()">Delete Component</button>
-   </div>
-   <div class="tool-group"><span class="tool-caption">Zoom</span>
-    <button onclick="changeZoom(-0.1)">−</button><button onclick="changeZoom(0.1)">+</button><button onclick="resetZoom()">100%</button>
-    <span class="small" id="zoomLabel">100%</span>
-   </div>
-   <span class="small" id="wireHint">Choose a wire color.</span>
-   <button id="toolbarAutoBtn" class="toolbar-auto-btn" onclick="toggleToolbarAutoHide()">Auto-hide: ON</button>
-  </div>
-  <button id="toolbarReveal" class="toolbar-reveal" onclick="revealBoardToolbar()" aria-label="Show board toolbar">⌄ Tools</button>
+   <nav class="eim-taskbar" aria-label="EIM tools taskbar">
+    <button id="dockComponents" onclick="toggleDockPanel('componentsFold','dockComponents')"><span class="dock-icon">▦</span><span>Components</span></button>
+    <button id="dockProject" onclick="toggleDockPanel('projectFold','dockProject')"><span class="dock-icon">▣</span><span>Project / Layout</span></button>
+    <span class="dock-separator"></span>
+    <button id="dockSimulatorBoard" onclick="focusSimulatorBoard()"><span class="dock-icon">▦</span><span>Simulator Board</span></button>
+    <button onclick="cancelWire()"><span class="dock-icon">✕</span><span>Cancel Wire</span></button>
+    <span class="dock-separator"></span>
+    <button onclick="deleteSelectedWire()"><span class="dock-icon">⌫</span><span>Delete Wire</span></button>
+    <button onclick="deselectWire()"><span class="dock-icon">↖</span><span>Deselect</span></button>
+    <button onclick="finishWireGrouping()"><span class="dock-icon">⛓</span><span>Group Wires</span></button>
+    <button onclick="ungroupSelectedWires()"><span class="dock-icon">⛓</span><span>Ungroup</span></button>
+    <span class="dock-separator"></span>
+    <button class="success" onclick="runTest()"><span class="dock-icon">▶</span><span>Run Test</span></button>
+    <button onclick="clearWires()"><span class="dock-icon">⌧</span><span>Clear Wires</span></button>
+    <button onclick="deleteSelected()"><span class="dock-icon">⌦</span><span>Delete Item</span></button>
+    <span class="dock-separator"></span>
+    <button onclick="changeZoom(-0.1)"><span class="dock-icon">−</span><span>Zoom Out</span></button>
+    <button onclick="changeZoom(0.1)"><span class="dock-icon">＋</span><span>Zoom In</span></button>
+    <button onclick="resetZoom()"><span class="dock-icon">100%</span><span>Reset Zoom</span></button>
+    <span class="dock-separator"></span>
+    <button id="dockMonitor" onclick="toggleDockPanel('testMonitorPanel','dockMonitor')"><span class="dock-icon">▤</span><span>Test Monitor</span></button>
+    <button id="dockWireStatus" onclick="cancelWire()"><span class="dock-icon">●</span><span id="dockWireLabel">No Wire</span></button>
+   </nav>
+   <div class="small dock-hint" id="wireHint">Choose a conductor on the board toolbar, then connect two terminals.</div>
  <div id="boardWrap">
+  <div class="canvas-tools board-wire-tools" role="toolbar" aria-label="Simulator board wire tools">
+   <div class="tool-group"><span class="tool-caption">Wire color</span>
+    <button class="wire-tool line" onclick="setWire('L')">━ Line</button>
+    <button class="wire-tool neutral" onclick="setWire('N')">━ Neutral</button>
+    <button class="wire-tool ground" onclick="setWire('G')">⏚ Ground</button>
+   </div>
+   <span class="tool-caption">Select conductor, then connect terminals</span>
+  </div>
   <div id="board">
   <svg id="wires" viewBox="0 0 2400 1600" preserveAspectRatio="none"></svg>
   </div>
  </div>
 </section>
 
-<aside class="right">
+<aside class="right" id="testMonitorPanel">
  <h3>TEST MONITOR</h3>
  <div class="status" id="testStatus">Waiting for circuit test.</div>
  <div class="monitor-card">
@@ -1633,44 +1705,22 @@ function pinClick(id,i){
 }
 
 
-/* Board toolbar auto-hide controller. It hides only the quick toolbar, never the board. */
-let boardToolbarAutoHide=true;
+/* The EIM tools now live directly in the persistent taskbar. */
+let boardToolbarAutoHide=false;
 let boardToolbarTimer=null;
-function boardToolbar(){return document.querySelector('.canvas-tools')}
-function revealBoardToolbar(){
- const bar=boardToolbar(),tab=document.getElementById('toolbarReveal');
- if(!bar)return;
- bar.classList.remove('toolbar-auto-hidden');
- if(tab)tab.classList.remove('visible');
- scheduleBoardToolbarHide();
-}
-function scheduleBoardToolbarHide(){
- clearTimeout(boardToolbarTimer);
- const bar=boardToolbar(),tab=document.getElementById('toolbarReveal');
- if(!bar||!boardToolbarAutoHide)return;
- boardToolbarTimer=setTimeout(()=>{
-  bar.classList.add('toolbar-auto-hidden');
-  if(tab)tab.classList.add('visible');
- },4200);
-}
-function toggleToolbarAutoHide(){
- boardToolbarAutoHide=!boardToolbarAutoHide;
- const btn=document.getElementById('toolbarAutoBtn'),bar=boardToolbar(),tab=document.getElementById('toolbarReveal');
- if(btn){btn.textContent='Auto-hide: '+(boardToolbarAutoHide?'ON':'OFF');btn.classList.toggle('active',!boardToolbarAutoHide)}
- if(!boardToolbarAutoHide){clearTimeout(boardToolbarTimer);if(bar)bar.classList.remove('toolbar-auto-hidden');if(tab)tab.classList.remove('visible')}
- else{revealBoardToolbar()}
-}
-function initBoardToolbarAutoHide(){
- const bar=boardToolbar();if(!bar)return;
- ['pointermove','pointerdown','touchstart','focusin'].forEach(evt=>bar.addEventListener(evt,()=>{if(boardToolbarAutoHide)revealBoardToolbar()},{passive:true}));
- const wrap=document.getElementById('boardWrap');
- if(wrap){['pointerdown','touchstart'].forEach(evt=>wrap.addEventListener(evt,()=>{if(boardToolbarAutoHide)scheduleBoardToolbarHide()},{passive:true}))}
- scheduleBoardToolbarHide();
+function boardToolbar(){return document.querySelector('.eim-taskbar')}
+function revealBoardToolbar(){const bar=boardToolbar();if(bar)bar.classList.remove('toolbar-auto-hidden')}
+function scheduleBoardToolbarHide(){/* Taskbar stays visible for immediate access. */}
+function toggleToolbarAutoHide(){boardToolbarAutoHide=false;revealBoardToolbar();}
+function initBoardToolbarAutoHide(){revealBoardToolbar();}
+function syncWireQuickToolbar(){
+ const label=document.getElementById('dockWireLabel');
+ const status=document.getElementById('dockWireStatus');
+ if(label)label.textContent=wireColor==='L'?'Line Selected':wireColor==='N'?'Neutral Selected':wireColor==='G'?'Ground Selected':'No Wire';
+ if(status)status.classList.toggle('active',!!wireColor);
+ document.querySelectorAll('.eim-taskbar .wire-tool').forEach(b=>b.classList.toggle('active',b.classList.contains(wireColor==='L'?'line':wireColor==='N'?'neutral':wireColor==='G'?'ground':'__none')));
 }
 
-function syncWireQuickToolbar(){
- /* Wire-color selection is available from the auto-hiding board Tools toolbar. */
-}
 function setWire(c){
  if(!['L','N','G'].includes(c))return;
  wireColor=c;
@@ -1701,10 +1751,12 @@ function updateZoom(){
  document.getElementById('zoomLabel').textContent=Math.round(boardZoom*100)+'%';
 }
 function changeZoom(a){
+ window.__userBoardZoom=true;
  let r=boardWrap.getBoundingClientRect();
  setZoomAt(Math.max(.25,Math.min(2,boardZoom+a)),r.left+r.width/2,r.top+r.height/2);
 }
 function resetZoom(){
+ window.__userBoardZoom=true;
  let r=boardWrap.getBoundingClientRect();
  setZoomAt(1,r.left+r.width/2,r.top+r.height/2);
 }
@@ -1853,7 +1905,10 @@ function addDefaults(){
  addComponent('lamp',1450,100);
  addComponent('lamp',1780,100);
  addComponent('switch3',1180,600);
- addComponent('switch1',1580,600);
+ addComponent('switch1',1180,735);
+ // Second switch pair positioned slightly to the right of the first pair.
+ addComponent('switch3',1370,600);
+ addComponent('switch1',1370,735);
  addComponent('ground',120,760);
  addComponent('spo',570,900);
  addComponent('co',1050,900);
@@ -1863,14 +1918,19 @@ function addDefaults(){
 function autoLayout(){
  let pos={
   source:[500,40],meter:[490,175],panel:[450,340],
-  switch3:[1180,600],switch1:[1580,600],
   ground:[120,760],spo:[570,900],co:[1050,900]
  };
- let n=0;
+ let n=0, switch3n=0, switch1n=0;
  components.forEach(c=>{
   if(c.type==='lamp'){
    c.x=1120+n++*330;
    c.y=100;
+  }else if(c.type==='switch3'){
+   c.x=1180+switch3n++*190;
+   c.y=600;
+  }else if(c.type==='switch1'){
+   c.x=1180+switch1n++*190;
+   c.y=735;
   }else if(pos[c.type]){
    c.x=pos[c.type][0];
    c.y=pos[c.type][1];
@@ -2425,7 +2485,7 @@ const learningModules={
  electrical:{title:'Electrical Learning Center',subtitle:'Electrical fundamentals, formulas and tools',intro:'Build a foundation in electrical quantities, circuit behavior, measuring instruments, hand tools and safe work practices.',sections:[['Electrical quantities','<ul><li><b>Voltage (V):</b> electrical potential difference; measured in volts</li><li><b>Current (I):</b> rate of electric charge flow; measured in amperes</li><li><b>Resistance (R):</b> opposition to current; measured in ohms (Ω)</li><li><b>Power (P):</b> rate of electrical energy transfer; measured in watts</li><li><b>Energy:</b> power used over time; commonly measured in watt-hours or kilowatt-hours</li><li><b>Frequency:</b> cycles per second in AC; measured in hertz (Hz)</li></ul>'],['Ohm’s law','<p>For a simple resistive circuit, Ohm’s law relates voltage, current and resistance. If voltage increases while resistance stays constant, current increases. If resistance increases while voltage stays constant, current decreases.</p><div class="formula">V = I × R</div><div class="formula">I = V ÷ R &nbsp; · &nbsp; R = V ÷ I</div>'],['Power formulas','<div class="formula">P = V × I</div><p>For a resistive DC circuit, useful forms include P = I²R and P = V²/R. For AC circuits with reactive loads, real power also depends on power factor; do not apply the simple DC formula blindly.</p>'],['Series and parallel circuits','<p><b>Series:</b> the same current flows through each component; resistances add. <b>Parallel:</b> each branch has the same voltage; branch currents add. An open component in a simple series path interrupts the whole path, while an open branch in a parallel circuit does not necessarily stop other branches.</p>'],['Electrical tools and instruments','<ul><li><b>Multimeter:</b> voltage, resistance and current (correct jack and range are essential)</li><li><b>Clamp meter:</b> current measurement around one conductor</li><li><b>Insulation tester:</b> insulation resistance</li><li><b>Continuity tester:</b> continuity of a de-energized circuit</li><li><b>Wire stripper, pliers, screwdrivers, crimping tool:</b> conductor preparation and termination</li><li><b>Fish tape, conduit bender, level and tape measure:</b> installation and layout tools</li></ul>'],['Electrical safety','<ul><li>De-energize, isolate and apply lockout/tagout before work.</li><li>Verify absence of voltage with an appropriately rated tester; prove the tester before and after use.</li><li>Use tools and PPE suitable for the task and hazard.</li><li>Never measure resistance on an energized circuit.</li><li>Never place a meter in current mode directly across a voltage source.</li><li>Follow PEC, applicable regulations and equipment instructions.</li></ul>']]}
 };
 function showWelcome(){document.body.classList.add('app-hidden');document.getElementById('welcomeScreen').style.display='block';document.getElementById('learningScreen').style.display='none';}
-function launchEIMLab(){document.body.classList.remove('app-hidden');document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='none';window.scrollTo(0,0);}
+function launchEIMLab(){document.body.classList.remove('app-hidden');document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='none';window.scrollTo(0,0);const wrap=document.getElementById('boardWrap');if(wrap){wrap.scrollTop=0;wrap.scrollLeft=0;requestAnimationFrame(()=>{wrap.scrollTop=0;wrap.scrollLeft=0;});}}
 function openLearning(key){window.currentLearningKey=key;
  const m=learningModules[key];if(!m)return;
  let html=`<div class="learning-hero"><div class="welcome-kicker">${m.subtitle}</div><h1>${m.title}</h1><p>${m.intro}</p><div class="learning-actions">${key==='eim'?'<button class="success" onclick="launchEIMLab()">Open EIM Installation Simulator →</button>':(['fire','cctv','plc','pneumatics'].includes(key)?'<button class="success" onclick="scrollToBasicSimulator()">Open Practice Simulator →</button>':'')}<button onclick="showWelcome()">Choose another module</button></div></div>`;
@@ -2659,7 +2719,12 @@ syncWireQuickToolbar();
   const basic=document.querySelector('.sim-board');
   if(basic)fitOne(basic,basic.querySelector('.sim-board-inner'),1200,700);
   const bw=document.getElementById('boardWrap'),b=document.getElementById('board');
-  if(bw&&b&&window.matchMedia('(max-width:760px)').matches){const scale=Math.min(1,Math.max(240,bw.clientWidth-20)/2400);b.style.transformOrigin='top left';b.style.transform=`scale(${scale})`;b.style.marginBottom=Math.max(0,1600*scale-1600)+'px';}
+  if(bw&&b){
+   const usableW=Math.max(260,bw.clientWidth-8);
+   const usableH=Math.max(220,bw.clientHeight-(window.matchMedia('(max-width:760px)').matches?76:92));
+   const fit=Math.min(1,usableW/2400);
+   if(typeof boardZoom!=='undefined' && !window.__userBoardZoom){boardZoom=Math.max(.22,fit);b.style.zoom=boardZoom;const z=document.getElementById('zoomLabel');if(z)z.textContent=Math.round(boardZoom*100)+'%';}
+  }
  };
  const makeMenu=(key,host)=>{
   if(!host||host.querySelector('.mobile-tool-menu'))return;
@@ -2712,7 +2777,38 @@ syncWireQuickToolbar();
 
 </script>
 <script>
-document.addEventListener('DOMContentLoaded',initBoardToolbarAutoHide);
+function focusSimulatorBoard(){
+ const wrap=document.getElementById('boardWrap');
+ if(!wrap)return;
+ wrap.scrollIntoView({behavior:'smooth',block:'start'});
+ wrap.scrollTop=0;
+ wrap.setAttribute('tabindex','-1');
+ try{wrap.focus({preventScroll:true});}catch(e){wrap.focus();}
+ log('Simulator board focused.');
+}
+
+function toggleDockPanel(panelId,buttonId){
+ const panel=document.getElementById(panelId),btn=document.getElementById(buttonId);
+ if(!panel)return;
+ const aside=panel.matches('aside')?panel:panel.closest('aside');
+ if(!aside)return;
+ const wasOpen=aside.classList.contains('mobile-panel-open');
+ document.querySelectorAll('main>aside').forEach(a=>a.classList.remove('mobile-panel-open'));
+ if(!wasOpen){aside.classList.add('mobile-panel-open');const fold=aside.querySelector('details');if(fold)fold.open=true;}
+ document.querySelectorAll('.eim-taskbar button').forEach(b=>{if(['dockComponents','dockProject','dockMonitor'].includes(b.id))b.classList.remove('active')});
+ if(btn)btn.classList.toggle('active',!wasOpen);
+}
+function syncDockPanelButtons(){
+ [['componentsFold','dockComponents'],['projectFold','dockProject'],['testMonitorPanel','dockMonitor']].forEach(([pid,bid])=>{
+  const p=document.getElementById(pid),b=document.getElementById(bid);
+  if(p&&b){const sync=()=>b.classList.toggle('active',p.matches('aside')?p.classList.contains('mobile-panel-open'):p.open);sync();if(p.matches('aside'))return;p.addEventListener('toggle',sync);}
+ });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ initBoardToolbarAutoHide();syncDockPanelButtons();
+ const bw=document.getElementById('boardWrap');
+ if(bw)bw.addEventListener('pointerdown',()=>{if(matchMedia('(max-width:760px)').matches){document.querySelectorAll('main>aside.mobile-panel-open').forEach(a=>a.classList.remove('mobile-panel-open'));document.querySelectorAll('.eim-taskbar button').forEach(b=>{if(b.id==='dockComponents'||b.id==='dockProject')b.classList.remove('active');});}},{passive:true});
+});
 </script>
 
 <script>
@@ -2732,3 +2828,13 @@ document.addEventListener('DOMContentLoaded',initBoardToolbarAutoHide);
 
 </body>
 </html>
+<script>
+/* Refit the EIM drawing board to the actual visible workspace, eliminating empty bands. */
+(()=>{
+ const fit=()=>{const w=document.getElementById('boardWrap'),b=document.getElementById('board');if(!w||!b||document.body.classList.contains('app-hidden'))return;const ww=Math.max(260,w.clientWidth-8),hh=Math.max(220,w.clientHeight-(matchMedia('(max-width:760px)').matches?76:92));const scale=Math.min(1,ww/2400);if(!window.__userBoardZoom){boardZoom=Math.max(.22,scale);b.style.zoom=boardZoom;const z=document.getElementById('zoomLabel');if(z)z.textContent=Math.round(boardZoom*100)+'%';}};
+ window.addEventListener('resize',()=>requestAnimationFrame(fit),{passive:true});window.addEventListener('orientationchange',()=>setTimeout(fit,120),{passive:true});
+ const oldLaunch=window.launchEIMLab;window.addEventListener('load',()=>setTimeout(fit,160));
+ const observer=new MutationObserver(()=>{if(!document.body.classList.contains('app-hidden'))requestAnimationFrame(fit)});observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',fit,{passive:true});
+})();
+</script>
