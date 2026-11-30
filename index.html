@@ -514,9 +514,32 @@ input,select,textarea{max-width:100%;font-size:16px;}
 .toolbar-auto-btn{background:#174a3e;border-color:#26785f;font-size:10px;padding:6px 9px;min-height:30px}
 @media(max-width:760px){.panel-fold{padding-left:7px;padding-right:7px}.panel-fold>summary{min-height:42px}.toolbar-reveal{top:60px}.canvas-tools{position:sticky;top:0;z-index:80}}
 
+
+/* Mobile landscape orientation guidance */
+#landscapePrompt{display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,10,18,.94);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px;text-align:center;color:#eaf6ff}
+#landscapePrompt.visible{display:flex}
+#landscapePrompt .prompt-card{width:min(420px,100%);border:1px solid #39718f;border-radius:20px;padding:26px 22px;background:linear-gradient(145deg,#102b40,#071725);box-shadow:0 20px 70px #0009}
+#landscapePrompt .rotate-icon{font-size:48px;line-height:1;margin-bottom:16px;display:inline-block;animation:rotatePhoneHint 2.4s ease-in-out infinite}
+#landscapePrompt h2{font-size:21px;margin:0 0 10px;color:#fff}
+#landscapePrompt p{font-size:13px;line-height:1.55;color:#b9d0df;margin:0 0 18px}
+#landscapePrompt button{min-height:42px;padding:10px 16px;border-radius:9px;font-weight:800}
+#landscapePrompt .continue-portrait{display:block;margin:12px auto 0;background:transparent;border:0;color:#8eabba;font-size:11px;text-decoration:underline}
+@keyframes rotatePhoneHint{0%,15%{transform:rotate(0)}45%,75%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+@media (orientation:landscape),(min-width:761px){#landscapePrompt{display:none!important}}
+@media(prefers-reduced-motion:reduce){#landscapePrompt .rotate-icon{animation:none}}
+
 </style>
 </head>
 <body class="app-hidden">
+<div id="landscapePrompt" role="dialog" aria-modal="true" aria-labelledby="landscapePromptTitle">
+ <div class="prompt-card">
+  <div class="rotate-icon" aria-hidden="true">▯</div>
+  <h2 id="landscapePromptTitle">Rotate your phone</h2>
+  <p>For a clearer simulator board, easier wiring, and access to all tools, please turn your device sideways to <strong>landscape mode</strong>.</p>
+  <button type="button" onclick="document.getElementById('landscapePrompt').classList.remove('visible')">I'm in landscape mode</button>
+  <button type="button" class="continue-portrait" onclick="document.getElementById('landscapePrompt').classList.remove('visible')">Continue in portrait</button>
+ </div>
+</div>
 
 <div id="welcomeScreen">
  <div class="welcome-wrap">
@@ -567,15 +590,6 @@ input,select,textarea{max-width:100%;font-size:16px;}
    <button onclick="addComponent('ground')"><strong>⏚</strong>Grounding</button>
   </div>
  </details>
- <div class="section">
-  <h3>WIRING TOOLS</h3>
-  <button style="width:100%;margin-bottom:5px" onclick="setWire('L')">Line – Red</button>
-  <button style="width:100%;margin-bottom:5px" onclick="setWire('N')">Neutral – Blue</button>
-  <button style="width:100%;margin-bottom:5px" onclick="setWire('G')">Ground – Green</button>
-  <button style="width:100%;margin-bottom:5px" onclick="cancelWire()">Cancel Wiring</button>
-  <button class="danger" style="width:100%;margin-bottom:5px" onclick="deleteSelectedWire()">Delete Selected Wire</button>
-  <button style="width:100%" onclick="deselectWire()">Deselect Wire</button>
- </div>
  <details class="section panel-fold" id="projectFold">
   <summary>PROJECT / LAYOUT <span class="fold-hint">Show / hide</span></summary>
   <button style="width:100%;margin:7px 0 5px" onclick="autoLayout()">Auto Layout</button>
@@ -587,7 +601,13 @@ input,select,textarea{max-width:100%;font-size:16px;}
 </aside>
 
 <section class="center">
-   <div class="canvas-tools" role="toolbar" aria-label="EIM wiring board quick tools">
+   <div class="canvas-tools" role="toolbar" aria-label="EIM board tools">
+   <div class="tool-group"><span class="tool-caption">Wiring</span>
+    <button class="wire-tool line" onclick="setWire('L')">Line – Red</button>
+    <button class="wire-tool neutral" onclick="setWire('N')">Neutral – Blue</button>
+    <button class="wire-tool ground" onclick="setWire('G')">Ground – Green</button>
+    <button onclick="cancelWire()">Cancel Wiring</button>
+   </div>
    <div class="tool-group"><span class="tool-caption">Edit</span>
     <button onclick="deleteSelectedWire()">Delete Wire</button>
     <button onclick="deselectWire()">Deselect</button>
@@ -1649,7 +1669,7 @@ function initBoardToolbarAutoHide(){
 }
 
 function syncWireQuickToolbar(){
- /* Wire-color selection remains in the sidebar Wiring Tools section. */
+ /* Wire-color selection is available from the auto-hiding board Tools toolbar. */
 }
 function setWire(c){
  if(!['L','N','G'].includes(c))return;
@@ -2694,5 +2714,21 @@ syncWireQuickToolbar();
 <script>
 document.addEventListener('DOMContentLoaded',initBoardToolbarAutoHide);
 </script>
+
+<script>
+/* Show the landscape recommendation only while a simulator/learning page is open on a narrow portrait screen. */
+(()=>{
+ const prompt=()=>document.getElementById('landscapePrompt');
+ const isMobilePortrait=()=>window.matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+ const isLearningOpen=()=>{const el=document.getElementById('learningScreen');if(!el)return false;const st=getComputedStyle(el);return st.display!=='none'&&st.visibility!=='hidden'&&el.getBoundingClientRect().height>0;};
+ const update=()=>{const p=prompt();if(!p)return;if(isMobilePortrait()&&isLearningOpen())p.classList.add('visible');else p.classList.remove('visible');};
+ document.addEventListener('DOMContentLoaded',update);
+ window.addEventListener('resize',update,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(update,180),{passive:true});
+ const watch=()=>{const el=document.getElementById('learningScreen');if(el)new MutationObserver(update).observe(el,{attributes:true,attributeFilter:['style','class','hidden']});const content=document.getElementById('learningContent');if(content)new MutationObserver(update).observe(content,{childList:true,subtree:true});update();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch,{once:true});else watch();
+})();
+</script>
+
 </body>
 </html>
