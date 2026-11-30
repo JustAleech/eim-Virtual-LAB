@@ -338,6 +338,34 @@ input,select,textarea{max-width:100%;font-size:16px;}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
 }
 
+
+/* BOARD-LEVEL QUICK ACCESS TOOLBARS */
+.canvas-tools{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:10px;backdrop-filter:blur(14px);box-shadow:0 5px 18px #0005;margin:0 0 10px}
+.canvas-tools .tool-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-right:7px;border-right:1px solid #35566d}
+.canvas-tools .tool-group:last-of-type{border-right:0}
+.canvas-tools .tool-caption{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
+.canvas-tools button{min-height:36px;padding:7px 10px;font-size:11px;white-space:nowrap}
+.canvas-tools .wire-tool.active{outline:2px solid #fff;box-shadow:0 0 0 3px #168fe066}
+.canvas-tools .wire-tool.line{border-color:#ef5050;background:#702d35}.canvas-tools .wire-tool.neutral{border-color:#399cff;background:#174b78}.canvas-tools .wire-tool.ground{border-color:#22c98b;background:#14533f}
+#wireHint{flex:1;min-width:145px;padding:4px 8px;border-radius:6px;background:#102d42;color:#c4d9e8}
+#boardWrap{padding-top:8px}
+.sim-quick-tools{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px;margin:0 0 9px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:9px;backdrop-filter:blur(12px);box-shadow:0 4px 14px #0004}
+.sim-quick-tools .tool-caption{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
+.sim-quick-tools button{font-size:11px;min-height:35px;padding:7px 10px}
+.sim-quick-tools .mode-choice{display:flex;gap:5px;margin-left:auto}
+.sim-quick-tools .mode-choice button.active{background:#1b668e;border-color:#63bce9}
+@media(max-width:760px){
+ .canvas-tools{top:0;padding:7px;gap:5px;border-radius:8px}
+ .canvas-tools .tool-group{border-right:0;padding-right:0}
+ .canvas-tools .tool-caption{display:none}
+ .canvas-tools button{flex:1;min-width:76px;min-height:38px;font-size:10px;padding:6px}
+ #wireHint{order:10;flex-basis:100%;min-width:0;font-size:10px}
+ .sim-quick-tools{top:0;padding:7px;gap:5px}
+ .sim-quick-tools button{flex:1;min-width:100px;font-size:10px}
+ .sim-quick-tools .mode-choice{margin-left:0;flex-basis:100%}
+ .sim-quick-tools .mode-choice button{min-width:0}
+}
+
 </style>
 </head>
 <body class="app-hidden">
@@ -411,17 +439,31 @@ input,select,textarea{max-width:100%;font-size:16px;}
 </aside>
 
 <section class="center">
- <div class="canvas-tools">
-  <button class="success" onclick="runTest()">▶ Run Test</button>
-  <button onclick="clearWires()">Clear Wires</button>
-  <button onclick="deleteSelected()">Delete Component</button>
-  <button onclick="changeZoom(-0.1)">− Zoom</button>
-  <button onclick="changeZoom(0.1)">+ Zoom</button>
-  <button onclick="resetZoom()">Reset Zoom</button>
-  <span class="small" id="zoomLabel">100%</span>
-  <span class="small" id="wireHint">Choose a wire color.</span>
- </div>
  <div id="boardWrap">
+  <div class="canvas-tools" role="toolbar" aria-label="EIM wiring board quick tools">
+   <div class="tool-group"><span class="tool-caption">Wires</span>
+    <button id="quickLineBtn" class="wire-tool line" aria-pressed="false" onclick="setWire('L')">● Line</button>
+    <button id="quickNeutralBtn" class="wire-tool neutral" aria-pressed="false" onclick="setWire('N')">● Neutral</button>
+    <button id="quickGroundBtn" class="wire-tool ground" aria-pressed="false" onclick="setWire('G')">● Ground</button>
+    <button onclick="cancelWire()">Cancel</button>
+   </div>
+   <div class="tool-group"><span class="tool-caption">Edit</span>
+    <button onclick="deleteSelectedWire()">Delete Wire</button>
+    <button onclick="deselectWire()">Deselect</button>
+    <button onclick="finishWireGrouping()">Group Wires</button>
+    <button onclick="ungroupSelectedWires()">Ungroup</button>
+   </div>
+   <div class="tool-group"><span class="tool-caption">Board</span>
+    <button class="success" onclick="runTest()">▶ Test</button>
+    <button onclick="clearWires()">Clear Wires</button>
+    <button onclick="deleteSelected()">Delete Component</button>
+   </div>
+   <div class="tool-group"><span class="tool-caption">Zoom</span>
+    <button onclick="changeZoom(-0.1)">−</button><button onclick="changeZoom(0.1)">+</button><button onclick="resetZoom()">100%</button>
+    <span class="small" id="zoomLabel">100%</span>
+   </div>
+   <span class="small" id="wireHint">Choose a wire color.</span>
+  </div>
   <div id="board">
    <svg id="wires" viewBox="0 0 2400 1600" preserveAspectRatio="none"></svg>
   </div>
@@ -1384,11 +1426,22 @@ function pinClick(id,i){
  completeWire(id,i);
 }
 
+function syncWireQuickToolbar(){
+ const buttons={L:document.getElementById('quickLineBtn'),N:document.getElementById('quickNeutralBtn'),G:document.getElementById('quickGroundBtn')};
+ Object.entries(buttons).forEach(([color,button])=>{
+  if(!button)return;
+  const active=wireColor===color;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+}
 function setWire(c){
+ if(!['L','N','G'].includes(c))return;
  wireColor=c;
  wireStart=null;
  previewPoint=null;
- document.getElementById('wireHint').textContent='Selected '+c+' wire. Click two terminals.';
+ document.getElementById('wireHint').textContent='Selected '+(c==='L'?'Line (red)':c==='N'?'Neutral (blue)':'Ground (green)')+' wire. Click two terminals.';
+ syncWireQuickToolbar();
  render();
 }
 function cancelWire(){
@@ -1396,6 +1449,7 @@ function cancelWire(){
  wireStart=null;
  previewPoint=null;
  document.getElementById('wireHint').textContent='Choose a wire color.';
+ syncWireQuickToolbar();
  render();
 }
 function setMode(m){
@@ -2152,7 +2206,7 @@ let basicSimState={fire:{devices:[],links:[],selected:null,drag:null,suppressCli
 function scrollToBasicSimulator(){const el=document.getElementById('basicSimulator');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function renderBasicSimulator(key){
  const d=basicSimDefinitions[key];
- return `<section class="basic-sim" id="basicSimulator"><h2>${d.title}</h2><p>${d.desc}</p><div class="sim-layout"><div class="sim-palette"><h3>COMPONENT PALETTE</h3>${d.parts.map((part,i)=>`<button onclick="addBasicDevice('${key}',${i})">＋ ${part[0]}</button>`).join('')}</div><div class="sim-workspace"><h3>WORKING BOARD</h3><div class="sim-instructions">Choose Schematic for technical symbol-style components or Realistic for equipment-style components. Add components, select two to connect them, and drag to arrange the board.</div><div class="sim-modebar"><span>VIEW MODE</span><div class="mode-choice"><button id="${key}SchematicMode" class="active" onclick="setBasicMode('${key}','schematic')">Schematic</button><button id="${key}RealMode" onclick="setBasicMode('${key}','realistic')">Realistic</button></div></div><div class="sim-board schematic-view" id="${key}Board"><div class="sim-board-inner" id="${key}BoardInner"><svg class="sim-board-wires" id="${key}Wires" viewBox="0 0 1200 700"></svg></div></div><div class="sim-controls"><button class="success" onclick="checkBasicSimulator('${key}')">▶ Run System Check</button><button onclick="clearBasicSimulator('${key}')">Clear Board</button><button class="danger" onclick="removeBasicSelected('${key}')">Remove Selected</button><button onclick="showWelcome()">☰ Back to Menu</button></div><div class="sim-links" id="${key}Links">No connections yet.</div><div class="sim-status" id="${key}Status">Ready. Add components to begin.</div></div></div></section>`;
+ return `<section class="basic-sim" id="basicSimulator"><h2>${d.title}</h2><p>${d.desc}</p><div class="sim-layout"><div class="sim-palette"><h3>COMPONENT PALETTE</h3>${d.parts.map((part,i)=>`<button onclick="addBasicDevice('${key}',${i})">＋ ${part[0]}</button>`).join('')}</div><div class="sim-workspace"><h3>WORKING BOARD</h3><div class="sim-instructions">Choose Schematic for technical symbol-style components or Realistic for equipment-style components. Add components, select two to connect them, and drag to arrange the board.</div><div class="sim-quick-tools" role="toolbar" aria-label="${d.title} quick tools"><span class="tool-caption">Board tools</span><button class="success" onclick="checkBasicSimulator('${key}')">▶ Run System Check</button><button onclick="clearBasicSimulator('${key}')">Clear Board</button><button class="danger" onclick="removeBasicSelected('${key}')">Remove Selected</button><button onclick="showWelcome()">☰ Back to Menu</button><div class="mode-choice"><button id="${key}SchematicMode" class="active" onclick="setBasicMode('${key}','schematic')">Schematic</button><button id="${key}RealMode" onclick="setBasicMode('${key}','realistic')">Realistic</button></div></div><div class="sim-board schematic-view" id="${key}Board"><div class="sim-board-inner" id="${key}BoardInner"><svg class="sim-board-wires" id="${key}Wires" viewBox="0 0 1200 700"></svg></div></div><div class="sim-links" id="${key}Links">No connections yet.</div><div class="sim-status" id="${key}Status">Ready. Add components to begin.</div></div></div></section>`;
 }
 function setBasicMode(key,mode){
  const st=basicSimState[key];if(!st)return;st.mode=mode;
@@ -2218,6 +2272,7 @@ function calculateOhms(){
 addDefaults();
 updateZoom();
 render();
+syncWireQuickToolbar();
 
 
 /* ==========================================================
