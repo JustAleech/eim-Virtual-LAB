@@ -37,8 +37,8 @@ h3{font-size:13px;color:#c4d9e8;margin:5px 0 12px}
 .wire-group-label{font:bold 10px Arial,sans-serif;fill:#23394b;paint-order:stroke;stroke:#f4f7f9;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .wire-preview{fill:none;stroke:#172d3e;stroke-width:3;stroke-dasharray:7 5;pointer-events:none}
 .wire-junction{fill:#172d3e;stroke:#f4f7f9;stroke-width:1.2;pointer-events:none}
-.wire-jump-mask{fill:none;stroke:#e9eef1;stroke-width:7;stroke-linecap:round;pointer-events:none}
-.wire-jump-arc{fill:none;stroke-width:3.5;stroke-linecap:round;pointer-events:none}
+.wire-jump-mask{fill:none;stroke:#e9eef1;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wire-jump-arc{fill:none;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;vector-effect:non-scaling-stroke}
 .wire-handle{fill:#ffb52e;stroke:#172d3e;stroke-width:2;cursor:grab;pointer-events:all;touch-action:none;user-select:none}
 .component{position:absolute;user-select:none;cursor:move;color:#172b3b;z-index:2;touch-action:none;-webkit-user-select:none}
 .component.selected{outline:2px solid #168fe0;outline-offset:5px}
@@ -368,6 +368,92 @@ input,select,textarea{max-width:100%;font-size:16px;}
  .sim-quick-tools .mode-choice button{min-width:0}
 }
 
+
+/* PLC INDUSTRIAL WIRING + LADDER LAB */
+.plc-lab{display:grid;gap:12px;margin-top:14px;color:#e5f1f8}
+.plc-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px;background:#071725;border:1px solid #35536a;border-radius:10px;position:sticky;top:6px;z-index:20}
+.plc-toolbar button{font-size:11px;min-height:34px}
+.plc-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:12px;align-items:start}
+.plc-panel{background:#0b1e2d;border:1px solid #29475c;border-radius:11px;padding:12px;min-width:0;box-shadow:0 8px 20px #0002}
+.plc-panel h3{margin:0 0 9px;font-size:12px;letter-spacing:.08em;color:#bcd5e5}
+.plc-field-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.plc-field-palette button{font-size:10px;padding:8px 5px;min-height:38px}
+.plc-board{position:relative;min-height:520px;overflow:auto;border:1px solid #456277;border-radius:8px;background-color:#dfe7eb;background-image:linear-gradient(#cbd6dc 1px,transparent 1px),linear-gradient(90deg,#cbd6dc 1px,transparent 1px);background-size:20px 20px;touch-action:pan-x pan-y}
+.plc-board-inner{position:relative;width:1120px;height:620px}
+.plc-wires{position:absolute;inset:0;width:1120px;height:620px;pointer-events:none;z-index:1}
+.plc-wire{fill:none;stroke:#d43e3e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0005)}
+.plc-wire.n{stroke:#287fc3}.plc-wire.g{stroke:#15965e}.plc-wire.signal{stroke:#e0a326;stroke-width:3}
+.plc-device{position:absolute;z-index:2;width:154px;min-height:96px;border:2px solid #344d5e;border-radius:7px;background:linear-gradient(145deg,#f7fafb,#cbd6dc);color:#172d3c;box-shadow:0 5px 10px #0004;user-select:none;touch-action:none}
+.plc-device.cpu{width:230px;min-height:188px;background:linear-gradient(145deg,#d7e3e9,#899eaa);border:3px solid #344d5e}
+.plc-device.psu{background:linear-gradient(145deg,#e9eff1,#9eafb8)}
+.plc-device .plc-dev-head{font-size:11px;font-weight:900;padding:7px 8px;background:#263f50;color:#fff;border-radius:3px 3px 0 0;display:flex;justify-content:space-between;gap:5px}
+.plc-device .plc-dev-body{font-size:9px;padding:7px 8px;color:#1c3748}
+.plc-device .plc-led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#54636b;margin-left:4px}
+.plc-device .plc-led.on{background:#22c879;box-shadow:0 0 8px #22c879}
+.plc-terminal{position:absolute;z-index:5;min-width:30px;height:22px;padding:2px 3px;border:1px solid #273f50;border-radius:3px;background:#f4c64c;color:#142c3b;font-size:8px;font-weight:900;cursor:crosshair;box-shadow:0 1px 3px #0005;white-space:nowrap}
+.plc-terminal:hover,.plc-terminal.pending{outline:2px solid #168fe0}
+.plc-terminal.left{left:-13px;transform:translateX(-100%)}.plc-terminal.right{right:-13px;transform:translateX(100%)}
+.plc-terminal.top{top:-13px;transform:translateY(-100%)}.plc-terminal.bottom{bottom:-13px;transform:translateY(100%)}
+.plc-device .plc-terminal{top:50%;transform:translateY(-50%)}.plc-device .plc-terminal.left{left:-15px;transform:translate(-100%,-50%)}.plc-device .plc-terminal.right{right:-15px;transform:translate(100%,-50%)}
+.plc-device.cpu .plc-terminal{min-width:33px;font-size:8px}.plc-device .plc-terminal.connected{background:#54d69b}
+.plc-io-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.plc-io-card{background:#102a3d;border:1px solid #31536a;border-radius:7px;padding:8px;font-size:10px}.plc-io-card strong{display:block;color:#bfe4f5;font-size:10px}.plc-io-state{font-size:16px;font-weight:900;color:#e6b94d}
+.plc-logic{background:#081724;border:1px solid #35556d;border-radius:8px;padding:10px;overflow:auto}
+.plc-rung{display:grid;grid-template-columns:34px minmax(0,1fr) 100px;align-items:center;gap:7px;min-width:460px;padding:12px 5px;border-bottom:1px solid #243d50}
+.plc-rung-no{font-size:10px;color:#89a9bd}.plc-rung-flow{display:flex;align-items:center;gap:5px;min-height:52px;border-top:2px solid #91a9b8;border-bottom:2px solid #91a9b8;padding:5px;position:relative}
+.plc-rung-flow:before,.plc-rung-flow:after{content:'';position:absolute;top:-7px;bottom:-7px;width:3px;background:#91a9b8}.plc-rung-flow:before{left:0}.plc-rung-flow:after{right:0}
+.plc-instruction{min-width:78px;padding:6px 4px;border:1px solid #66869a;border-radius:4px;background:#183247;text-align:center;color:#e6f3fa;font-size:9px;position:relative}
+.plc-instruction .sym{display:block;font-size:19px;font-weight:900;color:#e8c15e}.plc-instruction small{display:block;color:#9bb8c9;font-size:8px}
+.plc-instruction.active{border-color:#3be29a;box-shadow:0 0 0 2px #3be29a44;color:#b9ffdc}.plc-coil{margin-left:auto;min-width:74px;border:2px solid #9cb3c1;border-radius:50%;padding:8px 4px;text-align:center;font-weight:900}
+.plc-rung select{width:100%;font-size:10px;background:#102b40;color:#e5f1f8;border:1px solid #49677c;border-radius:5px;padding:5px}
+.plc-ladder-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.plc-ladder-controls button{font-size:10px;padding:7px 9px}
+.plc-control-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.plc-control{padding:9px;background:linear-gradient(145deg,#263e50,#102637);border:1px solid #537084;border-radius:7px;text-align:center}
+.plc-control button{width:100%;min-height:43px;font-weight:900;font-size:11px}
+.plc-control small{display:block;margin-top:5px;color:#a9c1d1;font-size:9px}
+.plc-motor{height:72px;border:2px solid #728b9b;border-radius:8px;background:linear-gradient(145deg,#344e61,#12283a);display:grid;place-items:center;color:#dceaf2;font-size:12px;font-weight:900;margin-top:8px}
+.plc-motor.running{border-color:#37d88e;color:#9dffd0;box-shadow:0 0 18px #26d88944}.plc-motor .rotor{display:inline-block;font-size:22px;margin-right:8px}
+.plc-monitor{margin-top:9px;padding:9px;border:1px solid #31536a;border-radius:7px;background:#06131e;font:10px/1.55 ui-monospace,monospace;color:#a9d2e5;white-space:pre-wrap;min-height:58px}
+.plc-status{padding:9px;border-radius:7px;background:#132d40;border:1px solid #35566d;color:#c5dce9;font-size:10px;white-space:pre-wrap;margin-top:9px}.plc-status.pass{border-color:#249c6b;color:#9cf2c4}.plc-status.fail{border-color:#b64d4d;color:#ffc0c0}
+.plc-tag-table{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}.plc-tag-table th,.plc-tag-table td{padding:6px;border-bottom:1px solid #29485e;text-align:left}.plc-tag-table th{color:#9db9ca}
+@media(max-width:900px){.plc-grid{grid-template-columns:1fr}.plc-board{min-height:440px}.plc-io-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.plc-field-palette{grid-template-columns:repeat(2,minmax(0,1fr))}.plc-toolbar{position:relative}.plc-board{min-height:390px}.plc-rung{min-width:440px}}
+
+
+/* IEC SCHEMATIC + PROFESSIONAL LADDER WORKSPACE */
+.plc-toolbar .plc-mode-btn{border-color:#3e9cc7;color:#bdeaff}
+.plc-board.schematic{background-color:#f4f7f8;background-image:linear-gradient(#e5ebee 1px,transparent 1px),linear-gradient(90deg,#e5ebee 1px,transparent 1px);background-size:18px 18px}
+.plc-board.schematic .plc-device{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#102536!important;width:164px;min-height:102px}
+.plc-board.schematic .plc-device.cpu{width:230px;min-height:188px}
+.plc-board.schematic .plc-dev-head{background:#eaf0f3!important;color:#102536!important;border:2px solid #263d4c;border-bottom:0;border-radius:0;font-family:ui-monospace,monospace;justify-content:center;text-align:center}
+.plc-board.schematic .plc-dev-body{background:#fff;border:2px solid #263d4c;border-top:1px dashed #81939d;min-height:45px;text-align:center;font:10px/1.4 ui-monospace,monospace;color:#172d3c}
+.plc-board.schematic .plc-terminal{background:#fff;border:1.5px solid #142c3b;color:#142c3b;border-radius:50%;min-width:24px;height:24px;box-shadow:none;font:9px ui-monospace,monospace}
+.plc-board.schematic .plc-wire{stroke-width:2.5;filter:none}
+.plc-board.schematic .plc-wire.signal{stroke:#172d3c}
+.plc-board.schematic .plc-device .plc-led{display:none}
+.plc-ladder-workspace{background:#f4f7f8;color:#122b3b;border:1px solid #8ea5b1;border-radius:7px;padding:10px;overflow:auto}
+.plc-ladder-toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.plc-ladder-toolbar button{font-size:10px;padding:6px 8px}
+.plc-iec-rung{display:grid;grid-template-columns:34px minmax(560px,1fr);gap:8px;align-items:stretch;padding:12px 5px;border-bottom:1px solid #c6d2d8}
+.plc-iec-no{font:11px ui-monospace,monospace;color:#536d7b;padding-top:10px}
+.plc-iec-rails{position:relative;display:flex;align-items:center;gap:0;min-height:76px;border-left:3px solid #1d3442;border-right:3px solid #1d3442;padding:7px 10px}
+.plc-iec-rails:before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#1d3442;z-index:0}
+.plc-iec-block{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:88px;max-width:115px;min-height:62px;padding:4px;background:#f4f7f8}
+.plc-iec-symbol{font: bold 22px/1.1 ui-monospace,monospace;white-space:nowrap;color:#142d3b;background:#f4f7f8;padding:0 3px}
+.plc-iec-block small{font:9px ui-monospace,monospace;color:#294657;text-align:center}
+.plc-iec-block select{width:100%;max-width:112px;background:#fff;color:#173244;border:1px solid #90a5b0;border-radius:3px;font:9px ui-monospace,monospace;padding:3px}
+.plc-iec-block.active .plc-iec-symbol{color:#087a48;text-shadow:0 0 7px #30c982}
+.plc-iec-coil{margin-left:auto;min-width:100px}
+.plc-iec-branch{position:absolute;left:10%;right:42%;top:8px;height:calc(100% - 16px);border:2px solid #1d3442;border-left:0;border-radius:0 5px 5px 0;pointer-events:none;opacity:.7}
+.plc-instruction-palette{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.plc-instruction-palette button{font-size:10px;padding:6px 8px}
+.plc-instruction-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:9px}
+.plc-function-card{border:1px solid #9eb0b9;background:#fff;border-radius:5px;padding:8px;color:#1b3443;font:10px ui-monospace,monospace}
+.plc-function-card strong{display:block;font-size:11px;margin-bottom:4px}
+.plc-function-card input{width:55px;padding:3px;font:10px ui-monospace,monospace}
+.plc-function-card .state{font-weight:900;color:#087a48}
+@media(max-width:520px){.plc-iec-rung{grid-template-columns:25px minmax(560px,1fr)}.plc-ladder-workspace{padding:6px}}
+
 </style>
 </head>
 <body class="app-hidden">
@@ -558,8 +644,7 @@ function label(c,i){return definitions[c.type].pins[i]||''}
 function terminalRole(c,index){
  const t=label(c,index);
  // Explicit terminal functions for the physical switch layouts.
- // The 1-gang switch has four physical holes; its R terminal and
- // switched-output terminal are both Line conductors.
+ // The 1-gang switch has four physical holes; its R terminal and// switched-output terminal are both Line conductors.
  if(c.type==='switch1'&&(index===0||index===1))return 'L';
  // The unlabelled fourth terminal below terminal 0 on the 3-way
  // switch is the live feed-through point used to tap Line to a 1-gang.
@@ -1070,23 +1155,41 @@ function beginHandleDrag(e,index,segment,axis){
 }
 function routeIntersections(a,b){
  const hits=[];
+ const seen=new Set();
+ const EPS=0.75;
+ const BRIDGE_RADIUS=12;
  for(let i=0;i<a.length-1;i++){
   const p=a[i],q=a[i+1];
+  const aHorizontal=Math.abs(p.y-q.y)<EPS;
+  const aVertical=Math.abs(p.x-q.x)<EPS;
+  if(!aHorizontal&&!aVertical)continue;
   for(let j=0;j<b.length-1;j++){
    const r=b[j],t=b[j+1];
-   const ah=Math.abs(p.y-q.y)<1,bh=Math.abs(r.y-t.y)<1;
-   if(ah===bh)continue;
-   const h=ah?{p,q}:{p:r,q:t};
-   const v=ah?{p:r,q:t}:{p,q};
-   const x=v.p.x,y=h.p.y;
-   if(x>Math.min(h.p.x,h.q.x)+8&&x<Math.max(h.p.x,h.q.x)-8&&
-      y>Math.min(v.p.y,v.q.y)+8&&y<Math.max(v.p.y,v.q.y)-8)
-    hits.push({x,y,horizontal:ah});
+   const bHorizontal=Math.abs(r.y-t.y)<EPS;
+   const bVertical=Math.abs(r.x-t.x)<EPS;
+   if((aHorizontal&&bHorizontal)||(aVertical&&bVertical)||(!bHorizontal&&!bVertical))continue;
+
+   // The later route (b) is rendered above the earlier route (a).
+   // Store the orientation of that overpassing segment (route b).
+   const horizontal=bHorizontal;
+   const h=horizontal?{p:r,q:t}:{p,q};
+   const v=horizontal?{p,q}:{p:r,q:t};
+   const x=v.p.x;
+   const y=h.p.y;
+   const hMin=Math.min(h.p.x,h.q.x),hMax=Math.max(h.p.x,h.q.x);
+   const vMin=Math.min(v.p.y,v.q.y),vMax=Math.max(v.p.y,v.q.y);
+
+   // Keep the bridge away from corners, endpoints and component terminals.
+   if(x<=hMin+BRIDGE_RADIUS||x>=hMax-BRIDGE_RADIUS||
+      y<=vMin+BRIDGE_RADIUS||y>=vMax-BRIDGE_RADIUS)continue;
+   const key=`${Math.round(x*10)/10}:${Math.round(y*10)/10}:${horizontal?'H':'V'}`;
+   if(seen.has(key))continue;
+   seen.add(key);
+   hits.push({x,y,horizontal});
   }
  }
  return hits;
 }
-
 function drawWireJunctions(){
  const terminalCounts=new Map();
  wires.forEach(w=>{
@@ -1105,33 +1208,50 @@ function drawWireJunctions(){
 }
 
 function drawWireJumps(routes){
- for(let i=1;i<routes.length;i++){
-  for(let j=0;j<i;j++){
-   const crossings=routeIntersections(routes[j].route,routes[i].route);
+ const NS='http://www.w3.org/2000/svg';
+ const colorFor=code=>code==='L'?'var(--red)':code==='N'?'var(--blue)':'var(--green)';
+ const BRIDGE_HALF=12;
+ const BRIDGE_RISE=13;
+
+ // Routes are kept in their wire-array order. The later wire is the
+ // overpass; masking is visual only and never adds a circuit connection.
+ for(let over=1;over<routes.length;over++){
+  for(let under=0;under<over;under++){
+   const crossings=routeIntersections(routes[under].route,routes[over].route);
    crossings.forEach(c=>{
-    const mask=document.createElementNS('http://www.w3.org/2000/svg','path');
-    const arc=document.createElementNS('http://www.w3.org/2000/svg','path');
-    let d;
+    const mask=document.createElementNS(NS,'path');
+    const arc=document.createElementNS(NS,'path');
+    let maskPath,arcPath;
+
     if(c.horizontal){
-     d=`M ${c.x-9} ${c.y} L ${c.x+9} ${c.y}`;
-     mask.setAttribute('d',d);
-     mask.setAttribute('class','wire-jump-mask');
-     arc.setAttribute('d',`M ${c.x-7} ${c.y} C ${c.x-5} ${c.y-10}, ${c.x+5} ${c.y-10}, ${c.x+7} ${c.y}`);
+     // Horizontal wire jumps over a vertical wire.
+     maskPath=`M ${c.x} ${c.y-BRIDGE_HALF} L ${c.x} ${c.y+BRIDGE_HALF}`;
+     arcPath=`M ${c.x-BRIDGE_HALF} ${c.y} C ${c.x-BRIDGE_HALF*0.55} ${c.y-BRIDGE_RISE}, ${c.x+BRIDGE_HALF*0.55} ${c.y-BRIDGE_RISE}, ${c.x+BRIDGE_HALF} ${c.y}`;
     }else{
-     d=`M ${c.x} ${c.y-9} L ${c.x} ${c.y+9}`;
-     mask.setAttribute('d',d);
-     mask.setAttribute('class','wire-jump-mask');
-     arc.setAttribute('d',`M ${c.x} ${c.y-7} C ${c.x+10} ${c.y-5}, ${c.x+10} ${c.y+5}, ${c.x} ${c.y+7}`);
+     // Vertical wire jumps over a horizontal wire.
+     maskPath=`M ${c.x-BRIDGE_HALF} ${c.y} L ${c.x+BRIDGE_HALF} ${c.y}`;
+     arcPath=`M ${c.x} ${c.y-BRIDGE_HALF} C ${c.x+BRIDGE_RISE} ${c.y-BRIDGE_HALF*0.55}, ${c.x+BRIDGE_RISE} ${c.y+BRIDGE_HALF*0.55}, ${c.x} ${c.y+BRIDGE_HALF}`;
     }
+
+    mask.setAttribute('d',maskPath);
+    mask.setAttribute('class','wire-jump-mask');
+    mask.setAttribute('aria-hidden','true');
+    arc.setAttribute('d',arcPath);
     arc.setAttribute('class','wire-jump-arc');
-    arc.style.stroke=routes[i].color==='L'?'var(--red)':routes[i].color==='N'?'var(--blue)':'var(--green)';
+    arc.style.stroke=colorFor(routes[over].color);
+    arc.setAttribute('aria-hidden','true');
+
+    // The board surface is the masking color; this keeps the crossing
+    // clean while preserving the actual route and electrical connectivity.
+    const board=document.getElementById('board');
+    const surface=board?getComputedStyle(board).backgroundColor:'#e9eef1';
+    mask.style.stroke=surface;
     svg.appendChild(mask);
     svg.appendChild(arc);
    });
   }
  }
 }
-
 function render(){
  document.querySelectorAll('.component').forEach(e=>e.remove());
  svg.innerHTML='';
@@ -2147,8 +2267,7 @@ function showAlert(pass,faults,warnings=[]){
  }
 
  if(faults.length){
-  let heading=document.createElement('li');
-  heading.style.fontWeight='bold';
+  let heading=document.createElement('li');heading.style.fontWeight='bold';
   heading.textContent='WIRING FAULTS';
   details.appendChild(heading);
 
@@ -2208,18 +2327,20 @@ function openLearning(key){
  html+=`<div class="learning-note">Educational reference only. Actual electrical work, fire alarm systems, CCTV, PLCs and pneumatic equipment must be designed, installed, tested and maintained by competent persons using applicable codes, approved plans and manufacturer instructions.</div>`;
  document.getElementById('learningContent').innerHTML=html;
  if(['fire','cctv','plc','pneumatics'].includes(key))setBasicMode(key,basicSimState[key].mode||'schematic');
+ if(key==='plc'){plcLoadDefault();}
  document.getElementById('welcomeScreen').style.display='none';document.getElementById('learningScreen').style.display='block';document.body.classList.add('app-hidden');window.scrollTo(0,0);
 }
 
 const basicSimDefinitions={
  fire:{title:'FDAS Basic System Simulator',desc:'Arrange common fire alarm devices, drag them around the board, connect the devices, then run a simple training check.',parts:[['Fire Alarm Control Panel','FACP'],['Smoke Detector','Initiating device'],['Manual Call Point','Initiating device'],['Heat Detector','Initiating device'],['Sounder / Horn','Notification'],['Strobe Light','Notification'],['Backup Battery','Power backup']],required:['Fire Alarm Control Panel','Smoke Detector','Sounder / Horn','Backup Battery'],requiredLinks:[['Fire Alarm Control Panel','Smoke Detector'],['Fire Alarm Control Panel','Sounder / Horn'],['Fire Alarm Control Panel','Backup Battery']],rules:'Training check only: include the panel, initiating device, notification appliance and standby power. Real FDAS circuits, end-of-line supervision, compatibility, zoning and alarm sequencing must follow the approved design and manufacturer documentation.'},
  cctv:{title:'CCTV Basic System Simulator',desc:'Build a basic IP CCTV system. Add devices, drag to arrange, connect the video/network path, then check the layout.',parts:[['IP Camera 1','Video source'],['IP Camera 2','Video source'],['PoE Switch','Network / camera power'],['NVR','Video recorder'],['Hard Drive','Storage'],['Monitor','Live view'],['Router','Network access'],['UPS','Backup power']],required:['IP Camera 1','PoE Switch','NVR','Hard Drive','Monitor'],requiredLinks:[['IP Camera 1','PoE Switch'],['PoE Switch','NVR'],['NVR','Hard Drive'],['NVR','Monitor']],rules:'Training check only: connect at least one camera through the PoE switch to the NVR, and include storage and a monitor. Actual network addressing, bandwidth, PoE budget, retention and cybersecurity need separate design checks.'},
- plc:{title:'PLC Basic Control Simulator',desc:'Arrange a simple PLC control station. Add the supply, controller, input devices and outputs, connect them and run the I/O path check.',parts:[['24 VDC Power Supply','Control power'],['PLC CPU','Controller'],['Start Pushbutton','Digital input'],['Stop Pushbutton','Digital input'],['Proximity Sensor','Digital input'],['Pilot Lamp','Digital output'],['Contactor Coil','Digital output'],['HMI','Operator interface']],required:['24 VDC Power Supply','PLC CPU','Start Pushbutton','Stop Pushbutton','Pilot Lamp'],requiredLinks:[['24 VDC Power Supply','PLC CPU'],['Start Pushbutton','PLC CPU'],['Stop Pushbutton','PLC CPU'],['PLC CPU','Pilot Lamp']],rules:'Training check only: verify a suitable control supply, PLC CPU, start/stop inputs and output path. This does not execute ladder logic or validate real I/O voltage, safety circuits, interlocks or hardware compatibility.'},
+ plc:{title:'PLC Industrial Wiring & Logic Simulator',desc:'Build a realistic 24 VDC PLC control panel: wire the supply, input devices and output loads to CPU terminals, then create ladder logic and run the PLC scan cycle. Inspired by the workflow of professional online PLC labs.'},
  pneumatics:{title:'Pneumatics Basic Circuit Simulator',desc:'Build a basic compressed-air circuit with an air supply, air preparation unit, directional valve and cylinder. Drag components to arrange the circuit and connect the air/control path.',parts:[['Air Compressor','Compressed-air source'],['Air Receiver','Air storage'],['FRL Unit','Filter / regulator / lubricator'],['5/2 Directional Valve','Directional control'],['Double-Acting Cylinder','Actuator'],['Flow Control Valve A','Speed control'],['Flow Control Valve B','Speed control'],['Pressure Gauge','Pressure indication'],['Silencer','Exhaust noise reduction']],required:['Air Compressor','Air Receiver','FRL Unit','5/2 Directional Valve','Double-Acting Cylinder'],requiredLinks:[['Air Compressor','Air Receiver'],['Air Receiver','FRL Unit'],['FRL Unit','5/2 Directional Valve'],['5/2 Directional Valve','Double-Acting Cylinder']],rules:'Training check only: this represents a simplified 5/2-valve double-acting-cylinder circuit. It does not model pressure, flow, valve states or actuator forces. Isolate and fully depressurize equipment before servicing; use rated components and secure all tubing.'}
 };
 let basicSimState={fire:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'},cctv:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'},plc:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'},pneumatics:{devices:[],links:[],selected:null,drag:null,suppressClick:false,mode:'schematic'}};
 function scrollToBasicSimulator(){const el=document.getElementById('basicSimulator');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function renderBasicSimulator(key){
+ if(key==='plc')return renderPLCLab();
  const d=basicSimDefinitions[key];
  return `<section class="basic-sim" id="basicSimulator"><h2>${d.title}</h2><p>${d.desc}</p><div class="sim-layout"><div class="sim-palette"><h3>COMPONENT PALETTE</h3>${d.parts.map((part,i)=>`<button onclick="addBasicDevice('${key}',${i})">＋ ${part[0]}</button>`).join('')}</div><div class="sim-workspace"><h3>WORKING BOARD</h3><div class="sim-instructions">Choose Schematic for technical symbol-style components or Realistic for equipment-style components. Add components, select two to connect them, and drag to arrange the board.</div><div class="sim-board schematic-view" id="${key}Board"><div class="sim-quick-tools" role="toolbar" aria-label="${d.title} quick tools"><span class="tool-caption">Board tools</span><button class="success" onclick="checkBasicSimulator('${key}')">▶ Run System Check</button><button onclick="clearBasicSimulator('${key}')">Clear Board</button><button class="danger" onclick="removeBasicSelected('${key}')">Remove Selected</button><button onclick="showWelcome()">☰ Back to Menu</button><div class="mode-choice"><button id="${key}SchematicMode" class="active" onclick="setBasicMode('${key}','schematic')">Schematic</button><button id="${key}RealMode" onclick="setBasicMode('${key}','realistic')">Realistic</button></div></div><div class="sim-board-inner" id="${key}BoardInner"><svg class="sim-board-wires" id="${key}Wires" viewBox="0 0 1200 700"></svg></div></div><div class="sim-links" id="${key}Links">No connections yet.</div><div class="sim-status" id="${key}Status">Ready. Add components to begin.</div></div></div></section>`;
 }
@@ -2274,6 +2395,65 @@ function checkBasicSimulator(key){
  if(missing.length)issues.push('Missing required components: '+missing.join(', ')+'.');if(missingLinks.length)issues.push('Missing connections: '+missingLinks.map(([a,b])=>a+' ↔ '+b).join('; ')+'.');
  if(issues.length)setBasicStatus(key,'INCOMPLETE — '+issues.join('\n')+'\n'+def.rules,'fail');else setBasicStatus(key,'BASIC TRAINING CHECK PASSED. Required components and connections are present.\n'+def.rules,'pass');
 }
+
+
+/* ==========================================================
+   PLC INDUSTRIAL PANEL — TERMINAL WIRING + LADDER SCAN ENGINE
+   ========================================================== */
+const plcLab={devices:[],wires:[],pending:null,selected:null,mode:'realistic',running:false,scanTimer:null,scan:0,motor:false,values:{START_PB:false,STOP_OK:true,ESTOP_OK:true,OL_OK:true,PROX:false},lastScan:0,history:[],schematic:true,program:[{id:0,type:'MOTOR',tag:'MOTOR_RUN'}],nextRung:1,functions:[],rung:{start:'START_PB',hold:'MOTOR_RUN',stop:'STOP_OK',estop:'ESTOP_OK',overload:'OL_OK',coil:'MOTOR_RUN'}};
+const plcTemplates=[
+ {type:'psu',name:'24 VDC POWER SUPPLY',x:35,y:65,terminals:[['L+','out'],['M','out']]},
+ {type:'cpu',name:'PLC CPU · 24VDC',x:340,y:45,terminals:[['L+','in'],['M','in'],['I0.0','in'],['I0.1','in'],['I0.2','in'],['I0.3','in'],['Q0.0','out'],['Q0.1','out'],['M-Q','out']]},
+ {type:'start',name:'START · NO',x:35,y:285,terminals:[['13','in'],['14','out']]},
+ {type:'stop',name:'STOP · NC',x:235,y:285,terminals:[['21','in'],['22','out']]},
+ {type:'estop',name:'E-STOP · NC',x:435,y:285,terminals:[['21','in'],['22','out']]},
+ {type:'overload',name:'OVERLOAD · NC',x:635,y:285,terminals:[['95','in'],['96','out']]},
+ {type:'coil',name:'CONTACTOR COIL K1',x:855,y:80,terminals:[['A1','in'],['A2','in']]},
+ {type:'lamp',name:'PILOT LAMP · RUN',x:855,y:260,terminals:[['X1','in'],['X2','in']]},
+ {type:'sensor',name:'PROXIMITY SENSOR',x:855,y:445,terminals:[['BN +24','in'],['BU 0V','in'],['BK OUT','out']]}
+];
+function renderPLCLab(){
+ return `<section class="basic-sim" id="basicSimulator"><h2>PLC IEC Schematic & Professional Ladder Simulator</h2><p>Build the field wiring, assign PLC I/O, write ladder logic and observe the scan cycle. This is a browser-based training model, not a physical PLC or a safety-rated commissioning tool.</p><div class="plc-lab">
+ <div class="plc-toolbar"><b style="font-size:11px;color:#cce5f3;margin-right:5px">PLC WORKBENCH</b><button class="success" onclick="plcRun()">▶ RUN PLC</button><button onclick="plcStop()">■ STOP</button><button onclick="plcStep()">▸ SINGLE SCAN</button><button onclick="plcReset()">↺ RESET</button><button onclick="plcCheckWiring()">✓ CHECK WIRING</button><button onclick="plcLoadDefault()">↻ LOAD PANEL</button><button class="plc-mode-btn" onclick="plcToggleSchematic()">IEC SCHEMATIC: ON/OFF</button><button onclick="showWelcome()">☰ MENU</button><span id="plcCpuState" style="font-size:10px;color:#8ee6b4;margin-left:auto">CPU: STOP</span></div>
+ <div class="plc-grid"><div class="plc-panel"><h3>01 · INDUSTRIAL CONTROL PANEL — 24 VDC</h3><div class="plc-field-palette"><button onclick="plcAddDevice('start')">＋ Start PB (NO)</button><button onclick="plcAddDevice('stop')">＋ Stop PB (NC)</button><button onclick="plcAddDevice('estop')">＋ E-Stop (NC)</button><button onclick="plcAddDevice('overload')">＋ Overload (NC)</button><button onclick="plcAddDevice('coil')">＋ Contactor Coil</button><button onclick="plcAddDevice('lamp')">＋ Pilot Lamp</button><button onclick="plcAddDevice('sensor')">＋ Proximity Sensor</button><button onclick="plcAddDevice('psu')">＋ 24V Supply</button></div><div class="sim-instructions">Select a terminal, then select a second terminal to create a wire. Drag components to reposition them. Click a pushbutton to operate it. Red = +24 V, blue = 0 V, amber = signal/control. A crossing is not an electrical junction unless terminals are connected.</div><div class="plc-board" id="plcBoard"><div class="plc-board-inner" id="plcBoardInner"><svg class="plc-wires" id="plcWires" viewBox="0 0 1120 620"></svg></div></div><div class="plc-io-strip" id="plcIOStrip"></div><div class="plc-status" id="plcWireStatus">Panel loaded. Wire the terminals, then check the wiring.</div></div>
+ <div style="display:grid;gap:12px"><div class="plc-panel"><h3>02 · LADDER LOGIC EDITOR</h3><div class="sim-instructions">Edit the tag assignments below. The default rung is a motor seal-in circuit: START or MOTOR_RUN holds the coil, while STOP, E-STOP and overload must remain healthy.</div><div class="plc-ladder-workspace"><div class="plc-ladder-toolbar"><button onclick="plcAddInstruction('NO')">＋ NO contact</button><button onclick="plcAddInstruction('NC')">＋ NC contact</button><button onclick="plcAddInstruction('COIL')">＋ Coil</button><button onclick="plcAddInstruction('TON')">＋ TON</button><button onclick="plcAddInstruction('TOF')">＋ TOF</button><button onclick="plcAddInstruction('CTU')">＋ CTU</button><button onclick="plcAddInstruction('CTD')">＋ CTD</button><button onclick="plcAddRung()">＋ New rung</button><button onclick="plcRestoreLogic()">Restore example</button></div><div class="plc-instruction-palette"><small style="color:#45616f">IEC ladder symbols · Select an instruction to add it to the program. Default motor rung includes a parallel seal-in branch.</small></div><div id="plcLadder"></div><div id="plcFunctionBlocks" class="plc-instruction-list"></div></div><div class="plc-monitor" id="plcLogicMonitor">PLC stopped · Waiting for RUN command.</div></div><div class="plc-panel"><h3>03 · OPERATOR STATION / PROCESS RESPONSE</h3><div class="plc-control-panel"><div class="plc-control"><button id="plcStartBtn" class="success" onclick="plcPress('START_PB')">START</button><small>Momentary NO pushbutton</small></div><div class="plc-control"><button id="plcStopBtn" class="danger" onclick="plcPress('STOP_OK')">STOP</button><small>NC contact · press to open</small></div><div class="plc-control"><button id="plcEStopBtn" class="danger" onclick="plcPress('ESTOP_OK')">EMERGENCY STOP</button><small>NC safety input model</small></div><div class="plc-control"><button id="plcOLBtn" onclick="plcPress('OL_OK')">OVERLOAD TRIP</button><small>NC overload auxiliary</small></div></div><div class="plc-motor" id="plcMotor"><span><span class="rotor">◉</span>MOTOR K1 · STOPPED</span></div><div class="plc-monitor" id="plcScanMonitor">Scan: 0\nInputs: awaiting wiring validation\nOutputs: Q0.0 = OFF</div></div><div class="plc-panel"><h3>04 · I/O WATCH TABLE</h3><table class="plc-tag-table"><thead><tr><th>TAG</th><th>ADDRESS</th><th>TYPE</th><th>VALUE</th></tr></thead><tbody id="plcTagRows"></tbody></table></div></div></div></div></section>`;
+}
+function plcLoadDefault(){plcStop();plcLab.devices=plcTemplates.map((d,i)=>({...d,id:'plc-'+d.type+'-'+i,terminals:d.terminals.map(t=>({name:t[0],dir:t[1]}))}));plcLab.wires=[];plcLab.pending=null;plcLab.scan=0;plcLab.motor=false;plcLab.functions.forEach(f=>{f.acc=0;f.enabled=false;f.lastInput=false;});plcLab.values={START_PB:false,STOP_OK:true,ESTOP_OK:true,OL_OK:true,PROX:false};plcRenderPanel();plcRestoreLogic();plcSetStatus('Default 24 VDC training panel loaded. Connect all required terminals.');}
+function plcAddDevice(type){const labels={start:['START · NO',[['13','in'],['14','out']]],stop:['STOP · NC',[['21','in'],['22','out']]],estop:['E-STOP · NC',[['21','in'],['22','out']]],overload:['OVERLOAD · NC',[['95','in'],['96','out']]],coil:['CONTACTOR COIL K1',[['A1','in'],['A2','in']]],lamp:['PILOT LAMP · RUN',[['X1','in'],['X2','in']]],sensor:['PROXIMITY SENSOR',[['BN +24','in'],['BU 0V','in'],['BK OUT','out']]],psu:['24 VDC POWER SUPPLY',[['L+','out'],['M','out']]]};const a=labels[type];if(!a)return;const i=plcLab.devices.length;plcLab.devices.push({id:'plc-'+type+'-'+Date.now(),type,name:a[0],x:35+(i%4)*205,y:70+Math.floor(i/4)*155,terminals:a[1].map(t=>({name:t[0],dir:t[1]}))});plcRenderPanel();}
+function plcTermId(d,t){return d.id+'::'+t.name;}
+function plcFindTerm(id){for(const d of plcLab.devices){const t=d.terminals.find(x=>plcTermId(d,x)===id);if(t)return {d,t};}return null;}
+function plcTerminalPoint(d,t){const i=d.terminals.indexOf(t);const y=d.y+48+(i-(d.terminals.length-1)/2)*24;return {x:d.x+(d.type==='cpu'?230:154),y};}
+function plcWireColor(a,b){const names=[a,b].map(x=>plcFindTerm(x)?.t.name||'');if(names.some(x=>x==='L+'||x.includes('+24')))return 'l';if(names.some(x=>x==='M'||x.includes('0V')||x==='A2'||x==='X2'))return 'n';return 'signal';}
+function plcRenderPanel(){const inner=document.getElementById('plcBoardInner'),svg=document.getElementById('plcWires'),board=document.getElementById('plcBoard');if(!inner||!svg)return;if(board)board.classList.toggle('schematic',!!plcLab.schematic);inner.querySelectorAll('.plc-device').forEach(x=>x.remove());svg.innerHTML='';plcLab.devices.forEach(d=>{const el=document.createElement('div');el.className='plc-device '+d.type;el.style.left=d.x+'px';el.style.top=d.y+'px';const isOn=(d.type==='coil'&&plcLab.motor)||(d.type==='lamp'&&plcLab.motor);el.innerHTML=`<div class="plc-dev-head"><span>${d.name}</span><span class="plc-led ${isOn?'on':''}"></span></div><div class="plc-dev-body">${d.type==='cpu'?'CPU · DI 24V · DO RELAY<br>RUN / STOP · I/O STATUS':d.type==='psu'?'INPUT 100–240 VAC<br>OUTPUT 24 VDC / 2.5 A':d.type==='start'?'MOMENTARY CONTACT · NO':d.type==='stop'||d.type==='estop'||d.type==='overload'?'NORMALLY CLOSED CONTACT':d.type==='sensor'?'3-WIRE PNP · BN / BU / BK':d.type==='coil'?'A1 / A2 · 24 VDC':d.type==='lamp'?'24 VDC INDICATOR':''}</div>`;d.terminals.forEach(t=>{const pin=document.createElement('button');pin.className='plc-terminal '+(plcLab.pending===plcTermId(d,t)?'pending':'')+(plcLab.wires.some(w=>w.a===plcTermId(d,t)||w.b===plcTermId(d,t))?' connected':'');pin.textContent=t.name;pin.title=d.name+' · '+t.name;pin.style.top=(48+(d.terminals.indexOf(t)-(d.terminals.length-1)/2)*24)+'px';pin.style.left=d.type==='cpu'?'auto':'auto';pin.style.right='-14px';pin.addEventListener('click',e=>{e.stopPropagation();plcSelectTerminal(plcTermId(d,t));});el.appendChild(pin);});el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('plc-terminal'))return;plcDragStart(e,d,el);});inner.appendChild(el);});
+ plcLab.wires.forEach(w=>{const a=plcFindTerm(w.a),b=plcFindTerm(w.b);if(!a||!b)return;const p1=plcTerminalPoint(a.d,a.t),p2=plcTerminalPoint(b.d,b.t),mx=(p1.x+p2.x)/2,path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M${p1.x} ${p1.y} H${mx} V${p2.y} H${p2.x}`);path.setAttribute('class','plc-wire '+plcWireColor(w.a,w.b));svg.appendChild(path);});plcRenderIO();plcRenderTags();}
+function plcSelectTerminal(id){if(!plcLab.pending){plcLab.pending=id;plcRenderPanel();plcSetStatus('Terminal selected: '+id+'. Select the destination terminal.');return;}if(plcLab.pending===id){plcLab.pending=null;plcRenderPanel();return;}const exists=plcLab.wires.some(w=>(w.a===plcLab.pending&&w.b===id)||(w.a===id&&w.b===plcLab.pending));if(!exists)plcLab.wires.push({a:plcLab.pending,b:id});plcLab.pending=null;plcRenderPanel();plcSetStatus(exists?'That wire already exists.':'Wire connection added.');}
+function plcDragStart(e,d,el){if(e.button!==0&&e.pointerType==='mouse')return;const sx=e.clientX,sy=e.clientY,bx=d.x,by=d.y;let moved=false;try{el.setPointerCapture(e.pointerId)}catch(_){}const move=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){d.x=Math.max(10,Math.min(940,bx+dx));d.y=Math.max(10,Math.min(500,by+dy));el.style.left=d.x+'px';el.style.top=d.y+'px';plcRedrawWires();}};const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);};window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);}
+function plcRedrawWires(){const svg=document.getElementById('plcWires');if(!svg)return;svg.innerHTML='';plcLab.wires.forEach(w=>{const a=plcFindTerm(w.a),b=plcFindTerm(w.b);if(!a||!b)return;const p1=plcTerminalPoint(a.d,a.t),p2=plcTerminalPoint(b.d,b.t),mx=(p1.x+p2.x)/2,p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${p1.x} ${p1.y} H${mx} V${p2.y} H${p2.x}`);p.setAttribute('class','plc-wire '+plcWireColor(w.a,w.b));svg.appendChild(p);});}
+function plcSetStatus(msg,kind=''){const e=document.getElementById('plcWireStatus');if(e){e.className='plc-status'+(kind?' '+kind:'');e.textContent=msg;}}
+function plcHasWire(d1,t1,d2,t2){const a=plcLab.devices.find(d=>d.type===d1),b=plcLab.devices.find(d=>d.type===d2);if(!a||!b)return false;const x=plcTermId(a,a.terminals.find(t=>t.name===t1)),y=plcTermId(b,b.terminals.find(t=>t.name===t2));return plcLab.wires.some(w=>(w.a===x&&w.b===y)||(w.a===y&&w.b===x));}
+function plcCheckWiring(){const required=[['psu','L+','cpu','L+'],['psu','M','cpu','M'],['psu','L+','start','13'],['start','14','cpu','I0.0'],['psu','L+','stop','21'],['stop','22','cpu','I0.1'],['psu','L+','estop','21'],['estop','22','cpu','I0.2'],['cpu','Q0.0','coil','A1'],['coil','A2','psu','M']];const missing=required.filter(x=>!plcHasWire(...x));if(missing.length){plcSetStatus('WIRING INCOMPLETE\nMissing connections:\n'+missing.map(x=>x[0]+'.'+x[1]+' → '+x[2]+'.'+x[3]).join('\n'),'fail');return false;}plcSetStatus('WIRING CHECK PASSED\n24 VDC supply, CPU power, start/stop/E-stop input paths and contactor output path are connected. This is a training check, not a hardware safety validation.','pass');return true;}
+function plcRestoreLogic(){plcLab.rung={start:'START_PB',hold:'MOTOR_RUN',stop:'STOP_OK',estop:'ESTOP_OK',overload:'OL_OK',coil:'MOTOR_RUN'};plcLab.program=[{id:0,type:'MOTOR',tag:'MOTOR_RUN'}];plcLab.nextRung=1;plcLab.functions=[];plcRenderLadder();}
+function plcToggleSchematic(){plcLab.schematic=!plcLab.schematic;plcRenderPanel();plcSetStatus('Panel display: '+(plcLab.schematic?'IEC-style schematic symbols':'device layout view')+'.');}
+function plcAddRung(){plcLab.program.push({id:plcLab.nextRung++,type:'GENERIC',tag:'MOTOR_RUN',contact:'PROX'});plcRenderLadder();plcSetStatus('New ladder rung added. Configure its contact and output tags.');}
+function plcAddInstruction(type){if(type==='TON'||type==='TOF'||type==='CTU'||type==='CTD'){plcLab.functions.push({id:Date.now()+Math.random(),type,tag:type+'_1',preset:type.startsWith('CT')?5:3000,acc:0,enabled:false});plcRenderLadder();return;}const last=plcLab.program[plcLab.program.length-1];if(!last||last.type!=='GENERIC')plcAddRung();const rung=plcLab.program[plcLab.program.length-1];if(type==='COIL')rung.output='MOTOR_RUN';else rung.contact=type==='NC'?'STOP_OK':'PROX';rung.contactType=type;plcRenderLadder();}
+function plcRenderLadder(){const e=document.getElementById('plcLadder');if(!e)return;const r=plcLab.rung,opts=['START_PB','MOTOR_RUN','STOP_OK','ESTOP_OK','OL_OK','PROX'];const select=(value,field)=>`<select aria-label="${field}" onchange="plcSetRungTag('${field}',this.value)">${opts.map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}</select>`;let html=`<div class="plc-iec-rung"><span class="plc-iec-no">000</span><div class="plc-iec-rails"><div class="plc-iec-branch"></div><div class="plc-iec-block ${plcLab.values[r.start]?'active':''}"><span class="plc-iec-symbol">—| |—</span>${select(r.start,'start')}<small>NO · START</small></div><div class="plc-iec-block ${plcLab.motor?'active':''}"><span class="plc-iec-symbol">—| |—</span>${select(r.hold,'hold')}<small>NO · SEAL-IN</small></div><div class="plc-iec-block ${plcLab.values[r.stop]?'active':''}"><span class="plc-iec-symbol">—|/|—</span>${select(r.stop,'stop')}<small>NC · STOP</small></div><div class="plc-iec-block"><span class="plc-iec-symbol">—|/|—</span>${select(r.estop,'estop')}<small>NC · E-STOP</small></div><div class="plc-iec-block"><span class="plc-iec-symbol">—|/|—</span>${select(r.overload,'overload')}<small>NC · OVERLOAD</small></div><div class="plc-iec-block plc-iec-coil ${plcLab.motor?'active':''}"><span class="plc-iec-symbol">( )</span><small>${r.coil}</small></div></div></div>`;
+plcLab.program.filter(x=>x.type==='GENERIC').forEach((x,i)=>{html+=`<div class="plc-iec-rung"><span class="plc-iec-no">${String(x.id).padStart(3,'0')}</span><div class="plc-iec-rails"><div class="plc-iec-block"><span class="plc-iec-symbol">${x.contactType==='NC'?'—|/|—':'—| |—'}</span><select onchange="plcSetProgramTag(${x.id},this.value)">${opts.map(t=>`<option ${x.contact===t?'selected':''}>${t}</option>`).join('')}</select><small>${x.contactType||'NO'} CONTACT</small></div><div class="plc-iec-block plc-iec-coil"><span class="plc-iec-symbol">( )</span><small>${x.output||'MOTOR_RUN'}</small></div><button onclick="plcDeleteRung(${x.id})" title="Delete rung">×</button></div></div>`;});
+e.innerHTML=html;const f=document.getElementById('plcFunctionBlocks');if(f)f.innerHTML=plcLab.functions.map(x=>`<div class="plc-function-card"><strong>${x.type} · ${x.tag}</strong><div>Preset: <input type="number" min="1" value="${x.preset}" onchange="plcSetFunctionPreset('${x.id}',this.value)"> ${x.type.startsWith('CT')?'counts':'ms'}</div><div>Accumulated: <span class="state">${x.acc}</span></div><div>Status: <span class="state">${x.enabled?'ACTIVE':'READY'}</span></div><button onclick="plcRemoveFunction('${x.id}')">Remove</button></div>`).join('');}
+function plcSetRungTag(k,v){plcLab.rung[k]=v;plcRenderLadder();}
+function plcSetProgramTag(id,v){const x=plcLab.program.find(a=>a.id===id);if(x)x.contact=v;plcRenderLadder();}
+function plcDeleteRung(id){plcLab.program=plcLab.program.filter(x=>x.id!==id);plcRenderLadder();}
+function plcSetFunctionPreset(id,v){const x=plcLab.functions.find(a=>String(a.id)===String(id));if(x)x.preset=Math.max(1,Number(v)||1);plcRenderLadder();}
+function plcRemoveFunction(id){plcLab.functions=plcLab.functions.filter(x=>String(x.id)!==String(id));plcRenderLadder();}
+function plcRenderIO(){const e=document.getElementById('plcIOStrip');if(!e)return;const items=[['I0.0','START'],['I0.1','STOP OK'],['I0.2','E-STOP OK'],['Q0.0','MOTOR']];e.innerHTML=items.map(([a,n])=>`<div class="plc-io-card"><strong>${a} · ${n}</strong><span class="plc-io-state">${a==='I0.0'?(plcLab.values.START_PB?'ON':'OFF'):a==='I0.1'?(plcLab.values.STOP_OK?'ON':'OFF'):a==='I0.2'?(plcLab.values.ESTOP_OK?'ON':'OFF'):(plcLab.motor?'ON':'OFF')}</span></div>`).join('');}
+function plcRenderTags(){const e=document.getElementById('plcTagRows');if(!e)return;const rows=[['START_PB','%I0.0','BOOL',plcLab.values.START_PB],['STOP_OK','%I0.1','BOOL',plcLab.values.STOP_OK],['ESTOP_OK','%I0.2','BOOL',plcLab.values.ESTOP_OK],['OL_OK','%I0.3','BOOL',plcLab.values.OL_OK],['MOTOR_RUN','%M0.0','BOOL',plcLab.motor],['MOTOR_OUT','%Q0.0','BOOL',plcLab.motor]];e.innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td style="color:${x[3]?'#6fe0a6':'#8ea8b9'};font-weight:900">${x[3]?'TRUE':'FALSE'}</td></tr>`).join('');}
+function plcPress(tag){if(tag==='START_PB'){plcLab.values.START_PB=true;plcScan();setTimeout(()=>{plcLab.values.START_PB=false;plcScan();},180);}else{plcLab.values[tag]=!plcLab.values[tag];plcScan();}plcRenderIO();plcRenderTags();}
+function plcScan(){if(!plcCheckWiringQuiet()){plcLab.motor=false;plcUpdateOutput();return;}const r=plcLab.rung,tag=(k)=>!!plcLab.values[k]||(k==='MOTOR_RUN'&&plcLab.motor);const rung=((tag(r.start)||tag(r.hold))&&tag(r.stop)&&tag(r.estop)&&tag(r.overload));plcLab.motor=!!rung;plcLab.scan++;plcLab.functions.forEach(f=>{if(f.type==='TON'){f.acc=f.enabled?Math.min(f.preset,f.acc+100):0;f.enabled=!!plcLab.motor;}else if(f.type==='TOF'){if(plcLab.motor){f.enabled=true;f.acc=0;}else if(f.enabled){f.acc=Math.min(f.preset,f.acc+100);if(f.acc>=f.preset)f.enabled=false;}}else if(f.type==='CTU'){if(plcLab.values.PROX&&!f.lastInput)f.acc=Math.min(f.preset,f.acc+1);f.lastInput=!!plcLab.values.PROX;f.enabled=f.acc>=f.preset;}else if(f.type==='CTD'){if(plcLab.values.PROX&&!f.lastInput)f.acc=Math.max(0,f.acc-1);f.lastInput=!!plcLab.values.PROX;f.enabled=f.acc===0;}});plcUpdateOutput();plcRenderLadder();const log=document.getElementById('plcLogicMonitor');if(log)log.textContent=`SCAN ${plcLab.scan} · ${plcLab.running?'RUN':'SINGLE STEP'}\nRung 000: ${rung?'POWER FLOW TRUE':'POWER FLOW FALSE'}\n${r.start}: ${tag(r.start)?'1':'0'} | ${r.hold}: ${tag(r.hold)?'1':'0'}\n${r.stop}: ${tag(r.stop)?'1':'0'} | ${r.estop}: ${tag(r.estop)?'1':'0'} | ${r.overload}: ${tag(r.overload)?'1':'0'}\n${r.coil}: ${plcLab.motor?'ENERGIZED':'DE-ENERGIZED'}`;}
+function plcCheckWiringQuiet(){return plcHasWire('psu','L+','cpu','L+')&&plcHasWire('psu','M','cpu','M')&&plcHasWire('psu','L+','start','13')&&plcHasWire('start','14','cpu','I0.0')&&plcHasWire('psu','L+','stop','21')&&plcHasWire('stop','22','cpu','I0.1')&&plcHasWire('psu','L+','estop','21')&&plcHasWire('estop','22','cpu','I0.2')&&plcHasWire('cpu','Q0.0','coil','A1')&&plcHasWire('coil','A2','psu','M');}
+function plcUpdateOutput(){const m=document.getElementById('plcMotor');if(m){m.classList.toggle('running',plcLab.motor);m.innerHTML=`<span><span class="rotor">${plcLab.motor?'⟳':'◉'}</span>MOTOR K1 · ${plcLab.motor?'RUNNING':'STOPPED'}</span>`;}const c=document.getElementById('plcCpuState');if(c)c.textContent='CPU: '+(plcLab.running?'RUN':'STOP');plcRenderIO();plcRenderTags();plcLab.devices.forEach(d=>{if(d.type==='coil'||d.type==='lamp'){const led=document.querySelector('#plcBoardInner .plc-device.'+d.type+' .plc-led');if(led)led.classList.toggle('on',plcLab.motor);}});const sm=document.getElementById('plcScanMonitor');if(sm)sm.textContent=`Scan: ${plcLab.scan}\nI0.0 START = ${plcLab.values.START_PB?'ON':'OFF'}\nI0.1 STOP_OK = ${plcLab.values.STOP_OK?'ON':'OFF'}\nI0.2 ESTOP_OK = ${plcLab.values.ESTOP_OK?'ON':'OFF'}\nQ0.0 MOTOR = ${plcLab.motor?'ON':'OFF'}`;}
+function plcRun(){if(!plcCheckWiring()){plcLab.running=false;return;}if(plcLab.scanTimer)clearInterval(plcLab.scanTimer);plcLab.running=true;plcScan();plcLab.scanTimer=setInterval(plcScan,100);plcUpdateOutput();}
+function plcStop(){plcLab.running=false;if(plcLab.scanTimer)clearInterval(plcLab.scanTimer);plcLab.scanTimer=null;plcUpdateOutput();}
+function plcStep(){if(!plcCheckWiring())return;plcScan();}
+function plcReset(){plcStop();plcLab.scan=0;plcLab.motor=false;plcLab.functions.forEach(f=>{f.acc=0;f.enabled=false;f.lastInput=false;});plcLab.values={START_PB:false,STOP_OK:true,ESTOP_OK:true,OL_OK:true,PROX:false};plcUpdateOutput();const l=document.getElementById('plcLogicMonitor');if(l)l.textContent='PLC reset · outputs de-energized.';plcSetStatus('PLC reset. Inputs returned to their normal state.');}
 
 function calculateOhms(){
  const v=Number(document.getElementById('ohmV').value),r=Number(document.getElementById('ohmR').value),out=document.getElementById('ohmResult');
