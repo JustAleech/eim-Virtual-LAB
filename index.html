@@ -3248,7 +3248,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     guide.innerHTML='<span class="tool-caption">WIRE COLOR GUIDE</span><div class="wire-guide-row"><i style="background:#ef5050"></i><span><b>Line (L)</b> — live terminals</span></div><div class="wire-guide-row"><i style="background:#399cff"></i><span><b>Neutral (N)</b> — neutral terminals</span></div><div class="wire-guide-row"><i style="background:#22c98b"></i><span><b>Ground (G)</b> — grounding terminals</span></div>';
     content.appendChild(guide);
    }else if(basic){
-    const controls=[...basic.querySelectorAll('.mobile-tool-menu,.sim-quick-tools,.sim-controls')].filter(el=>!el.closest('#hubFloatingToolsPanel'));
+    const controls=[...basic.querySelectorAll('.mobile-tool-menu,.sim-quick-tools,.sim-controls,.sim-palette')].filter(el=>!el.closest('#hubFloatingToolsPanel'));
     controls.forEach(el=>content.appendChild(el));
     if(!controls.length){
      const hint=document.createElement('div');hint.className='wire-logic-info';hint.textContent='Simulator tools are not available in this module yet.';content.appendChild(hint);
@@ -3484,5 +3484,53 @@ body.menu-min #boardWrap{height:100dvh!important;min-height:100dvh!important;max
  },200);};
 })();
 </script>
+
+<style id="landscape-simulator-dock-fix">
+/* Landscape: reserve a dedicated dock below each simulator board. */
+@media (orientation:landscape) and (max-height:700px){
+  .basic-sim{padding-bottom:0!important;margin-bottom:8px!important}
+  .basic-sim .sim-layout{display:flex!important;flex-direction:column!important;gap:6px!important}
+  .basic-sim .sim-workspace{order:0!important;width:100%!important;min-width:0!important;padding:7px!important}
+  .basic-sim .sim-board{height:calc(100dvh - 205px)!important;min-height:190px!important;max-height:calc(100dvh - 205px)!important;width:100%!important;}
+  .basic-sim .sim-palette{display:none!important}
+  #hubFloatingToolsButton{left:auto!important;right:10px!important;bottom:10px!important;transform:none!important;width:58px!important;height:48px!important;border-radius:13px!important}
+  #hubFloatingToolsPanel{left:8px!important;right:8px!important;bottom:8px!important;top:auto!important;transform:none!important;width:auto!important;max-width:none!important;max-height:112px!important;padding:7px!important;border-radius:13px!important}
+  #hubFloatingToolsPanel .hub-tools-heading{margin:0 2px 5px!important;font-size:9px!important}
+  #hubFloatingToolsPanel .hub-tools-content{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:74px!important;padding-bottom:2px!important}
+  #hubFloatingToolsPanel .hub-tools-content>*{flex:0 0 auto!important;width:max-content!important;max-width:88vw!important;min-width:0!important;max-height:68px!important;overflow:auto!important}
+  #hubFloatingToolsPanel .mobile-tool-menu,#hubFloatingToolsPanel .sim-quick-tools,#hubFloatingToolsPanel .sim-controls,#hubFloatingToolsPanel .sim-palette{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;width:max-content!important;max-width:88vw!important;max-height:68px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:5px!important;margin:0!important;border-radius:10px!important}
+  #hubFloatingToolsPanel .sim-palette h3{display:none!important}
+  #hubFloatingToolsPanel .sim-palette button,#hubFloatingToolsPanel .mobile-tool-menu button,#hubFloatingToolsPanel .sim-quick-tools button,#hubFloatingToolsPanel .sim-controls button{display:inline-flex!important;flex:0 0 auto!important;min-width:max-content!important;min-height:34px!important;width:auto!important;margin:0!important;padding:6px 9px!important;font-size:10px!important;white-space:nowrap!important}
+  #hubFloatingToolsPanel .menu-label,#hubFloatingToolsPanel .tool-caption{display:none!important}
+}
+</style>
+
+<style id="fdas-cctv-bottom-material-dock">
+/* FDAS and CCTV: keep the device/material and cable selectors in a dedicated
+   bottom dock, matching the Electrical Installation simulator's bottom-tool
+   layout. The board remains in its own flexible area and is never covered. */
+#sysLab{min-height:0;overflow:hidden}
+#sysLab>#sView{order:1;flex:1 1 auto;min-height:90px;min-width:0}
+#sysLab>#sMon{order:2;flex:0 1 22dvh;max-height:22dvh;min-height:54px;overflow:auto}
+#sysLab>#sWire{order:3;flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:6px 9px calc(5px + env(safe-area-inset-bottom,0px));background:#0b1d2c;border-top:1px solid #31536d;border-bottom:0;scrollbar-width:thin}
+#sysLab>#sPal{order:4;flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:6px 9px calc(8px + env(safe-area-inset-bottom,0px));background:#0c2031;border-top:1px solid #31536d;border-bottom:0;scrollbar-width:thin}
+#sysLab>#sWire::before{content:'CABLES';flex:0 0 auto;color:#8ed3ff;font-size:9px;font-weight:900;letter-spacing:.08em;margin-right:3px}
+#sysLab>#sPal::before{content:'MATERIALS';flex:0 0 auto;color:#8ed3ff;font-size:9px;font-weight:900;letter-spacing:.08em;margin-right:3px}
+#sysLab>#sWire button,#sysLab>#sPal button{flex:0 0 auto;width:auto;min-width:max-content;min-height:36px;margin:0;padding:7px 11px;border-radius:9px;font-size:10px}
+#sysLab>#sPal button{background:#173b55;border-color:#37617c}
+#sysLab>#sPal button:active{background:#176b9d}
+#sysLab>#sWire button.w.on{outline:2px solid #fff;outline-offset:-2px}
+@media (orientation:landscape) and (max-height:700px){
+ #sysLab>#sMon{flex-basis:16dvh;max-height:16dvh;min-height:42px;padding:5px 8px}
+ #sysLab>#sWire,#sysLab>#sPal{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+ #sysLab>#sWire button,#sysLab>#sPal button{min-height:32px;padding:5px 9px;font-size:9px}
+ #sysLab>#sView{min-height:80px}
+}
+@media(max-width:600px){
+ #sysLab>#sPal::before,#sysLab>#sWire::before{font-size:8px}
+ #sysLab>#sPal button,#sysLab>#sWire button{min-height:38px;padding:7px 10px}
+}
+</style>
+
 </body>
 </html>
