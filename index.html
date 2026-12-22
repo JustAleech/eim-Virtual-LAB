@@ -698,6 +698,7 @@ body.app-hidden #simWireFab{display:none}
 #samplePreview .sp-actions button{flex:1 1 140px;min-height:46px}
 </style>
 
+<style>#tutorial{margin-top:22px}#tutorial h2{font-size:17px;margin:0 0 8px}.tut{border:1px solid #294a63;border-radius:12px;background:#0d2031;padding:0 14px;margin:8px 0}.tut summary{cursor:pointer;padding:13px 0;font-weight:bold;font-size:14px}.tut ol{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.6;color:#b8cbd9}</style>
 </head>
 <body class="app-hidden">
 <div id="landscapePrompt" role="dialog" aria-modal="true" aria-labelledby="landscapePromptTitle">
@@ -720,6 +721,7 @@ body.app-hidden #simWireFab{display:none}
    <button class="module-card" onclick="openLearning('cctv')"><span class="module-icon">◉</span><strong>CCTV Installation</strong><small>Camera types, recording systems, cabling, power, networking and positioning.</small></button>
    <button class="module-card" onclick="openLearning('electrical')"><span class="module-icon">Ω</span><strong>Electrical Learning Center</strong><small>Ohm’s law, electrical quantities, circuit rules, instruments, hand tools and safety.</small></button>
   </div>
+  <section id="tutorial" aria-label="How to use"><h2>How to use this hub</h2><details class="tut" open><summary>Getting started</summary><ol><li>Tap a training card above to open it.</li><li>Read the lesson, then open its simulator if it has one.</li><li>Tap <b>Back to menu</b> to choose another module.</li><li>On a phone, turn it sideways for a wider simulator board.</li></ol></details><details class="tut"><summary>EIM wiring simulator</summary><ol><li>Open <b>EIM Installation</b>, then <b>Open EIM Installation Simulator</b>.</li><li>Add devices from <b>Tools</b> and drag them into place.</li><li>Choose <b>Line</b>, <b>Neutral</b> or <b>Ground</b>.</li><li>Tap one terminal, then another, to connect them.</li><li>Tap <b>Run Test</b> and fix any faults listed in the Test Monitor.</li><li>To see a working circuit, tap <b>Samples</b>, pick one, then <b>Load on board</b>.</li></ol></details><details class="tut"><summary>FDAS and CCTV simulators</summary><ol><li>Open the module, then <b>Open Practice Simulator</b>.</li><li>Add devices, or tap <b>Load sample</b> for a working system.</li><li>Pick a cable type, then tap two matching terminals. Tap a cable to remove it.</li><li>Tap <b>Run test</b> to check your wiring.</li><li>FDAS: add smoke, apply heat or pull the call point to sound the alarm.</li><li>CCTV: watch the camera views, try night mode, motion and a power outage.</li></ol></details><details class="tut"><summary>Electrical Learning Center</summary><ol><li>Open the reviewer topics by tapping their titles.</li><li>Study the tool and material cards with their photos.</li><li>Use the Ohm’s Law calculator to check your answers.</li></ol></details></section>
   <div class="welcome-footer">Training and learning resource. Always follow current Philippine Electrical Code requirements, applicable laws, manufacturer instructions, and qualified supervision during actual installation work.</div>
  </div>
 </div>
