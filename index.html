@@ -1293,6 +1293,7 @@ function ductRoute(w){
 }
 function toggleTidy(btn){tidyWires=!tidyWires;wires.forEach(w=>{delete w.route;delete w.manual;delete w.user});btn.textContent='Tidy wires: '+(tidyWires?'On':'Off');render();}
 function routeWire(w,reservedRoutes=[]){
+ if(w.bends){const p=findPin(w.a,w.ap),q=findPin(w.b,w.bp);return p&&q?simplifyRoute(orthogonalizeRoute([p,...w.bends,q])):[];}
  if(tidyWires&&!w.user)return ductRoute(w);
  const a=findPin(w.a,w.ap),b=findPin(w.b,w.bp);
  const ca=components.find(c=>c.id===w.a),cb=components.find(c=>c.id===w.b);
@@ -1780,6 +1781,7 @@ document.addEventListener('pointermove',e=>{
  if(safe){
   w.route=route;
   w.user=true;
+  delete w.bends;
   if(wireDrag.mode==='whole')w.manual=true;
   wireDrag.blockedAttempt=false;
  }else{
@@ -3363,7 +3365,7 @@ const D={fire:{ac:['AC supply 230 V',[['L','L'],['N','N']]],panel:['Fire alarm p
 cctv:{ac:['AC supply 230 V',[['AC OUT','A']]],ups:['UPS',[['AC IN','A'],['AC OUT','A']]],sw:['PoE switch',[['AC','A'],['P1','E'],['P2','E'],['P3','E'],['P4','E'],['UPLINK','E'],['LAN','E']]],cam:['IP camera',[['PoE LAN','E']]],nvr:['NVR',[['AC','A'],['LAN','E'],['HDMI','V'],['SATA','S']]],hdd:['Hard drive',[['SATA','S']]],mon:['Monitor',[['AC','A'],['HDMI','V']]],router:['Router',[['AC','A'],['LAN','E']]]}};
 const SAMPLE={fire:['ac panel batt smoke heat mcp eol horn strobe eol','0.0-1.0 0.1-1.1 1.6-2.0 1.7-2.1 1.2-3.0 1.3-3.1 3.2-4.0 3.3-4.1 4.2-5.0 4.3-5.1 5.2-6.0 5.3-6.1 1.4-7.0 1.5-7.1 7.2-8.0 7.3-8.1 8.2-9.0 8.3-9.1'],
 cctv:['ac ups sw cam cam nvr hdd mon router','0.0-1.0 1.1-2.0 1.1-5.0 1.1-7.0 1.1-8.0 3.0-2.1 4.0-2.2 2.5-5.1 2.6-8.1 5.2-7.1 5.3-6.0']};
-let k='fire',dev=[],wires=[],wire='P',start=null,sel=null,zoom=1,alarm=null,silenced=false,acOff=false,night=false,motion=0,pan={},seq=1;
+let bends=[];let k='fire',dev=[],wires=[],wire='P',start=null,sel=null,zoom=1,alarm=null,silenced=false,acOff=false,night=false,motion=0,pan={},seq=1;
 let real=false;
 const T=(t,y=26,z=13)=>'<text x="30" y="'+y+'" font-size="'+z+'" font-weight="bold" text-anchor="middle" stroke="none" fill="#142f43">'+t+'</text>';
 const BOX='<rect x="8" y="6" width="44" height="32"/>',CIR='<circle cx="30" cy="22" r="17"/>';
@@ -3438,7 +3440,10 @@ function lines(){
  const uses=t=>wires.filter(w=>w.a===t||w.b===t).length,group=w=>w.c+'|'+(uses(w.a)>=uses(w.b)?w.a:w.b);
  const order=Object.keys(W[k]),rails=[...new Set([...wires].sort((p,q)=>order.indexOf(p.c)-order.indexOf(q.c)).map(group))];
  const col=t=>(+t.split(':')[1]%6-2.5)*6;
- b.firstElementChild.innerHTML=wires.map((w,i)=>{const[x,y]=at(w.a),[X,Y]=at(w.b),m=duct+rails.indexOf(group(w))*8,o=col(w.a),O=col(w.b),p='M'+x+' '+y+'h'+o+'V'+m+'H'+(X+O)+'V'+Y+'h'+(-O);return'<path d="'+p+'" fill="none" stroke="'+W[k][w.c][1]+'" stroke-width="2"/><path data-w="'+i+'" d="'+p+'" fill="none" stroke="transparent" stroke-width="7"/>'}).join('');}
+ b.firstElementChild.innerHTML=wires.map((w,i)=>{const[x,y]=at(w.a),[X,Y]=at(w.b),m=duct+rails.indexOf(group(w))*8,o=col(w.a),O=col(w.b),p=w.bends?'M'+x+' '+y+[...w.bends,[X,Y]].map(q=>'H'+q[0]+'V'+q[1]).join(''):'M'+x+' '+y+'h'+o+'V'+m+'H'+(X+O)+'V'+Y+'h'+(-O);return'<path d="'+p+'" fill="none" stroke="'+W[k][w.c][1]+'" stroke-width="2"/><path data-w="'+i+'" d="'+p+'" fill="none" stroke="transparent" stroke-width="7"/>'}).join('');}
+function corners(){ // corner points of the cable being drawn
+ const sv=$('sBoard').firstElementChild;sv.querySelectorAll('circle').forEach(c=>c.remove());
+ if(start)bends.forEach(q=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);c.setAttribute('r',6);c.setAttribute('fill',W[k][wire][1]);sv.appendChild(c);});}
 function panel(s){
  const l=$('sLcd'),act=$('sAct');act.innerHTML='';
  const btn=(t,fn)=>{const x=document.createElement('button');x.textContent=t;x.onclick=fn;act.appendChild(x);};
@@ -3494,10 +3499,11 @@ $('sysLab').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  else if(t.dataset.p){const a=t.dataset.p;sel=null;
   if(t.dataset.t!==wire){say('Wrong cable: this terminal needs '+W[k][t.dataset.t][0]+'.');return;}
   if(wires.some(w=>w.a===a||w.b===a)&&!multi(dev.find(d=>d.id==a.split(':')[0]))){wires=wires.filter(w=>w.a!==a&&w.b!==a);start=null;say('Cable removed from that terminal.');}
-  else if(!start){start=a;say('Now tap the second terminal.');}
-  else{if(start.split(':')[0]!==a.split(':')[0]&&$('sBoard').querySelector('[data-p="'+start+'"]').dataset.t===wire){wires.push({a:start,b:a,c:wire});say('Connected.');}else say('Connect two different devices with the same cable type.');start=null;}
+  else if(!start){start=a;bends=[];say('Tap the board to add corners, then tap the second terminal.');}
+  else{if(start.split(':')[0]!==a.split(':')[0]&&$('sBoard').querySelector('[data-p="'+start+'"]').dataset.t===wire){wires.push(bends.length?{a:start,b:a,c:wire,bends}:{a:start,b:a,c:wire});bends=[];say('Connected.');}else say('Connect two different devices with the same cable type.');start=null;}
   draw();}});
-$('sBoard').addEventListener('click',e=>{const i=e.target.getAttribute&&e.target.getAttribute('data-w');if(i!==null&&e.target.tagName==='path'){wires.splice(+i,1);draw();}});
+$('sBoard').addEventListener('click',e=>{if(start){if(!e.target.closest('.s-dev')){const q=$('sBoard').getBoundingClientRect();bends.push([Math.round((e.clientX-q.left)/zoom/10)*10,Math.round((e.clientY-q.top)/zoom/10)*10]);corners();}return;}
+const i=e.target.getAttribute&&e.target.getAttribute('data-w');if(i!==null&&e.target.tagName==='path'){wires.splice(+i,1);draw();}});
 $('sBoard').addEventListener('pointerdown',e=>{const el=e.target.closest('.s-dev');if(!el)return;
  if(window.removeMode){e.preventDefault();sel=+el.dataset.id;$('sDel').onclick();say('Component removed.');return;}
  if(e.target.closest('button'))return;e.preventDefault();
@@ -3841,6 +3847,68 @@ html.installed #installBar{display:none}
  addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(Math.abs(innerWidth-width)<60)return;width=innerWidth;if(!document.body.classList.contains('app-hidden'))fitEIM();fitLab();},250);});
  // computer keyboard: Delete removes the selected wire
  addEventListener('keydown',e=>{if(e.key==='Delete'&&!document.body.classList.contains('app-hidden'))deleteSelectedWire();});
+})();
+</script>
+<script id="manual-corners">
+(()=>{
+ let pts=[],owner=null;
+ const sync=()=>{if(owner!==wireStart){owner=wireStart;pts=[];}};
+ // tap the board between two terminals to set where the wire turns
+ document.getElementById('board').addEventListener('click',e=>{
+  sync();if(!wireStart||e.target.closest('.component,button,.cb-standard-control'))return;
+  e.stopPropagation();const p=boardPoint(e.clientX,e.clientY);
+  pts.push({x:Math.round(p.x/10)*10,y:Math.round(p.y/10)*10});render();
+ },true);
+ const done=window.completeWire;
+ window.completeWire=function(id,i){
+  sync();const n=wires.length,use=pts;done.apply(this,arguments);
+  if(wires.length>n&&use.length){wires[wires.length-1].bends=use;render();}
+ };
+ const draw=window.render;
+ window.render=function(){
+  draw.apply(this,arguments);sync();if(!wireStart||!pts.length)return;
+  const s=findPin(wireStart.id,wireStart.pin);if(!s)return;
+  svg.appendChild(svgPath(pathForRoute(orthogonalizeRoute([s,...pts,pts[pts.length-1]])),'wire-preview'));
+  pts.forEach(p=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r','7');c.setAttribute('class','wire-junction');svg.appendChild(c);});
+ };
+})();
+</script>
+<style id="menu-icons">
+body .module-grid .module-card:nth-child(1) .module-icon{background:linear-gradient(145deg,#fbbf24,#ea580c)!important;--glow:#fbbf24}
+body .module-grid .module-card:nth-child(1) strong{color:#fbbf24!important}
+body .module-grid .module-card:nth-child(1) .module-icon{animation:icBolt 2.4s ease-in-out infinite}
+body .module-grid .module-card:nth-child(2) .module-icon{background:linear-gradient(145deg,#fb7185,#be123c)!important;--glow:#fb7185}
+body .module-grid .module-card:nth-child(2) strong{color:#fb7185!important}
+body .module-grid .module-card:nth-child(2) .module-icon{animation:icBell 2.6s ease-in-out infinite}
+body .module-grid .module-card:nth-child(3) .module-icon{background:linear-gradient(145deg,#34d399,#047857)!important;--glow:#34d399}
+body .module-grid .module-card:nth-child(3) strong{color:#34d399!important}
+body .module-grid .module-card:nth-child(3) .module-icon{animation:icScan 3.2s ease-in-out infinite}
+body .module-grid .module-card:nth-child(4) .module-icon{background:linear-gradient(145deg,#c084fc,#6d28d9)!important;--glow:#c084fc}
+body .module-grid .module-card:nth-child(4) strong{color:#c084fc!important}
+body .module-grid .module-card:nth-child(4) .module-icon{animation:icFloat 3s ease-in-out infinite}
+body .module-grid .module-icon{width:48px;height:48px;font-size:26px;color:#fff!important;border:1px solid #fff6!important;box-shadow:0 0 18px var(--glow);text-shadow:0 2px 4px #0006}
+body .brand-icon{animation:icFloat 3.5s ease-in-out infinite}
+@keyframes icBolt{0%,70%,100%{scale:1;filter:none}76%{scale:1.18;filter:brightness(1.6)}82%{scale:1;filter:none}88%{scale:1.12;filter:brightness(1.4)}}
+@keyframes icBell{0%,60%,100%{rotate:0deg}66%,78%,90%{rotate:-14deg}72%,84%{rotate:14deg}}
+@keyframes icScan{0%,100%{rotate:-12deg;translate:-3px 0}50%{rotate:12deg;translate:3px 0}}
+@keyframes icFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+</style>
+<script id="auto-landscape">
+(()=>{
+ // phones only: a touch screen whose short side is under 600px
+ if(!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600))return;
+ const turn=async()=>{
+  if(!screen.orientation?.lock)return; // iPhone: the rotate message is shown instead
+  try{
+   const app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+   if(!app&&!document.fullscreenElement)await document.documentElement.requestFullscreen();
+   await screen.orientation.lock('landscape');
+   window.landscapeDismissed=true;document.getElementById('landscapePrompt').classList.remove('visible');
+  }catch(e){}
+ };
+ // browsers only allow this after a tap: try on the first tap and when a module is opened
+ addEventListener('click',turn,{once:true,capture:true});
+ addEventListener('click',e=>{if(e.target.closest('.module-card,[onclick*="launchEIMLab"],[onclick*="scrollToBasicSimulator"]'))turn();},true);
 })();
 </script>
 </body>
