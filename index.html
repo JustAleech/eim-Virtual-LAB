@@ -3294,7 +3294,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     content.appendChild(box);
     const wireBox=document.createElement('div');wireBox.className='eim-float-components';
     const wireTitle=document.createElement('span');wireTitle.className='tool-caption';wireTitle.textContent='WIRE ACTIONS';wireBox.appendChild(wireTitle);
-    [['cancelWire','Cancel Wire'],['deleteSelectedWire','Delete Wire'],['deselectWire','Deselect'],['finishWireGrouping','Group Wires'],['ungroupSelectedWires','Ungroup Wires'],['clearWires','Clear Wires']].forEach(([fn,label])=>{
+    [['toggleRemove','🗑 Remove component'],['cancelWire','Cancel Wire'],['deleteSelectedWire','Delete Wire'],['deselectWire','Deselect'],['finishWireGrouping','Group Wires'],['ungroupSelectedWires','Ungroup Wires'],['clearWires','Clear Wires']].forEach(([fn,label])=>{
      const b=document.createElement('button');b.type='button';b.textContent=label;
      b.addEventListener('click',()=>{if(typeof window[fn]==='function')window[fn]();});wireBox.appendChild(b);
     });
@@ -3498,7 +3498,9 @@ $('sysLab').addEventListener('click',e=>{const t=e.target.closest('button');if(!
   else{if(start.split(':')[0]!==a.split(':')[0]&&$('sBoard').querySelector('[data-p="'+start+'"]').dataset.t===wire){wires.push({a:start,b:a,c:wire});say('Connected.');}else say('Connect two different devices with the same cable type.');start=null;}
   draw();}});
 $('sBoard').addEventListener('click',e=>{const i=e.target.getAttribute&&e.target.getAttribute('data-w');if(i!==null&&e.target.tagName==='path'){wires.splice(+i,1);draw();}});
-$('sBoard').addEventListener('pointerdown',e=>{const el=e.target.closest('.s-dev');if(!el||e.target.closest('button'))return;e.preventDefault();
+$('sBoard').addEventListener('pointerdown',e=>{const el=e.target.closest('.s-dev');if(!el)return;
+ if(window.removeMode){e.preventDefault();sel=+el.dataset.id;$('sDel').onclick();say('Component removed.');return;}
+ if(e.target.closest('button'))return;e.preventDefault();
  const d=dev.find(x=>x.id==el.dataset.id),x=e.clientX,y=e.clientY,X=d.x,Y=d.y;sel=d.id;
  document.querySelectorAll('.s-dev').forEach(n=>n.style.outline=n===el?'3px solid #168fe0':'');
  const mv=v=>{d.x=Math.max(0,Math.min(1050,X+(v.clientX-x)/zoom));d.y=Math.max(0,Math.min(520,Y+(v.clientY-y)/zoom));el.style.left=d.x+'px';el.style.top=d.y+'px';lines()},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
@@ -3534,7 +3536,7 @@ body.menu-min #boardWrap{height:100dvh!important;min-height:100dvh!important;max
  const set=m=>{document.body.classList.toggle('menu-min',m);t.textContent=m?'☰ Show menu':'▲ Hide menu';};
  t.onclick=()=>set(!document.body.classList.contains('menu-min'));
  set(matchMedia('(max-width:760px),(max-height:520px)').matches);
- const b=document.createElement('button');b.type='button';
+ const b=document.createElement('button');b.type='button';b.id='labMenuBtn';
  const setLab=m=>{lab.classList.toggle('min',m);b.textContent=m?'☰ Show menu':'▲ Hide menu';};
  b.onclick=()=>setLab(!lab.classList.contains('min'));
  document.getElementById('sWire').before(b);
@@ -3579,7 +3581,7 @@ body.menu-min #boardWrap{height:100dvh!important;min-height:100dvh!important;max
  window.scrollToBasicSimulator=function(){
   open.apply(this,arguments);
   const small=matchMedia('(max-width:760px),(max-height:520px)').matches;
-  const t=document.getElementById('sWire').previousElementSibling;
+  const t=document.getElementById('labMenuBtn');
   if(small&&!lab.classList.contains('min'))t.click();
   if(matchMedia('(max-height:520px)').matches){document.getElementById('sZo').click();document.getElementById('sZo').click();document.getElementById('sZo').click();document.getElementById('sZo').click();}
  };
@@ -3745,32 +3747,50 @@ body>header,body #hubFloatingToolsPanel,body #simWireFab,body #simZoomFab{-webki
  render();
 })();
 </script>
-<style id="space-gray">
-:root{--bg:#2b2d31;--panel:#3a3d42;--edge:#ffffff26;--muted:#c3c6cc}
-html,body,body:not(.app-hidden),#sysLab{background:linear-gradient(155deg,#54575e 0%,#37393e 38%,#232428 100%) fixed!important}
-body>header,body .learning-nav,#sysLab>.row,#sysLab>#sMon,body #hubFloatingToolsPanel,body #hubFloatingToolsButton,body #simWireFab,body #simZoomFab,body #samplesList,#samplePreview .sp-box,#alert .alert-box,#tutCard,#sysLab>#camWin{background:linear-gradient(180deg,#5a5d64f2,#3b3d43f2)!important;border-color:#ffffff30!important}
-body .module-card,body .learning-section,body .learning-hero,body .learning-tile,body .tut,body .doc-fold,body .monitor-card,body .sim-palette,#courseNote{background:linear-gradient(160deg,#ffffff1f,#ffffff0a)!important;border-color:#ffffff29!important;box-shadow:inset 0 1px 0 #ffffff2e,0 8px 22px #0004!important}
-button:not(.success):not(.danger):not(.wire-tool):not(.delete-wire):not(.w):not(.s-pin):not(.module-card):not(.breaker-toggle):not(.device-toggle):not(.real-switch-button){background:linear-gradient(180deg,#777b83,#4c4f55)!important;border-color:#ffffff38!important}
-#boardWrap{background:#2f3136!important}
+<style>
+#removeBar{position:fixed;left:8px;bottom:8px;z-index:998000;display:none;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:12px;background:#8c1f28;box-shadow:0 6px 18px #0007;font-size:12px}
+#removeBar.on{display:flex}
+body #removeBar span{color:#fff!important}
+body .component,body .s-dev{touch-action:none}
 </style>
-<style id="classic-gray">
-:root{--bg:#c0c0c0;--panel:#cfcfcf;--edge:#808080;--text:#111;--muted:#333}
-html,body,body:not(.app-hidden),#sysLab{background:#c0c0c0!important;color:#111!important}
-body>header,body .learning-nav,#sysLab>.row,#sysLab>#sMon,body #hubFloatingToolsPanel,body #simWireFab,body #simZoomFab,body #samplesList,#samplePreview .sp-box,#alert .alert-box,#tutCard,#sysLab>#camWin,body main>aside,body #hubFloatingToolsPanel div{background:#d4d4d4!important;border-color:#808080!important;color:#111!important}
-body .module-card,body .learning-section,body .learning-hero,body .learning-tile,body .tut,body .doc-fold,body .monitor-card,body .sim-palette,#courseNote,.module-icon,.brand-icon{background:#e4e4e4!important;border:2px solid!important;border-color:#fff #808080 #808080 #fff!important;border-radius:8px!important;box-shadow:none!important;color:#111!important}
-body :is(h1,h2,h3,h4,p,li,td,th,b,strong,small,span,summary,label,.sub,.small,.welcome-kicker,.formula,.wire-logic-info,#sOut,#log,#faultList){color:#151515!important}
-body button:not(.success):not(.danger):not(.wire-tool):not(.delete-wire):not(.w):not(.s-pin):not(.module-card):not(.breaker-toggle):not(.device-toggle):not(.real-switch-button),body #hubFloatingToolsButton{background:#d0d0d0!important;color:#111!important;border:2px solid!important;border-color:#fff #6e6e6e #6e6e6e #fff!important;border-radius:6px!important;box-shadow:1px 1px 0 #0006!important}
-body button:not(.module-card) :is(span,b,small,strong){color:inherit!important}
-body :is(.success,.danger,.wire-tool,.delete-wire,.w,.breaker-toggle,.device-toggle,.real-switch-button),body :is(.success,.danger,.wire-tool,.delete-wire) *{color:#fff!important}
-body .status,body .sim-status,#boardWrap~* .status{color:#111!important;background:#eee!important}
-#sLcd,#sLcd *{color:#8dffb0!important}#sLcd.alarm{color:#ffb0b0!important}#sLcd.trouble{color:#ffe08a!important}
-.cb-standard-control,.cb-standard-control span,.learning-note{background:#e4e4e4!important;color:#111!important}
-.doc-table td,.doc-table th{border-color:#808080!important}
-#boardWrap{background:#a8a8a8!important}
-body #simWireFab button, body #simWireFab button :is(b,small){color:#fff!important}
-body .brand-mark,body .brand-mark div{color:#151515!important}
-#sysLab #sAct{background:transparent!important}
+<div id="removeBar" role="status"><span>Remove mode: tap a component</span><button type="button" id="removeDone">Done</button></div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const set=on=>{window.removeMode=on;$('removeBar').classList.toggle('on',on);labBtn.textContent=on?'✔ Done removing':'🗑 Remove component';};
+ window.toggleRemove=()=>{set(!window.removeMode);$('hubToolsClose')?.click();};
+ const labBtn=document.createElement('button');labBtn.type='button';labBtn.style.cssText='flex:0 0 auto;margin:4px 8px';
+ labBtn.onclick=()=>set(!window.removeMode);$('sWire').before(labBtn);
+ set(false);
+ $('removeDone').onclick=()=>set(false);
+ // EIM board: handle the tap before drag or wiring does
+ $('boardWrap').addEventListener('pointerdown',e=>{
+  const el=window.removeMode&&e.target.closest('.component');if(!el)return;
+  e.preventDefault();e.stopPropagation();selected=el.dataset.id;wireStart=null;previewPoint=null;deleteSelected();
+ },true);
+ $('sBack').addEventListener('click',()=>set(false));
+ const home=window.showWelcome;window.showWelcome=function(){set(false);home.apply(this,arguments);};
+})();
+</script>
+<style id="blue-glass">
+:root{--bg:#030814;--panel:#0b1a33;--edge:#6fb8ff40;--text:#eef6ff;--muted:#b9d2ee}
+html,body,body:not(.app-hidden),#sysLab{background:radial-gradient(ellipse at 10% 0%,#1557c0aa,transparent 48%),radial-gradient(ellipse at 95% 100%,#0891b277,transparent 45%),#030814 fixed!important;color:#eef6ff!important}
+body>header,body .learning-nav,#sysLab>.row,#sysLab>#sMon,body #hubFloatingToolsPanel,body #hubFloatingToolsButton,body #simWireFab,body #simZoomFab,body #samplesList,#samplePreview .sp-box,#alert .alert-box,#tutCard,#sysLab>#camWin,body main>aside,body #hubFloatingToolsPanel div{background:#0b1d3ccc!important;border-color:#7cc4ff45!important}
+body>header,body .learning-nav,#tutCard,#sysLab>#camWin,body #simWireFab,body #simZoomFab,body #hubFloatingToolsPanel{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+body .module-card,body .learning-section,body .learning-hero,body .learning-tile,body .tut,body .doc-fold,body .monitor-card,body .sim-palette,#courseNote{background:linear-gradient(150deg,#3b9dff2e,#ffffff0a 45%,#00000040)!important;border:1px solid #8ecfff45!important;border-radius:22px!important;box-shadow:inset 0 1px 0 #ffffff3d,0 10px 28px #0007!important}
+body .module-card:hover,body .module-card:active{border-color:#5eead4!important;box-shadow:inset 0 1px 0 #ffffff55,0 0 24px #38bdf870!important}
+.module-icon,.brand-icon{background:linear-gradient(150deg,#38bdf8,#1d4ed8)!important;border-color:#bae6fd66!important;color:#fff!important}
+body button:not(.success):not(.danger):not(.wire-tool):not(.delete-wire):not(.w):not(.s-pin):not(.module-card):not(.breaker-toggle):not(.device-toggle):not(.real-switch-button){background:linear-gradient(180deg,#60a5fa55,#1e3a8a88)!important;border:1px solid #93c5fd66!important;color:#fff!important}
+body .welcome-hero h1,body .learning-hero h1{background:linear-gradient(90deg,#fff,#67e8f9 55%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+body :is(h2,.welcome-kicker,.hub-tools-heading span,.tool-caption,.samples-heading,.sp-title){color:#67e8f9!important}
+body :is(h3,summary,.doc-card b,.learning-tile b,.formula,#camBar span){color:#fcd34d!important}
+body .module-card strong{color:#7dd3fc!important;font-size:16px}
+body :is(.learning-section,.tut,.doc-table) :is(li b,p b,td b,strong){color:#6ee7b7!important}
+body :is(.learning-section,.tut) li::marker{color:#38bdf8;font-weight:bold}
+body :is(p,li,td,.module-card small,.sub,.small,#tutText,#sOut,#log){color:#dbeafe!important}
+#courseNote b{color:#fcd34d}
+#boardWrap{background:#06101f!important}
 </style>
-<meta name="theme-color" content="#c0c0c0">
+<meta name="theme-color" content="#030814">
 </body>
 </html>
