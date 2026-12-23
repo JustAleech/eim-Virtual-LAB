@@ -1,15 +1,14 @@
-
 {
   "id": "./",
   "name": "Philippine Technical Learning Hub",
   "short_name": "PT Learning Hub",
-  "description": "An interactive electrical technology learning platform featuring EIM installation, PLC programming, FDAS, CCTV, pneumatic systems, and practical electrical simulation activities.",
+  "description": "Virtual training for electrical installation (EIM), fire detection and alarm, and CCTV systems.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#101522",
-  "theme_color": "#101522",
+  "orientation": "any",
+  "background_color": "#030814",
+  "theme_color": "#030814",
   "categories": [
     "education",
     "utilities"
