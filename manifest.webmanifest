@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Philippine Technical Learning Hub",
-  "short_name": "PT Learning Hub",
+  "name": "Electrical Installation and Maintenance",
+  "short_name": "EIM",
   "description": "Virtual training for electrical installation (EIM), fire detection and alarm, and CCTV systems.",
   "start_url": "./",
   "scope": "./",
