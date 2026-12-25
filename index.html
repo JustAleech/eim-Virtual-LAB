@@ -3532,7 +3532,7 @@ body:not(.menu-min) #menuTest{display:none}
 body.menu-min:not(.app-hidden)>header,body.menu-min main .mobile-howto,body.menu-min #wireHint{display:none!important}
 body.menu-min #boardWrap{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important}
 #sysLab.min>#sPal{display:none}
-#sysLab.min>.row:first-child>:not(#sTest):not(#sBack):not(#sLive):not(#sTut):not(#sSample){display:none}
+#sysLab.min>.row:first-child>:not(#sTest):not(#sBack):not(#sLive):not(#sTut):not(#sSample):not(#sHome){display:none}
 </style>
 <div id="menuBar"><button type="button" class="success" id="menuTest" onclick="runTest()">▶ Test</button><button type="button" id="menuToggle"></button></div>
 <script>
@@ -4046,6 +4046,118 @@ body #samplesList{max-width:calc(100vw - 16px)}
  });
  // the Tutorial buttons now play a video; the drawn animation is the backup
  [['eimTut',()=>'eim'],['sTut',()=>window.currentLearningKey==='cctv'?'cctv':'fire']].forEach(([id,k])=>{const b=$(id),old=b.onclick;b.onclick=()=>play(k(),old);});
+})();
+</script>
+<style id="swipe-menu">
+body #welcomeScreen .module-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:14px!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:18px calc(50% - var(--cw)/2)!important;--cw:min(86vw,520px)}
+body #welcomeScreen .module-grid::-webkit-scrollbar{display:none}
+body #welcomeScreen .module-grid .module-card{flex:0 0 var(--cw)!important;scroll-snap-align:center;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;text-align:center;min-height:210px!important;border-radius:28px!important;scale:.88;opacity:.55;transition:scale .35s,opacity .35s,border-color .35s!important;animation:none!important}
+body #welcomeScreen .module-grid .module-card.front{scale:1;opacity:1;border-color:#67e8f9!important}
+body #welcomeScreen .module-grid .module-icon{width:64px;height:64px;font-size:34px}
+#swipeNav{display:flex;justify-content:center;align-items:center;gap:10px}
+#swipeNav button{min-height:34px;min-width:40px;padding:4px 10px}
+#swipeDots{display:flex;gap:7px}
+#swipeDots i{width:8px;height:8px;border-radius:8px;background:#ffffff55;transition:width .3s,background .3s}
+#swipeDots i.on{width:22px;background:#67e8f9}
+@media (orientation:landscape) and (max-height:520px){
+ body #welcomeScreen .module-grid{--cw:min(70vw,540px);padding-top:8px!important;padding-bottom:8px!important}
+ body #welcomeScreen .module-grid .module-card{min-height:148px!important}
+ body #welcomeScreen .module-grid .module-icon{width:42px;height:42px;font-size:22px}
+}
+</style>
+<script>
+(()=>{
+ const grid=document.querySelector('#welcomeScreen .module-grid'),cards=[...grid.children];
+ const nav=document.createElement('div');nav.id='swipeNav';
+ nav.innerHTML='<span id="swipeDots" aria-hidden="true">'+cards.map(()=>'<i></i>').join('')+'</span>';
+ grid.after(nav);
+ const dots=[...nav.querySelectorAll('i')];let at=0,want=0;
+ const mark=()=>{const mid=grid.getBoundingClientRect().left+grid.clientWidth/2;
+  const gap=c=>{const r=c.getBoundingClientRect();return Math.abs(r.left+r.width/2-mid)};
+  if(!grid.clientWidth)return;
+  at=cards.reduce((best,c,i)=>gap(c)<gap(cards[best])?i:best,0);
+  cards.forEach((c,i)=>c.classList.toggle('front',i===at));dots.forEach((d,i)=>d.classList.toggle('on',i===at));};
+ const go=i=>{want=Math.max(0,Math.min(cards.length-1,i));const c=cards[want];grid.scrollTo({left:c.offsetLeft-grid.offsetLeft-(grid.clientWidth-c.offsetWidth)/2,behavior:'smooth'});};
+  grid.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+ cards.forEach((c,i)=>c.addEventListener('focus',()=>go(i)));
+ grid.addEventListener('pointerdown',()=>{want=null;},{passive:true});
+ // keep the chosen card centred when the screen turns or goes full screen
+ new ResizeObserver(()=>{if(want!==null&&grid.clientWidth)setTimeout(()=>go(want),60);mark();}).observe(grid);mark();
+})();
+</script>
+<style id="menu-home">
+body #menuBar{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px)}
+@media (orientation:landscape){
+ body:not(.app-hidden) #menuBar{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ body.app-hidden #menuBar{display:none}
+ body:not(.app-hidden) #menuBar button{padding:4px 2px;font-size:11px;min-width:0}
+ body:not(.app-hidden) #menuBar #menuToggle{grid-column:1/-1}
+ body:not(.app-hidden):not(.menu-min) #menuBar #menuTest{display:none}
+}
+@media (orientation:portrait){body:not(.app-hidden):not(.menu-min)>header{padding-top:92px!important}body.menu-min:not(.app-hidden) #boardWrap{padding-top:0!important}}
+</style>
+<script>
+(()=>{
+ const make=(id,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent='☰ Menu';b.setAttribute('aria-label','Back to main menu');b.onclick=fn;return b;};
+ document.getElementById('menuBar').prepend(make('eimHome',()=>showWelcome()));
+ document.getElementById('sTitle').after(make('sHome',()=>{document.getElementById('sBack').click();showWelcome();}));
+})();
+</script>
+<style id="pop-and-confirm">
+@keyframes simPop{0%{opacity:0;scale:.55}70%{opacity:1;scale:1.03}100%{opacity:1;scale:1}}
+#sysLab.pop,body.pop-eim>main,body.pop-eim>header{animation:simPop .6s cubic-bezier(.2,.9,.3,1.2) both!important}
+body.pop-eim>#menuBar,body.pop-eim>#simWireFab,body.pop-eim>#simZoomFab,body.pop-eim>#hubFloatingToolsButton{animation:simPop .6s .15s both}
+#leaveBox{position:fixed;inset:0;z-index:2000000;display:none;align-items:center;justify-content:center;padding:16px;background:#000a}
+#leaveBox.open{display:flex}
+#leaveBox>div{width:min(360px,100%);padding:20px;border-radius:22px;background:#0b1d3cf7;border:1px solid #7cc4ff66;text-align:center;box-shadow:0 20px 60px #000c;animation:simPop .35s both}
+#leaveBox h2{margin:0 0 6px;font-size:18px}
+#leaveBox p{margin:0 0 16px;font-size:13px}
+#leaveBox button{min-height:44px;padding:8px 18px;margin:0 4px}
+</style>
+<div id="leaveBox" role="alertdialog" aria-modal="true" aria-labelledby="leaveTitle" aria-describedby="leaveText"><div><h2 id="leaveTitle">Leave the simulator?</h2><p id="leaveText">Are you sure you want to go back? Export first if you want to keep your work.</p><button type="button" class="success" id="leaveNo">Stay here</button><button type="button" class="danger" id="leaveYes">Yes, go back</button></div></div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ // ask before leaving any simulator
+ let target=null,pass=false;
+ const close=()=>{$('leaveBox').classList.remove('open');target=null;};
+ addEventListener('click',e=>{
+  const b=!pass&&e.target.closest('#eimHome,#sHome,#sBack,body>header [onclick="showWelcome()"]');if(!b)return;
+  e.preventDefault();e.stopPropagation();target=b;$('leaveBox').classList.add('open');$('leaveNo').focus();
+ },true);
+ $('leaveNo').onclick=close;
+ $('leaveYes').onclick=()=>{const b=target;close();if(!b)return;pass=true;try{b.click();}finally{pass=false;}};
+ addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+</script>
+<style id="sim-loading">
+#simLoad{position:fixed;inset:0;z-index:1900000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#12408f,#030814 70%)}
+#simLoad.open{display:flex}
+#simLoad .spin{width:64px;height:64px;border-radius:50%;border:6px solid #ffffff22;border-top-color:#67e8f9;animation:loadSpin 1s linear infinite}
+#simLoad h2{margin:0;font-size:19px}
+#simLoad p{margin:0;font-size:13px;min-height:20px}
+#simLoad .track{width:min(420px,85%);height:10px;border-radius:10px;background:#ffffff1f;overflow:hidden}
+#loadFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#67e8f9)}
+@keyframes loadSpin{to{rotate:360deg}}
+</style>
+<div id="simLoad" role="status"><div class="spin" aria-hidden="true"></div><h2 id="loadName"></h2><div class="track"><i id="loadFill"></i></div><p id="loadPct" aria-hidden="true"></p><p id="loadTip"></p></div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),SECONDS=15;let timer=null;
+ const tips={eim:['Choose a wire color, then tap two terminals.','Neutral goes straight to the lamp.','Tap Test to find missing connections.','Tap Samples to see a finished circuit.','Practice safely: de-energize before real work.'],
+ fire:['Connect IN to OUT from one device to the next.','Put the end-of-line resistor after the last device.','The buzzer sounds when all connections are correct.','Apply heat or add smoke to test the alarm.','Reset the panel after each alarm test.'],
+ cctv:['Cameras connect to PoE ports P1 to P4.','The NVR needs a hard drive to record.','Connect HDMI from the NVR to the monitor.','Tap Live view to watch the cameras.','Try a power outage to test the UPS.']};
+ const names={eim:'Loading EIM Installation Simulator',fire:'Loading Fire Alarm (FDAS) Simulator',cctv:'Loading CCTV Simulator'};
+ function load(k){
+  clearInterval(timer);const start=Date.now();$('loadName').textContent=names[k];$('simLoad').classList.add('open');
+  const tick=()=>{const t=(Date.now()-start)/1000,part=Math.min(1,t/SECONDS);
+   $('loadFill').style.width=part*100+'%';$('loadPct').textContent=Math.floor(part*100)+'%';
+   $('loadTip').textContent='Tip: '+tips[k][Math.min(tips[k].length-1,Math.floor(t/3))];
+   if(part>=1){clearInterval(timer);$('simLoad').classList.remove('open');}};
+  tick();timer=setInterval(tick,100);
+ }
+ const launch=window.launchEIMLab;window.launchEIMLab=function(){launch.apply(this,arguments);load('eim');};
+ const open=window.scrollToBasicSimulator;window.scrollToBasicSimulator=function(){open.apply(this,arguments);load(window.currentLearningKey==='cctv'?'cctv':'fire');};
 })();
 </script>
 </body>
