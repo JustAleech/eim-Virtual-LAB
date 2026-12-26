@@ -4326,376 +4326,451 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
 <style id="meter-sim">
 #meterSim{
  --ms-bg:#0a1622;--ms-bar:#0f2030;--ms-panel:#122536;--ms-edge:#2d4a63;
- --ms-ink:#0e1720;--ms-text:#eaf3fa;--ms-muted:#97b1c6;
- --ms-red:#ef4444;--ms-blue:#3898ff;--ms-green:#22c55e;--ms-amber:#f59e0b;
+ --ms-text:#eaf3fa;--ms-muted:#97b1c6;
  position:fixed;inset:0;z-index:30000;display:none;flex-direction:column;
+ height:100dvh;max-height:100dvh;width:100vw;overflow:hidden;
  background:var(--ms-bg);color:var(--ms-text);
  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
- font-size:12px;overflow:hidden;user-select:none;-webkit-user-select:none;
+ font-size:11px;user-select:none;-webkit-user-select:none;
+ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
 }
 #meterSim *{box-sizing:border-box}
 #meterSim.open{display:flex}
 #meterSim button,#meterSim select{
  font-family:inherit;font-weight:600;border-radius:6px!important;
- cursor:pointer;touch-action:manipulation;min-height:30px;padding:4px 9px;font-size:11px;
+ cursor:pointer;touch-action:manipulation;min-height:26px;padding:3px 7px;font-size:10px;
  border:1px solid var(--ms-edge)!important;color:#fff!important;background:#1c3b54!important;
  box-shadow:none!important;transition:background .12s,border-color .12s,transform .06s;
+ line-height:1.1;
 }
 #meterSim button:hover{background:#265070!important;border-color:#5b8bb0!important}
 #meterSim button:active{transform:translateY(1px)}
-#meterSim button.sel{background:#0ea5e9!important;border-color:#7dd3fc!important;color:#062336!important}
-#meterSim button.danger{background:#991b1b!important;border-color:#ef4444!important}
+#meterSim button.sel{background:#0ea5e9!important;border-color:#7dd3fc!important;color:#052236!important}
 #meterSim button.success{background:#15803d!important;border-color:#4ade80!important}
-#meterSim select{background:#0a1926!important;color:#f1f5f9!important;padding:3px 6px;min-height:26px;font-size:11px}
+#meterSim button.danger{background:#991b1b!important;border-color:#ef4444!important}
+#meterSim button.warn-btn{background:#b45309!important;border-color:#fcd34d!important}
+#meterSim select{background:#0a1926!important;color:#f1f5f9!important;padding:3px 5px;min-height:28px;font-size:11px}
 
-/* TOP SIMULATOR TOOLBAR */
+/* TOP SLIM TOOLBAR */
 #mHud{
- flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
- padding:6px 12px;background:var(--ms-bar);border-bottom:1px solid var(--ms-edge);z-index:20;
+ flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:5px;
+ padding:4px 8px;background:var(--ms-bar);border-bottom:1px solid var(--ms-edge);z-index:20;
+ min-height:34px;
 }
-.mhud-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.2px;color:#e6f2fa}
-.mhud-title small{font-weight:500;font-size:10px;color:var(--ms-muted);border-left:1px solid var(--ms-edge);padding-left:8px}
-.mhud-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mhud-title{display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;color:#e6f2fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhud-title small{font-weight:500;font-size:9.5px;color:var(--ms-muted);border-left:1px solid var(--ms-edge);padding-left:6px}
+.mhud-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+#meterSim #mHud button{min-height:24px;padding:2px 6px;font-size:9.5px;white-space:nowrap}
 
-/* MAIN LAYOUT */
-#mMain{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;position:relative;overflow:hidden}
+/* MAIN LAYOUT: ZERO-SCROLL VIEWPORT LOCK */
+#mMain{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 304px 218px;overflow:hidden;position:relative}
 #mStage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 
 /* LOTO REFERENCE STRIP */
 #mSteps{
- flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none;
- background:#0d1c2b;border-bottom:1px solid #243c52;font-size:9px;z-index:10;
+ flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:3px 6px;overflow:hidden;
+ background:#0d1c2b;border-bottom:1px solid #243c52;font-size:8.5px;z-index:10;
 }
-#mSteps::-webkit-scrollbar{display:none}
 .mstep{
- flex:0 0 auto;padding:2px 5px;border:1px solid #304b63;border-radius:999px;
+ flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+ padding:2px 5px;border:1px solid #304b63;border-radius:999px;
  background:#152a3e;color:#9eb5c7;white-space:nowrap;
 }
 .mstep.done{background:#0f3d28;border-color:#22c55e;color:#a7f3d0}
-#mWireBtn{margin-left:auto;min-height:22px!important;padding:1px 7px!important;font-size:9px!important;background:#1a3650!important;white-space:nowrap}
+#mWireBtn{margin-left:auto;flex:0 0 auto;min-height:20px!important;padding:1px 6px!important;font-size:8.5px!important;background:#1a3650!important;white-space:nowrap}
 #mWireBtn.gnd-only{background:#14532d!important;border-color:#4ade80!important}
 
-/* REALISTIC EIM WORKSHOP BOARD */
+/* REALISTIC EIM WORKSHOP WALL (BOX-FREE HARDWARE!) */
 #mBoard{
- flex:1 1 0;min-height:0;position:relative;overflow:auto;padding:10px 8px 34px;
- background-color:#e9eef1;
- background-image:linear-gradient(#d5dde3 1px,transparent 1px),linear-gradient(90deg,#d5dde3 1px,transparent 1px);
- background-size:20px 20px;
- color:#10283a;
+ flex:1 1 0;min-height:0;position:relative;overflow:hidden;padding:8px 8px 6px;
+ background:
+  radial-gradient(circle at 22% 18%,rgba(255,255,255,.55),transparent 52%),
+  radial-gradient(circle at 80% 75%,rgba(148,163,184,.18),transparent 48%),
+  linear-gradient(180deg,#e6eaee 0%,#dbe1e6 68%,#cfc8bd 68.5%,#c3bbb0 100%);
+ color:#10283a;display:flex;align-items:stretch;justify-content:center;
 }
-#mBoard svg#mWires{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#mBoard::before{
+ content:"";position:absolute;left:0;right:0;top:68%;height:4px;
+ background:linear-gradient(#94a3b8,#64748b);opacity:.45;pointer-events:none;z-index:0;
+}
+#mBoard svg#mWires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #mBoard.flash::after{content:"";position:fixed;inset:0;background:radial-gradient(circle,#ffffffbb,#60a5fa44 38%,transparent 70%);pointer-events:none;z-index:50;animation:mFlash .38s ease-out forwards}
 @keyframes mFlash{0%{opacity:1}100%{opacity:0}}
 #mBoard.shake{animation:mShake .28s ease}
-@keyframes mShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+@keyframes mShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,2px)}}
 
 #mCards{
- position:relative;z-index:3;display:grid;gap:18px 10px;
- grid-template-columns:minmax(90px,.88fr) minmax(104px,1.02fr) minmax(176px,1.55fr) minmax(98px,.96fr);
- max-width:980px;margin:0 auto;align-items:stretch;
+ position:relative;z-index:3;width:100%;height:100%;min-height:0;
+ display:grid;gap:8px 8px;
+ grid-template-columns:minmax(0,.82fr) minmax(0,.98fr) minmax(0,1.62fr) minmax(0,.88fr);
+ grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr);
+ grid-template-areas:
+  "source meter panel lamp"
+  "rod spo co heat";
+ align-items:stretch;
 }
+.c-source{grid-area:source}.c-meter{grid-area:meter}.c-panel{grid-area:panel}.c-lamp{grid-area:lamp}
+.c-rod{grid-area:rod}.c-spo{grid-area:spo}.c-co{grid-area:co}.c-heat{grid-area:heat}
+
+/* BOX-FREE REAL COMPONENT CONTAINERS */
 .mcard{
- position:relative;background:#f9fbfc;border:2px solid #496073!important;border-radius:7px;
- padding:5px 4px 6px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;
- box-shadow:0 3px 8px rgba(15,32,48,.14);
+ position:relative;min-width:0;min-height:0;overflow:visible;
+ background:transparent!important;border:0!important;border-radius:0;
+ padding:2px 2px 2px;text-align:center;box-shadow:none!important;
+ display:flex;flex-direction:column;justify-content:space-between;align-items:center;
 }
 .mcard b.ctitle{
- display:block;margin:-1px 0 3px;padding:2px 4px;font-size:9px;letter-spacing:.2px;border-radius:3px;
- background:#1b364d;color:#f1f5f9!important;text-transform:uppercase;
+ display:inline-block;flex:0 0 auto;margin:0;padding:1px 6px;font-size:8.4px;font-weight:800;
+ letter-spacing:.2px;border-radius:999px;background:rgba(248,250,252,.92);
+ color:#172b3b!important;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ text-shadow:0 1px 0 #fff;max-width:100%;box-shadow:0 1px 2px rgba(15,23,42,.12);position:relative;z-index:4;
 }
-.mcard .csub{font-size:8px;color:#4e6678;margin:-1px 0 2px;line-height:1.1}
-.mcard.steel{
- background:linear-gradient(160deg,#dce2e7,#c2cbd2)!important;border:2px solid #4d5d6b!important;
- box-shadow:inset 0 0 0 2px #f1f5f9,0 4px 12px rgba(15,32,48,.22);
+.mcard .csub{
+ flex:0 0 auto;font-size:7px;color:#334155;font-weight:600;line-height:1.05;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(255,255,255,.8);
 }
-.mcard.steel>b.ctitle{background:#334155;color:#f8fafc!important}
-.mcard.utility{
- background:linear-gradient(180deg,#eef3f6,#d6e0e7)!important;border-color:#5b7083!important;
+/* Only the physical distribution panel itself is a real metal NEMA enclosure */
+.mcard.steel.eim-panel{
+ background:linear-gradient(155deg,#a9b3bc 0%,#8d99a4 55%,#76828e 100%)!important;
+ border:2px solid #39444e!important;border-radius:5px!important;padding:4px 5px 5px!important;
+ box-shadow:inset 0 1px 0 #e2e8f0,inset 0 0 0 2px #5e6a75,0 6px 14px rgba(15,23,42,.36)!important;
+ align-items:stretch;
 }
-.mcard.earth{
- background:linear-gradient(#53a646 0 20px,#3e7d34 20px 25px,#7d5129 25px 72%,#5c3a1d 72% 100%)!important;
- border-color:#2d4a28!important;
+.mcard.steel.eim-panel>b.ctitle{
+ background:#1e293b;color:#facc15!important;text-shadow:none;border-radius:2px;font-size:7.6px;
+ letter-spacing:.4px;padding:1.5px 5px;text-transform:uppercase;box-shadow:none;
 }
-.mcard.earth>b.ctitle{background:#1b3c24;color:#dcfce7!important}
-.mcard.live-glow{box-shadow:0 3px 8px rgba(15,32,48,.14),0 0 18px rgba(250,204,21,.6)}
+.mcard.live-glow .mart-wrap{filter:drop-shadow(0 0 20px rgba(250,204,21,.85))}
 .mcard .tag-badge{
- position:absolute;top:-9px;right:5px;background:#16a34a;color:#fff;font-size:8.5px;font-weight:700;
- padding:1px 5px;border-radius:999px;border:1px solid #fff;z-index:4;box-shadow:0 1px 3px #0004;
+ position:absolute;top:0;right:4px;background:#16a34a;color:#fff;font-size:7.5px;font-weight:800;
+ padding:0 4px;border-radius:999px;border:1.5px solid #fff;z-index:5;line-height:12px;
+ box-shadow:0 1px 4px rgba(0,0,0,.28);
 }
-.mart{display:block;margin:0 auto 2px;width:76px;height:52px}
-.mart.meter-art{width:76px;height:62px}
-.mart.supply-art{width:68px;height:56px}
-.mart.rod-art{width:78px;height:54px}
-.mpts{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:2px}
-.mpts-col{display:flex;flex-direction:column;gap:2px;align-items:center}
-.meter-io{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2px;margin:2px 0}
-.meter-disc{transform-origin:48px 42px;animation:mDisc 1.8s linear infinite}
+.mart-wrap{
+ flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;
+ padding:1px 0;overflow:visible;filter:drop-shadow(0 4px 5px rgba(15,23,42,.24));
+}
+.mart{max-width:100%;max-height:100%;width:auto;height:auto;display:block;overflow:visible}
+.mpts{flex:0 0 auto;display:flex;justify-content:center;flex-wrap:nowrap;gap:3px;margin-top:1px;z-index:4}
+.meter-io{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:2px;align-items:center;width:100%;z-index:4}
+.meter-io>button.pt{justify-self:center}
+.c-co .mart,.c-spo .mart{max-height:84%}
+.mpts-col{display:flex;flex-direction:column;gap:2px}
+.meter-disc{transform-origin:60px 56px;animation:mDisc 1.8s linear infinite}
 .meter-disc.stopped{animation-play-state:paused}
 @keyframes mDisc{to{transform:rotate(360deg)}}
 
 /* EIM DISTRIBUTION PANEL BOARD */
-.mcard.eim-panel{padding:5px 4px 6px;gap:3px}
-.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1}
-.ep-col{display:flex;flex-direction:column;gap:4px}
-.ep-bus{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:2px}
-.ep-slot-empty{flex:1;border:1.5px dashed #7a8a97;border-radius:4px;background:#ffffff40;display:flex;align-items:center;justify-content:center;font-size:7.5px;color:#475569;padding:3px}
-.brk-cell{background:#29323c;border:1.5px solid #111827;border-radius:4px;padding:3px 2px;position:relative}
-.brk-cell.main-cell{background:#1d2733;border-color:#0f172a;box-shadow:inset 0 0 0 1px #eab30899}
-.brk-led{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#1f2937;border:1px solid #000}
-.brk-led.hot{background:#ff3b30;box-shadow:0 0 6px #ff3b30}
+.mcard.eim-panel{padding:3px 3px 4px;gap:2px}
+.ep-grid{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.ep-col{display:flex;flex-direction:column;gap:3px;min-height:0}
+.ep-bus{flex:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:2px;align-items:center}
+#meterSim button[data-p="panel:G"]:not(.blk):not(.red){background:linear-gradient(#bbf7d0,#4ade80)!important;color:#052e16!important;border-color:#15803d!important;font-size:6.2px!important;padding:1px 3px!important}
+#meterSim button[data-p="SRC:G"]:not(.blk):not(.red),#meterSim button[data-p="MTR:G"]:not(.blk):not(.red){background:linear-gradient(#dcfce7,#86efac)!important;color:#052e16!important;border-color:#15803d!important}
+.mcard.steel.eim-panel{box-shadow:inset 0 1px 0 #e2e8f0,inset 0 0 0 2px #16a34a88,0 6px 14px rgba(15,23,42,.36)!important}
+.ep-slot-empty{flex:1 1 0;min-height:0;border:1px dashed #7a8a97;border-radius:3px;background:#ffffff38;display:flex;align-items:center;justify-content:center;font-size:6.5px;color:#475569}
+.brk-cell{flex:1 1 0;min-height:0;background:#29323c;border:1px solid #111827;border-radius:4px;padding:2px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.brk-cell.main-cell{background:#1d2733;box-shadow:inset 0 0 0 1px #eab30899}
+.brk-led{position:absolute;right:2px;top:2px;width:5px;height:5px;border-radius:50%;background:#1f2937}
+.brk-led.hot{background:#ff3b30;box-shadow:0 0 5px #ff3b30}
 #meterSim button.brk{
- display:block;width:100%;margin:0 auto 2px;padding:21px 2px 2px!important;font-size:8px!important;
- line-height:1.05;color:#fff!important;background:#1a2027!important;border-color:#0b0e14!important;
- position:relative;min-height:36px;border-radius:3px!important;
+ display:block;width:100%;margin:0;padding:15px 1px 1px!important;font-size:7px!important;
+ line-height:1;color:#fff!important;background:#1a2027!important;border-color:#0b0e14!important;
+ position:relative;min-height:26px!important;border-radius:3px!important;
 }
 #meterSim button.brk::before{
- content:"";position:absolute;left:50%;top:11px;width:18px;height:11px;margin-left:-9px;border-radius:2px;
- background:#22c55e;border:1.5px solid #052e16;z-index:1;
+ content:"";position:absolute;left:50%;top:7px;width:14px;height:7px;margin-left:-7px;border-radius:1.5px;
+ background:#22c55e;border:1px solid #052e16;z-index:1;
 }
-#meterSim button.brk.on::before{top:3px;background:#ef4444;border-color:#450a0a}
+#meterSim button.brk.on::before{top:2px;background:#ef4444;border-color:#450a0a}
 #meterSim button.brk::after{
- content:"";position:absolute;left:50%;top:3px;width:10px;height:19px;margin-left:-5px;
- background:#090c10;border-radius:2px;z-index:0;
+ content:"";position:absolute;left:50%;top:2px;width:8px;height:12px;margin-left:-4px;
+ background:#090c10;border-radius:1px;z-index:0;
 }
-#meterSim button.brk.clamped{outline:2.5px solid #38bdf8!important;outline-offset:1px}
+#meterSim button.brk.clamped{outline:2px solid #38bdf8!important}
 #meterSim button.clamp-btn{
- display:block;width:100%;margin-top:2px;min-height:19px;padding:1px 2px!important;font-size:8px!important;
- background:#0369a1!important;border-color:#38bdf8!important;color:#e0f2fe!important;
+ display:block;width:100%;min-height:14px!important;padding:1px!important;font-size:6.5px!important;
+ background:#0369a1!important;border-color:#38bdf8!important;color:#e0f2fe!important;border-radius:3px!important;
 }
 #meterSim button.clamp-btn.clamped{background:#0ea5e9!important;color:#062336!important}
 
-/* SCREW TERMINALS & BUSBARS */
+/* SCREW TERMINALS */
 #meterSim button.pt{
- min-width:34px;min-height:28px;padding:2px 5px!important;font-size:9px!important;font-weight:700;
- background:#e2e8f0!important;color:#0f2130!important;border:1.5px solid #475569!important;border-radius:4px!important;
- display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;
+ flex:0 1 auto;min-width:20px;min-height:19px!important;padding:1px 4px!important;font-size:7px!important;font-weight:800;
+ background:radial-gradient(circle at 35% 30%,#f8fafc,#cbd5e1 65%,#94a3b8)!important;
+ color:#0f2130!important;border:1.2px solid #334155!important;border-radius:999px!important;
+ display:inline-flex;align-items:center;justify-content:center;gap:1px;line-height:1;white-space:nowrap;
+ box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
 }
-#meterSim button.pt::after{content:"⊕";font-size:10px;line-height:10px;color:#475569}
-#meterSim button.pt.blk{background:#181a1f!important;color:#fff!important;border-color:#000!important;box-shadow:0 0 0 2.5px #1116!important}
-#meterSim button.pt.blk::after{color:#94a3b8}
-#meterSim button.pt.red{background:#dc2626!important;color:#fff!important;border-color:#7f1d1d!important;box-shadow:0 0 0 2.5px #dc262666!important}
-#meterSim button.pt.red::after{color:#fecaca}
-#meterSim button.pt.both{background:repeating-linear-gradient(135deg,#181a1f 0 6px,#dc2626 6px 12px)!important;color:#fff!important;border-color:#fbbf24!important}
-#meterSim button[data-p="NB"],#meterSim button[data-p="GB"],#meterSim button[data-p="G2"]{
- display:flex;flex-direction:row;gap:4px;width:100%;min-height:26px;font-size:9px!important;
-}
-#meterSim button[data-p="NB"]:not(.blk):not(.red){background:repeating-linear-gradient(90deg,#f1f5f9 0 8px,#cbd5e1 8px 12px)!important}
-#meterSim button[data-p="GB"]:not(.blk):not(.red),#meterSim button[data-p="G2"]:not(.blk):not(.red){background:repeating-linear-gradient(90deg,#e4a15a 0 8px,#b56d2c 8px 12px)!important;color:#1f1206!important}
-#meterSim button[data-p="NB"]::after,#meterSim button[data-p="GB"]::after,#meterSim button[data-p="G2"]::after{display:none}
+#meterSim button.pt.blk{background:#181a1f!important;color:#fff!important;border-color:#000!important;box-shadow:0 0 0 1.5px #1116!important}
+#meterSim button.pt.red{background:#dc2626!important;color:#fff!important;border-color:#7f1d1d!important;box-shadow:0 0 0 1.5px #dc262666!important}
+#meterSim button.pt.both{background:repeating-linear-gradient(135deg,#181a1f 0 5px,#dc2626 5px 10px)!important;color:#fff!important;border-color:#fbbf24!important}
+#meterSim button[data-p="NB"]:not(.blk):not(.red){background:repeating-linear-gradient(90deg,#f1f5f9 0 6px,#cbd5e1 6px 9px)!important}
+#meterSim button[data-p="GB"]:not(.blk):not(.red),#meterSim button[data-p="G2"]:not(.blk):not(.red){background:repeating-linear-gradient(90deg,#e4a15a 0 6px,#b56d2c 6px 9px)!important;color:#1f1206!important}
 
 /* TECHNICIAN STATUS BAR */
 #mDialog{
- flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:7px 12px;z-index:12;
- background:#0f2030;border-top:1px solid var(--ms-edge);min-height:46px;
+ flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:4px 9px;z-index:12;
+ background:#0f2030;border-top:1px solid var(--ms-edge);min-height:28px;
 }
-#mStatusDot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:#38bdf8;box-shadow:0 0 8px #38bdf888}
-#mStatusDot.ok{background:#22c55e;box-shadow:0 0 8px #22c55e88}
-#mStatusDot.warn{background:#f59e0b;box-shadow:0 0 8px #f59e0b88}
-#mStatusDot.danger{background:#ef4444;box-shadow:0 0 10px #ef4444}
-#mMsg{flex:1;min-width:0;font-size:11.5px;line-height:1.4;color:#dceaf5}
-#mMsg.warn{color:#fde68a}
-#mMsg.danger{color:#fca5a5}
-#mMsg.ok{color:#86efac}
+#mStatusDot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#38bdf8}
+#mStatusDot.ok{background:#22c55e}
+#mStatusDot.warn{background:#f59e0b}
+#mStatusDot.danger{background:#ef4444}
+#mMsg{flex:1;min-width:0;font-size:10px;line-height:1.25;color:#dceaf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mMsg.warn{color:#fde68a}#mMsg.danger{color:#fca5a5}#mMsg.ok{color:#86efac}
 
-/* RIGHT PANEL: REALISTIC ANALOG MULTIMETER (VOM) */
+/* =========================================================
+   SANWA SP20 ANALOG MULTIMETER PANE (NO SCROLLING!)
+   ========================================================= */
 #mSide{
- background:#0c1b29;border-left:1px solid var(--ms-edge);padding:9px;
- overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;z-index:15;
+ background:#0c1b29;border-left:1px solid var(--ms-edge);padding:6px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ min-width:0;min-height:0;overflow:hidden;z-index:15;
 }
-#mMeter{
- background:linear-gradient(165deg,#2b3036,#1a1e24 65%,#121519);
- border:2px solid #090b0e;border-radius:12px;padding:9px;
- box-shadow:inset 0 1px 0 #ffffff22,0 6px 18px #0008;
- display:flex;flex-direction:column;gap:6px;color:#e5e7eb;
+#mMeterCol{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ width:100%;height:100%;min-height:0;min-width:0;
 }
-.mm-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.7px;color:#cbd5e1}
-.mm-top .brand{font-weight:800;color:#f8fafc;letter-spacing:1.1px}
-.mm-top .model{color:#94a3b8;font-size:8.5px}
-.mm-top .cat{background:#b91c1c;color:#fff;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700}
-
-/* ANALOG METER FACE WINDOW */
+/* AUTHENTIC SP20 MOLDED CASE */
+#sp20{
+ position:relative;flex:1 1 0;min-height:0;max-height:100%;aspect-ratio:1/1.38;max-width:100%;
+ background:linear-gradient(170deg,#595d59 0%,#444845 48%,#393c39 100%);
+ border:2px solid #202320;border-radius:10px 10px 12px 12px;
+ padding:5px 6px 6px;
+ display:grid;grid-template-rows:46% 54%;gap:4px;
+ box-shadow:inset 0 1px 0 #ffffff28,inset -2px -2px 0 #00000044,0 6px 18px #000a;
+ overflow:hidden;
+}
+/* Slight top arch window */
 #mFaceWrap{
- background:linear-gradient(180deg,#fdfbf4,#f3eee0);
- border:3px solid #0b0d10;border-radius:8px 8px 4px 4px;padding:4px 4px 2px;
- position:relative;overflow:hidden;
- box-shadow:inset 0 2px 8px rgba(0,0,0,.22),inset 0 -1px 0 #fff;
+ position:relative;width:100%;height:100%;min-height:0;
+ background:linear-gradient(180deg,#f6f8f4,#eaede6);
+ border:2.5px solid #232624;border-radius:16px 16px 4px 4px / 8px 8px 4px 4px;
+ overflow:hidden;display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 2px 7px rgba(0,0,0,.22),inset 0 -1px 0 #fff;
 }
 #mFaceWrap::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(135deg,rgba(255,255,255,.35) 0%,transparent 36%,rgba(255,255,255,.08) 100%);
+ background:linear-gradient(130deg,rgba(255,255,255,.32) 0%,transparent 34%,rgba(255,255,255,.06) 100%);
 }
-#mFaceWrap.over{box-shadow:inset 0 0 0 2px #ef4444,inset 0 2px 10px rgba(239,68,68,.35)}
-#mFaceSvg{display:block;width:100%;height:auto}
-#mMechZero{
- text-align:center;font-size:7px;color:#475569;margin-top:-2px;padding-bottom:1px;letter-spacing:.5px;
-}
+#mFaceWrap.over{box-shadow:inset 0 0 0 2px #dc2626,inset 0 2px 10px rgba(220,38,38,.35)}
+#mFaceSvg{width:100%;height:100%;display:block}
 
-/* AUXILIARY STATUS BAR BELOW METER FACE */
-#mAuxBar{
- display:flex;align-items:center;justify-content:space-between;gap:5px;
- background:#11161c;border:1px solid #303945;border-radius:5px;padding:4px 7px;font-size:9.5px;
+/* SP20 LOWER BODY: CIRCULAR DIAL (LEFT) + 0Ω ADJ & JACKS (RIGHT) */
+#spLower{
+ display:grid;grid-template-columns:73% 27%;gap:2px;min-height:0;height:100%;align-items:stretch;
 }
-#mScaleHint{color:#93c5fd;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mExactWrap{display:flex;align-items:center;gap:4px;white-space:nowrap;color:#cbd5e1;font-size:9px;cursor:pointer}
-#mExactWrap input{margin:0;cursor:pointer}
-#mExactVal{font-family:"Courier New",monospace;font-weight:700;color:#4ade80;min-width:52px;text-align:right}
-#mExactVal.hidden{color:#475569}
+#spDialWrap{
+ position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;
+ background:#3c3f3c;border:1.5px solid #282a28;border-radius:7px;padding:1px;
+ box-shadow:inset 0 1px 0 #ffffff18;
+}
+#spDialSvg{width:100%;height:100%;display:block;max-height:100%;max-width:100%;overflow:visible}
+#spDialSvg .sp-rng{cursor:pointer}
+#spDialSvg .sp-rng:hover text{fill:#fde047}
+#spDialSvg .sp-knob{cursor:pointer;transition:transform .22s cubic-bezier(.22,.82,.25,1)}
 
-/* OHMS ZERO-ADJUST THUMBWHEEL & FUSE */
-#mAdjRow{
- display:flex;align-items:center;gap:6px;background:#141a21;border:1px solid #2e3742;
- border-radius:6px;padding:4px 7px;font-size:9.5px;
+#spRight{
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ padding:2px 2px 3px;min-width:0;min-height:0;gap:2px;
 }
-#mAdjRow label{font-weight:700;color:#86efac;white-space:nowrap}
-#mZeroAdj{flex:1;min-width:0;accent-color:#22c55e;cursor:pointer}
-#mFuseBtn{display:none;min-height:22px!important;padding:2px 6px!important;font-size:9px!important;background:#b91c1c!important;border-color:#fca5a5!important}
-#mFuseBtn.show{display:inline-flex;align-items:center;animation:mPulse .9s ease-in-out infinite}
-@keyframes mPulse{50%{filter:brightness(1.35)}}
+/* 0Ω ADJ RIBBED THUMBWHEEL */
+#spAdjBox{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%}
+#spWheel{
+ width:34px;height:34px;max-width:100%;aspect-ratio:1;border-radius:50%;cursor:grab;position:relative;touch-action:none;
+ background:
+  repeating-conic-gradient(from 0deg,#252725 0 9deg,#555855 9deg 15deg),
+  #3a3c3a;
+ border:2px solid #181a18;box-shadow:0 2px 4px #0008,inset 0 0 0 4px #2f322f;
+}
+#spWheel:active{cursor:grabbing}
+#spWheel::after{
+ content:"";position:absolute;inset:7px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#686c68,#2d302d);border:1px solid #1a1c1a;
+}
+#spWheelMark{
+ position:absolute;left:50%;top:3px;width:3px;height:7px;margin-left:-1.5px;border-radius:1px;
+ background:#eab308;z-index:2;
+}
+#spAdjLbl{font-size:7px;font-weight:800;color:#d6a73a;letter-spacing:.3px;line-height:1}
+#spAdjBtns{display:flex;gap:2px;width:100%;justify-content:center}
+#meterSim #spAdjBtns button{min-height:15px!important;min-width:18px;padding:0 3px!important;font-size:9px!important;border-radius:3px!important;background:#262926!important;border-color:#5a5e5a!important}
 
-/* RANGE SELECTOR SWITCH (SANWA-STYLE) */
-#mDialBox{
- background:#181d23;border:1px solid #343d48;border-radius:8px;padding:6px;
- display:flex;flex-direction:column;gap:5px;
+/* VERTICAL + AND - RECESSED BANANA JACKS (EXACT SP20 LAYOUT) */
+#spJacks{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:auto}
+.sp-plus{font-size:11px;font-weight:900;color:#d6a73a;line-height:1}
+.sp-jack{
+ width:22px;height:22px;border-radius:50%;border:2.5px solid #141614;position:relative;
+ box-shadow:inset 0 2px 4px #000,0 1px 0 #ffffff22;
 }
-.dial-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#mKnobWrap{display:flex;align-items:center;gap:7px}
-#mKnob{
- width:44px;height:44px;border-radius:50%;flex:0 0 44px;cursor:pointer;position:relative;
- background:radial-gradient(circle at 35% 30%,#434b56,#1b1f25 70%);
- border:2px solid #090b0e;box-shadow:0 2px 6px #0009,inset 0 1px 0 #ffffff22;
- transition:rotate .2s cubic-bezier(.2,.8,.2,1);
+.sp-jack.red{background:#8c1d18}
+.sp-jack.blk{background:#181a18}
+.sp-jack::after{
+ content:"";position:absolute;inset:5px;border-radius:50%;background:#090a09;border:1px solid #ffffff22;
 }
-#mKnob::after{
- content:"";position:absolute;left:18px;top:3px;width:5px;height:18px;border-radius:2px;
- background:linear-gradient(#f8fafc,#cbd5e1);border:1px solid #0f172a;
-}
-#mCurRange{font-size:10px;color:#e2e8f0;line-height:1.25}
-#mCurRange b{display:block;font-size:12px;color:#fde047}
-#mRanges{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
-#meterSim .d-btn{
- min-height:24px;padding:2px 2px!important;font-size:9px!important;border-radius:4px!important;
- background:#252c35!important;border-color:#3b4552!important;color:#e2e8f0!important;
-}
-#meterSim .d-btn.ac{border-bottom:2px solid #ef4444!important}
-#meterSim .d-btn.dc{border-bottom:2px solid #94a3b8!important}
-#meterSim .d-btn.ohm{border-bottom:2px solid #22c55e!important}
-#meterSim .d-btn.amp{border-bottom:2px solid #38bdf8!important}
-#meterSim .d-btn.sel{background:#f8fafc!important;color:#0f172a!important;border-color:#fde047!important;font-weight:800}
+.sp-jack.plugged.red{background:#ef4444;box-shadow:0 0 0 2px #fde047,inset 0 2px 3px #7f1d1d}
+.sp-jack.plugged.blk{background:#2d3135;box-shadow:0 0 0 2px #e2e8f0,inset 0 2px 3px #000}
+.sp-warn{font-size:5.6px;font-weight:800;color:#d6a73a;text-align:center;line-height:1.1;letter-spacing:.15px}
+.sp-fuse-lbl{font-size:5.2px;font-weight:700;color:#d6a73a;text-align:center;line-height:1.05;opacity:.92}
 
-/* 3 INPUT JACKS */
-#mJacks{
- display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
- background:#101419;border:1px solid #2c3540;border-radius:6px;padding:5px 4px;
+/* COMPACT METER ACTION BAR (ALWAYS VISIBLE, NO SCROLL) */
+#mQuickBar{
+ flex:0 0 auto;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
 }
-.mjack{
- display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
- padding:2px!important;background:transparent!important;border:0!important;min-height:0!important;
- color:#cbd5e1!important;font-size:8px!important;
-}
-.mjack i{
- display:block;width:20px;height:20px;border-radius:50%;border:3px solid #64748b;background:#0f172a;
- box-shadow:inset 0 2px 4px #000;
-}
-.mjack.plugged-b i{background:#111;border-color:#e2e8f0;box-shadow:0 0 0 2px #0f172a,0 0 6px #ffffff55}
-.mjack.plugged-r i{background:#dc2626;border-color:#fca5a5;box-shadow:0 0 0 2px #0f172a,0 0 7px #ef444488}
-.mjack.bad i{animation:mPulse .6s ease-in-out infinite;border-color:#ef4444}
-.mjack span{font-size:8px;line-height:1.05;text-align:center}
-
-/* PROBE CONTROLS */
-#mProbeBar{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-#meterSim #mProbeBar button{min-height:26px;font-size:10px!important;padding:2px 4px!important}
+#meterSim #mQuickBar button{min-height:24px!important;padding:2px 2px!important;font-size:8.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #meterSim button.p-blk{background:#181b20!important;border-color:#4b5563!important}
 #meterSim button.p-red{background:#991b1b!important;border-color:#ef4444!important}
-#meterSim button.p-act{outline:2px solid #fde047!important;outline-offset:1px}
-#mProbeUtil{display:flex;gap:4px}
-#mProbeUtil button{flex:1;min-height:24px!important;font-size:9.5px!important;padding:2px 4px!important}
-
-/* GROUNDING FINDINGS */
-#mFindBox{
- background:#0f2030;border:1px solid var(--ms-edge);border-radius:8px;padding:7px;
- display:flex;flex-direction:column;gap:4px;position:relative;z-index:2;
+#meterSim button.p-act{outline:2px solid #fde047!important;outline-offset:-1px}
+#mFuseBtn{display:none!important}
+#mFuseBtn.show{display:flex!important;align-items:center;justify-content:center;animation:mPulse .9s ease-in-out infinite}
+@keyframes mPulse{50%{filter:brightness(1.35)}}
+#mMiniInfo{
+ flex:0 0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;
+ background:#102233;border:1px solid var(--ms-edge);border-radius:5px;padding:2px 6px;font-size:8.5px;color:#b9d4ea;
 }
-#mFindBox .ftitle{font-size:10px;font-weight:700;color:#bae6fd;letter-spacing:.4px;border-bottom:1px solid #243c52;padding-bottom:3px}
-#mFind{display:flex;flex-direction:column;gap:3px}
-#mFind label{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;color:#d6e4f0}
-#mFind label span.tick{display:inline-block;color:#4ade80;min-width:14px;margin-right:2px;text-align:center;font-weight:700}
-#mResult{font-size:10px;line-height:1.4;color:#dceaf5;padding-top:2px}
-#mResult .ok{color:#4ade80}
-#mResult .bad{color:#f87171}
+#mScaleHint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#93c5fd}
+#mExactRead{font-family:"Courier New",monospace;font-weight:800;color:#4ade80;white-space:nowrap}
 
-/* TEST LEADS OVERLAY (cleanly routed below Lamp Fixture, never covers controls) */
-#mLeads{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:13}
-#mLeads .hand{transition:transform .25s ease-out}
+/* GROUNDING FINDINGS PANEL (3RD COLUMN ON DESKTOP, DRAWER SHEET ON MOBILE/TABLET) */
+#mFindPane{
+ background:#0c1b29;border-left:1px solid var(--ms-edge);padding:8px;
+ display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;overflow-y:auto;z-index:16;
+}
+#mFindPane .fp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #243c52;padding-bottom:4px}
+#mFindPane .fp-head b{font-size:11px;color:#bae6fd;letter-spacing:.3px}
+#mFindClose{display:none}
+#mFind{display:flex;flex-direction:column;gap:5px}
+#mFind label{display:flex;flex-direction:column;gap:2px;font-size:10px;color:#d6e4f0}
+#mFind label .frow{display:flex;align-items:center;gap:3px}
+#mFind label span.tick{display:inline-block;color:#4ade80;min-width:12px;text-align:center;font-weight:800}
+#mResult{font-size:10px;line-height:1.35;color:#dceaf5}
+#mResult .ok{color:#4ade80}#mResult .bad{color:#f87171}
+#mFindNote{font-size:9px;color:#8faac0;line-height:1.3;margin-top:auto}
+
+/* TEST LEADS OVERLAY */
+#mLeads{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:14}
+#mLeads .hand{transition:transform .22s ease-out}
 
 /* PROCEDURE MODAL */
-#mModal{
- position:fixed;inset:0;z-index:30050;display:none;align-items:center;justify-content:center;
- background:#000a;padding:16px;
-}
+#mModal{position:fixed;inset:0;z-index:30060;display:none;align-items:center;justify-content:center;background:#000a;padding:14px}
 #mModal.open{display:flex}
 #mModalCard{
- width:min(460px,100%);background:#112436;border:1px solid #4c7494;border-radius:12px;
- padding:18px;box-shadow:0 20px 60px #000b;color:#edf5fc;font-size:12px;line-height:1.55;
+ width:min(460px,100%);max-height:90dvh;overflow:auto;background:#112436;border:1px solid #4c7494;border-radius:12px;
+ padding:16px;box-shadow:0 20px 60px #000b;color:#edf5fc;font-size:11.5px;line-height:1.5;
 }
-#mModalCard h3{margin:0 0 10px;color:#7dd3fc;font-size:15px}
-#mModalCard ol{padding-left:20px;margin:6px 0 12px}
-#mModalCard li{margin-bottom:4px}
-#mModalCard .mactions{display:flex;justify-content:flex-end;margin-top:10px}
+#mModalCard h3{margin:0 0 8px;color:#7dd3fc;font-size:14px}
+#mModalCard ol{padding-left:18px;margin:6px 0 10px}
+#mModalCard .mactions{display:flex;justify-content:flex-end;margin-top:8px}
 
-/* DEFAULT EIM SIMULATOR LANDSCAPE GRID */
-@media (orientation:landscape){
- #mCards .c-source{grid-area:1/1}
- #mCards .c-meter{grid-area:1/2}
- #mCards .c-panel{grid-area:1/3}
- #mCards .c-lamp{grid-area:1/4}
- #mCards .c-rod{grid-area:2/1}
- #mCards .c-spo{grid-area:2/2}
- #mCards .c-co{grid-area:2/3}
- #mCards .c-heat{grid-area:2/4}
+/* TABLET / MEDIUM WIDTH (< 1080px): Findings becomes a slide-over drawer so Board + SP20 fit 100%! */
+@media (max-width:1079px){
+ #mMain{grid-template-columns:minmax(0,1fr) 292px}
+ #mFindPane{
+  display:none;position:fixed;right:8px;top:40px;bottom:8px;width:min(280px,calc(100vw - 16px));
+  border:1px solid #5380a3;border-radius:10px;box-shadow:0 16px 50px #000d;z-index:30040;
+ }
+ #mFindPane.open{display:flex}
+ #mFindClose{display:inline-flex!important;min-height:22px!important;padding:1px 7px!important}
 }
+
+/* MOBILE LANDSCAPE (e.g. 667x375, 844x390, 915x412): SIDE-BY-SIDE, ZERO SCROLL! */
 @media (orientation:landscape) and (max-height:520px){
- #mMain{grid-template-columns:minmax(0,1fr) 278px}
- #mHud{padding:4px 8px}
- #mBoard{padding:10px 8px 54px}
- #mCards{gap:16px 12px}
- .mart{width:70px;height:46px}
- .mart.meter-art{width:72px;height:58px}
- .mart.supply-art{width:64px;height:52px}
- .mart.rod-art{width:72px;height:52px}
- #mDialog{min-height:36px;padding:4px 10px}
- #mMsg{font-size:10.5px}
+ #mHud{min-height:29px;padding:2px 6px}
+ .mhud-title small{display:none}
+ #mMain{grid-template-columns:minmax(0,1fr) clamp(238px,36vw,298px)}
+ #mSteps{padding:2px 5px;font-size:8px}
+ .mstep{padding:1px 4px}
+ #mBoard{padding:4px}
+ #mCards{gap:6px 5px}
+ .mcard{padding:2px 2px 3px}
+ .mcard b.ctitle{font-size:7px;padding:1px 2px;margin-bottom:1px}
+ .mcard .csub{display:none}
+ #meterSim button.brk{min-height:24px!important;padding:12px 1px 1px!important;font-size:6.4px!important}
+ #meterSim button.brk::before{width:12px;height:5.5px;margin-left:-6px;top:6px}
+ #meterSim button.brk.on::before{top:1.5px}
+ #meterSim button.brk::after{width:6px;height:10px;margin-left:-3px;top:1.5px}
+ #meterSim button.pt{min-height:17px!important;font-size:6.5px!important;padding:0 2px!important}
+ #mDialog{min-height:23px;padding:2px 7px}
+ #mMsg{font-size:9px}
+ #mSide{padding:4px;gap:3px}
+ #mMeterCol{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:4px;align-items:center}
+ #sp20{width:100%;height:100%;aspect-ratio:auto;padding:4px;gap:3px;grid-template-rows:44% 56%}
+ #spWheel{width:26px;height:26px}
+ .sp-jack{width:18px;height:18px}
+ #mQuickBar{grid-template-columns:1fr;gap:3px;height:100%;align-content:center}
+ #meterSim #mQuickBar button{min-height:22px!important;font-size:8px!important;padding:2px 3px!important}
+ #mMiniInfo{flex-direction:column;align-items:stretch;padding:2px 4px;font-size:7.5px;gap:1px}
 }
+
+/* MOBILE PORTRAIT (e.g. 360x640, 390x844, 412x915): BOARD TOP + FULL SP20 + RAIL BOTTOM, ZERO SCROLL! */
 @media (orientation:portrait){
+ #mHud{min-height:34px;padding:3px 6px}
+ .mhud-title{font-size:10.5px}
+ .mhud-title small{display:none}
+ #meterSim #mHud button{min-height:24px;padding:2px 5px;font-size:9px}
  #mMain{display:flex;flex-direction:column}
- #mStage{flex:1 1 52%;min-height:0}
- #mSide{flex:1 1 48%;min-height:0;border-left:0;border-top:1px solid var(--ms-edge)}
- #mCards{grid-template-columns:repeat(2,minmax(140px,1fr));gap:16px 12px}
- #mBoard{padding:10px 8px 46px}
+ #mStage{flex:1 1 48%;min-height:0}
+ #mSteps{padding:2px 5px;gap:2px;font-size:7.5px}
+ .mstep{padding:1px 4px}
+ #mWireBtn{font-size:7.5px!important;padding:1px 5px!important}
+ #mBoard{padding:4px}
+ #mCards{gap:5px 4px;grid-template-columns:minmax(0,.78fr) minmax(0,.92fr) minmax(0,1.56fr) minmax(0,.84fr)}
+ .mcard{padding:1px 1px 2px;border-radius:0}
+ .mcard b.ctitle{font-size:6.4px;padding:1px 2px;margin-bottom:1px;letter-spacing:0}
+ .mcard .csub{display:none}
+ #meterSim button.brk{min-height:21px!important;padding:11px 0 1px!important;font-size:5.8px!important}
+ #meterSim button.brk::before{width:10px;height:6px;margin-left:-5px;top:5px}
+ #meterSim button.brk.on::before{top:1px}
+ #meterSim button.brk::after{width:6px;height:10px;margin-left:-3px;top:1px}
+ #meterSim button.pt{min-height:17px!important;min-width:14px;font-size:6.2px!important;padding:0 2px!important}
+ #meterSim button.clamp-btn{min-height:12px!important;font-size:5.6px!important;padding:0!important}
+ .ep-slot-empty{font-size:5.6px}
+ #mDialog{min-height:24px;padding:2px 6px}
+ #mMsg{font-size:8.8px}
+ #mSide{
+  flex:0 0 clamp(272px,49dvh,388px);border-left:0;border-top:1px solid var(--ms-edge);
+  padding:5px;gap:4px;overflow:hidden;
+ }
+ #mMeterCol{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px;align-items:stretch;width:100%;height:100%}
+ #sp20{height:100%;width:auto;max-width:100%;aspect-ratio:1/1.36;justify-self:center;padding:4px 5px;gap:3px;grid-template-rows:45% 55%}
+ #spWheel{width:30px;height:30px}
+ .sp-jack{width:20px;height:20px}
+ #mQuickBar{grid-template-columns:1fr;gap:3px;align-content:center}
+ #meterSim #mQuickBar button{min-height:24px!important;font-size:8.5px!important;padding:2px 4px!important}
+ #mMiniInfo{flex-direction:column;align-items:flex-start;gap:1px;padding:3px 5px;font-size:7.6px}
  #mLeads{display:none}
+ #mFindPane{
+  display:none;position:fixed;left:8px;right:8px;top:40px;max-height:calc(100dvh - 56px);width:auto;
+  border:1px solid #5380a3;border-radius:12px;box-shadow:0 16px 50px #000e;z-index:30040;
+ }
+ #mFindPane.open{display:flex}
+ #mFindClose{display:inline-flex!important}
 }
 </style>
-<div id="meterSim" role="dialog" aria-label="Analog Multimeter and Grounding Simulator">
+<div id="meterSim" role="dialog" aria-label="Sanwa SP20 Style Analog Multimeter and Grounding Simulator">
  <div id="mHud">
-  <div class="mhud-title">Analog Multimeter &amp; Grounding Simulator <small>EIM-360 VOM · Sanwa YX-360 Style</small></div>
+  <div class="mhud-title">Analog Multimeter &amp; Grounding <small>EIM-SP20 · 20kΩ/V DC · 9kΩ/V AC</small></div>
   <div class="mhud-nav">
-   <button type="button" id="mMute" title="Toggle audio">Sound: ON</button>
-   <button type="button" id="mHelp">Procedure</button>
-   <button type="button" id="mNew">New Fault</button>
-   <button type="button" id="mReport">Report</button>
+   <button type="button" id="mFindToggle" title="Open grounding findings checklist">Find <span id="mFindCount">0/5</span></button>
+   <button type="button" id="mMute" title="Toggle sound">♪ ON</button>
+   <button type="button" id="mHelp" title="Procedure">?</button>
+   <button type="button" id="mNew" title="Generate new hidden fault">New</button>
+   <button type="button" id="mReport" title="Report bug">🐞</button>
    <button type="button" id="mHome">Menu</button>
   </div>
  </div>
  <div id="mMain">
   <div id="mStage">
-   <div id="mSteps" aria-label="LOTO testing procedure">
-    <span class="mstep" id="stProve">1. Prove 230V</span>
-    <span class="mstep" id="stLoto">2. Main OFF</span>
-    <span class="mstep" id="stDead">3. Verify 0V</span>
-    <span class="mstep" id="stZero">4. Zero Ω (×1)</span>
-    <span class="mstep" id="stTest">5. Test 5 Grounds</span>
-    <span class="mstep" id="stLog">6. Check Findings</span>
-    <span class="mstep" id="stProve2">7. Re-Prove</span>
-    <button type="button" id="mWireBtn" title="Toggle all wires or grounding wires only">WIRES: ALL</button>
+   <div id="mSteps" aria-label="Testing procedure steps">
+    <span class="mstep" id="stProve">1·230V</span>
+    <span class="mstep" id="stLoto">2·OFF</span>
+    <span class="mstep" id="stDead">3·0V</span>
+    <span class="mstep" id="stZero">4·0Ω</span>
+    <span class="mstep" id="stTest">5·GND</span>
+    <span class="mstep" id="stLog">6·CHK</span>
+    <span class="mstep" id="stProve2">7·RE</span>
+    <button type="button" id="mWireBtn" title="Toggle all wires or grounding only">ALL</button>
    </div>
    <div id="mBoard"><svg id="mWires"></svg><div id="mCards"></div></div>
    <div id="mDialog">
@@ -4704,74 +4779,64 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    </div>
   </div>
   <div id="mSide">
-   <div id="mMeter">
-    <div class="mm-top">
-     <div><span class="brand">EIM-360</span> <span class="model">ANALOG MULTIMETER</span></div>
-     <span class="cat">CAT III 600V</span>
-    </div>
-    <div id="mFaceWrap">
-     <svg id="mFaceSvg" viewBox="0 0 280 154" aria-label="Analog multimeter dial scale"></svg>
-     <div id="mMechZero">ANTI-PARALLAX MIRROR · 20kΩ/VDC · 9kΩ/VAC</div>
-    </div>
-    <div id="mAuxBar">
-     <span id="mScaleHint">OFF — Select range</span>
-     <label id="mExactWrap" title="Reveal exact numeric reading to check your scale reading"><input type="checkbox" id="mShowExact">Exact:<span id="mExactVal" class="hidden">—</span></label>
-    </div>
-    <div id="mAdjRow">
-     <label for="mZeroAdj">0Ω ADJ</label>
-     <input type="range" id="mZeroAdj" min="-15" max="15" step="0.5" value="0" aria-label="Zero ohms adjust thumbwheel">
-     <button type="button" id="mFuseBtn" title="Install spare protective fuse">Replace Fuse</button>
-    </div>
-    <div id="mDialBox">
-     <div class="dial-head">
-      <div id="mKnobWrap">
-       <div id="mKnob" role="button" tabindex="0" title="Click to step rotary selector" aria-label="Rotary range selector"></div>
-       <div id="mCurRange"><small>SELECTED RANGE</small><b id="mRangeLabel">OFF</b></div>
+   <div id="mMeterCol">
+    <div id="sp20" aria-label="EIM-SP20 Analog Multimeter">
+     <div id="mFaceWrap">
+      <svg id="mFaceSvg" viewBox="0 0 280 156" aria-label="Analog scale dial"></svg>
+     </div>
+     <div id="spLower">
+      <div id="spDialWrap">
+       <svg id="spDialSvg" viewBox="0 0 220 214" aria-label="Rotary range selector"></svg>
       </div>
-      <span id="mBuzzLed" style="font-size:9px;color:#64748b">● BUZZ</span>
+      <div id="spRight">
+       <div id="spAdjBox">
+        <div id="spWheel" role="slider" tabindex="0" aria-label="0Ω ADJ thumbwheel" aria-valuemin="-15" aria-valuemax="15" aria-valuenow="0" title="Drag or use −/+ to zero ohms"><span id="spWheelMark"></span></div>
+        <div id="spAdjLbl">0ΩADJ</div>
+        <div id="spAdjBtns">
+         <button type="button" id="spAdjM" aria-label="Turn 0Ω ADJ left">−</button>
+         <button type="button" id="spAdjP" aria-label="Turn 0Ω ADJ right">+</button>
+        </div>
+       </div>
+       <div id="spJacks" aria-label="Test lead jacks">
+        <div class="sp-plus">+</div>
+        <div class="sp-jack red plugged" title="+V Ω mA red test lead jack"></div>
+        <div class="sp-warn">⚠ MAX.<br>500V ⏚</div>
+        <div class="sp-jack blk plugged" title="−COM black test lead jack"></div>
+        <div class="sp-fuse-lbl">FUSED<br>0.5A/250V</div>
+       </div>
+      </div>
      </div>
-     <div id="mRanges">
-      <button type="button" class="d-btn" data-m="OFF">OFF</button>
-      <button type="button" class="d-btn ac" data-m="AC1000">AC 1000V</button>
-      <button type="button" class="d-btn ac" data-m="AC250">AC 250V</button>
-      <button type="button" class="d-btn ac" data-m="AC50">AC 50V</button>
-      <button type="button" class="d-btn ac" data-m="AC10">AC 10V</button>
-      <button type="button" class="d-btn dc" data-m="DC250">DC 250V</button>
-      <button type="button" class="d-btn dc" data-m="DC50">DC 50V</button>
-      <button type="button" class="d-btn amp" data-m="ACA">AC A (25)</button>
-      <button type="button" class="d-btn ohm" data-m="X1">Ω ×1</button>
-      <button type="button" class="d-btn ohm" data-m="X10">Ω ×10</button>
-      <button type="button" class="d-btn ohm" data-m="X100">Ω ×100</button>
-      <button type="button" class="d-btn ohm" data-m="BUZZ">BUZZ/×1</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;justify-content:center">
+     <div id="mMiniInfo">
+      <span id="mScaleHint">OFF</span>
+      <span id="mExactRead">—</span>
      </div>
-    </div>
-    <div id="mJacks" role="group" aria-label="Meter input jacks">
-     <button type="button" class="mjack" id="jkA" title="Plug red test lead into +10A jack"><i></i><span>+10A<br>FUSED</span></button>
-     <button type="button" class="mjack plugged-b" id="jkC" title="Black lead connected to −COM" disabled><i></i><span>−COM</span></button>
-     <button type="button" class="mjack plugged-r" id="jkV" title="Plug red test lead into +VΩmA jack"><i></i><span>+V Ω mA</span></button>
-    </div>
-    <div id="mProbeBar">
-     <button type="button" class="p-blk" id="pSelB">● Black (−COM)</button>
-     <button type="button" class="p-red" id="pSelR">● Red (+VΩA)</button>
-    </div>
-    <div id="mProbeUtil">
-     <button type="button" id="mTouch">Touch tips</button>
-     <button type="button" id="mClear">Lift probes</button>
-     <button type="button" id="mClampBtn" title="Attach AC clamp sensor for safe branch current measurement">Clamp</button>
+     <div id="mQuickBar">
+      <button type="button" class="p-blk" id="pSelB">● BLK (−)</button>
+      <button type="button" class="p-red" id="pSelR">● RED (+)</button>
+      <button type="button" id="mTouch">Touch tips</button>
+      <button type="button" id="mClear">Lift</button>
+      <button type="button" id="mClampBtn" title="Attach AC clamp sensor (0–25A)">Clamp A~</button>
+      <button type="button" id="mBuzzBtn" title="Toggle continuity buzzer on Ω ×1">Buzz: ON</button>
+      <button type="button" id="mExactBtn" title="Show/hide exact numeric value">Exact: OFF</button>
+      <button type="button" class="danger" id="mFuseBtn">Fuse!</button>
+     </div>
     </div>
    </div>
-   <div id="mFindBox">
-    <div class="ftitle">Grounding Findings (&lt; 1 Ω = Good)</div>
-    <div id="mFind"></div>
-    <button type="button" class="success" id="mCheck">Check Findings</button>
-    <div id="mResult"></div>
-   </div>
+  </div>
+  <div id="mFindPane" role="region" aria-label="Grounding findings">
+   <div class="fp-head"><b>Grounding Findings (&lt;1Ω)</b><button type="button" id="mFindClose">✕</button></div>
+   <div id="mFind"></div>
+   <button type="button" class="success" id="mCheck">Check Findings</button>
+   <div id="mResult"></div>
+   <div id="mFindNote">Panel, meter &amp; mast casings are bonded to G1/G2. A multimeter checks grounding conductors only; soil resistance requires an earth resistance tester.</div>
   </div>
  </div>
  <svg id="mLeads" aria-hidden="true"></svg>
  <div id="mModal" role="dialog" aria-modal="true" aria-labelledby="mModalTitle">
   <div id="mModalCard">
-   <h3 id="mModalTitle">Standard Testing Procedure</h3>
+   <h3 id="mModalTitle">Standard Grounding Procedure</h3>
    <div id="mModalBody"></div>
    <div class="mactions"><button type="button" class="success" id="mModalOk">Close</button></div>
   </div>
@@ -4779,123 +4844,192 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
 </div>
 <script>
 (()=>{
- const $=id=>document.getElementById(id),box=$('meterSim'),NS='http://www.w3.org/2000/svg';
+ const $=id=>document.getElementById(id),box=$('meterSim');
  const DEV={co:'Convenience Outlet',spo:'SPO (Aircon)',heat:'Water Heater',lamp:'Lamp Fixture',rod:'Grounding System'};
  const BR={heat:'b40',co:'b30',spo:'b20',lamp:'b15'};
- const BRN={b40:'40A Heater',b30:'30A CO',b20:'20A SPO',b15:'15A Lamp'};
  const AMPS={b40:10.5,b30:2.4,b20:6.2,b15:0.52};
  const UPSTREAM_L=new Set(['SRC:L','MTR:IN_L','MTR:OUT_L','ML']);
  const LEAD_R=0.2;
- const R_CENTER=20; // Sanwa YX-360 style center-scale ohms on x1
+ const R_CENTER=20; // SP20 center-scale ohms on x1
 
- // Range selector metadata (angle in degrees around center knob)
+ // Exact Sanwa SP20 rotary dial positions (0° = 12 o'clock, clockwise positive)
  const RANGES=[
-  {id:'OFF',   label:'OFF',      grp:'OFF', ang:-150, scale:'OFF — Select range'},
-  {id:'AC1000',label:'AC 1000V', grp:'AC',  ang:-120, scale:'Read RED 0–10 arc × 100', full:1000},
-  {id:'AC250', label:'AC 250V',  grp:'AC',  ang:-95,  scale:'Read RED 0–250 arc',      full:250},
-  {id:'AC50',  label:'AC 50V',   grp:'AC',  ang:-70,  scale:'Read RED 0–50 arc',       full:50},
-  {id:'AC10',  label:'AC 10V',   grp:'AC',  ang:-45,  scale:'Read RED 0–10 arc',       full:10},
-  {id:'DC250', label:'DC 250V',  grp:'DC',  ang:-15,  scale:'Read BLK 0–250 arc',      full:250},
-  {id:'DC50',  label:'DC 50V',   grp:'DC',  ang:15,   scale:'Read BLK 0–50 arc',       full:50},
-  {id:'ACA',   label:'AC A (25)',grp:'AMP', ang:45,   scale:'Read BLUE 0–25A arc',     full:25},
-  {id:'X1',    label:'Ω ×1',     grp:'OHM', ang:75,   scale:'Read GREEN Ω arc × 1',    mult:1},
-  {id:'X10',   label:'Ω ×10',    grp:'OHM', ang:105,  scale:'Read GREEN Ω arc × 10',   mult:10},
-  {id:'X100',  label:'Ω ×100',   grp:'OHM', ang:135,  scale:'Read GREEN Ω arc × 100',  mult:100},
-  {id:'BUZZ',  label:'BUZZ/×1',  grp:'OHM', ang:160,  scale:'Ω ×1 + buzzer (< 50 Ω)',  mult:1, buzz:true}
+  {id:'ACV500', txt:'500', grp:'AC',  ang:10,  full:500,  label:'ACV 500V',  scale:'ACV 500: V·A 50 ×10'},
+  {id:'ACV250', txt:'250', grp:'AC',  ang:30,  full:250,  label:'ACV 250V',  scale:'ACV 250: black 0–250'},
+  {id:'ACV50',  txt:'50',  grp:'AC',  ang:50,  full:50,   label:'ACV 50V',   scale:'ACV 50: black 0–50'},
+  {id:'ACV10',  txt:'10',  grp:'AC',  ang:70,  full:10,   label:'ACV 10V',   scale:'ACV 10: red 0–10'},
+  {id:'OFF',    txt:'OFF', grp:'OFF', ang:90,             label:'OFF',       scale:'OFF'},
+  {id:'X1K',    txt:'×1k', grp:'OHM', ang:111, mult:1000, label:'Ω ×1k',     scale:'Ω arc ×1k'},
+  {id:'X100',   txt:'×100',grp:'OHM', ang:129, mult:100,  label:'Ω ×100',    scale:'Ω arc ×100'},
+  {id:'X10',    txt:'×10', grp:'OHM', ang:147, mult:10,   label:'Ω ×10',     scale:'Ω arc ×10'},
+  {id:'X1',     txt:'×1',  grp:'OHM', ang:165, mult:1,    label:'Ω ×1',      scale:'Ω arc ×1 (right=0)'},
+  {id:'DCA025', txt:'0.25',grp:'DCA', ang:188, full:0.25, label:'DCA 0.25A', scale:'DCA 0.25A: V·A ÷1000'},
+  {id:'DCA25M', txt:'25m', grp:'DCA', ang:206, full:0.025,label:'DCA 25mA',  scale:'DCA 25mA: V·A ÷10'},
+  {id:'DCA2M5', txt:'2.5m',grp:'DCA', ang:224, full:0.0025,label:'DCA 2.5mA',scale:'DCA 2.5mA'},
+  {id:'DCA50U', txt:'50µ', grp:'DCA', ang:242, full:0.00005,label:'DCA 50µA',scale:'DCA 50µA'},
+  {id:'DCV2_5', txt:'2.5', grp:'DC',  ang:262, full:2.5,  label:'DCV 2.5V',  scale:'DCV 2.5: 0–250 ÷100'},
+  {id:'DCV5',   txt:'5',   grp:'DC',  ang:280, full:5,    label:'DCV 5V',    scale:'DCV 5: 0–50 ÷10'},
+  {id:'DCV10',  txt:'10',  grp:'DC',  ang:298, full:10,   label:'DCV 10V',   scale:'DCV 10: 0–10'},
+  {id:'DCV50',  txt:'50',  grp:'DC',  ang:316, full:50,   label:'DCV 50V',   scale:'DCV 50: 0–50'},
+  {id:'DCV100', txt:'100', grp:'DC',  ang:333, full:100,  label:'DCV 100V',  scale:'DCV 100: 0–10 ×10'},
+  {id:'DCV500', txt:'500', grp:'DC',  ang:349, full:500,  label:'DCV 500V',  scale:'DCV 500: 0–50 ×10'}
  ];
  const RMAP=Object.fromEntries(RANGES.map(r=>[r.id,r]));
 
- // Analog dial geometry
- const CX=140,CY=148,ARC_MIN=-52,ARC_MAX=52; // degrees from vertical up
+ // === BUILD AUTHENTIC SANWA SP20 METER FACE SVG ===
+ const CX=140,CY=154,ARC_MIN=-51,ARC_MAX=51;
  const deg2rad=d=>(d-90)*Math.PI/180;
- const polar=(r,deg)=>[CX+r*Math.cos(deg2rad(deg)),CY+r*Math.sin(deg2rad(deg))];
- const arcPath=(r,a1,a2)=>{const[x1,y1]=polar(r,a1),[x2,y2]=polar(r,a2);return'M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1);};
+ const polar=(cx,cy,r,deg)=>[cx+r*Math.cos(deg2rad(deg)),cy+r*Math.sin(deg2rad(deg))];
+ const arcPath=(r,a1,a2)=>{const[x1,y1]=polar(CX,CY,r,a1),[x2,y2]=polar(CX,CY,r,a2);return'M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1);};
  const f2a=f=>ARC_MIN+(ARC_MAX-ARC_MIN)*f;
 
- function buildAnalogFace(){
+ function buildFace(){
   let s='';
-  // Subtle dial plate arcs
-  s+='<path d="'+arcPath(122,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#15803d" stroke-width="1.8"/>';
-  s+='<path d="'+arcPath(106,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#cbd5e1" stroke-width="9"/>'; // anti-parallax mirror
-  s+='<path d="'+arcPath(106,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#94a3b8" stroke-width="0.8"/>';
-  s+='<path d="'+arcPath(93,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#1e293b" stroke-width="1.4"/>';
-  s+='<path d="'+arcPath(77,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#b91c1c" stroke-width="1.4"/>';
-  s+='<path d="'+arcPath(62,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#0369a1" stroke-width="1.1"/>';
+  // Scale arcs: top Ω, mirror, V·A black, AC10V red, subtle inner reference arcs
+  s+='<path d="'+arcPath(128,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#1e2420" stroke-width="1.5"/>';
+  s+='<path d="'+arcPath(111,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#c8cfcb" stroke-width="9"/>'; // anti-parallax mirror
+  s+='<path d="'+arcPath(111,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#9aa39d" stroke-width="0.7"/>';
+  s+='<path d="'+arcPath(100,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#1e2420" stroke-width="1.2"/>';
+  s+='<path d="'+arcPath(84,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#b91c1c" stroke-width="1.2"/>';
+  s+='<path d="'+arcPath(70,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#334155" stroke-width="0.9"/>';
+  s+='<path d="'+arcPath(58,ARC_MIN,ARC_MAX)+'" fill="none" stroke="#475569" stroke-width="0.8"/>';
 
-  // Top Ω non-linear scale (RIGHT = 0, LEFT = ∞) using exact series-ohmmeter equation
-  const ohmTicks=[[Infinity,'∞'],[500,'500'],[200,'200'],[100,'100'],[50,'50'],[30,'30'],[20,'20'],[10,'10'],[5,'5'],[2,'2'],[1,'1'],[0.5,''],[0,'0']];
-  for(const[val,lbl]of ohmTicks){
-   const f=val===Infinity?0:R_CENTER/(R_CENTER+val);
-   const ang=f2a(f);
-   const[x1,y1]=polar(122,ang),[x2,y2]=polar(lbl?114:117,ang);
-   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#14532d" stroke-width="'+(lbl?1.6:1)+'"/>';
+  // Top Ω scale (non-linear: ∞ left, 0 right) — ticks at real positions, crowded far-left labels staggered cleanly
+  const ohmTicks=[[Infinity,'∞',136],[2000,'',136],[1000,'',136],[500,'500',141],[200,'200',136],[100,'100',136],[50,'50',136],[30,'30',136],[20,'20',136],[10,'10',136],[5,'5',136],[2,'2',136],[1,'1',136],[0,'0',136]];
+  ohmTicks.forEach(([val,lbl,lr])=>{
+   const f=val===Infinity?0:R_CENTER/(R_CENTER+val),a=f2a(f);
+   const[x1,y1]=polar(CX,CY,128,a),[x2,y2]=polar(CX,CY,121,a);
+   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1e2420" stroke-width="'+(lbl?1.4:0.9)+'"/>';
    if(lbl){
-    const[tx,ty]=polar(131,ang);
-    s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#14532d" font-size="8.2" font-weight="800">'+lbl+'</text>';
+    const[tx,ty]=polar(CX,CY,lr,val===Infinity?a-1.5:val===500?a+1.8:a);
+    s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#1e2420" font-size="'+(val===500?'6.2':'7.2')+'" font-weight="800">'+lbl+'</text>';
    }
-  }
-  s+='<text x="26" y="42" fill="#15803d" font-size="9" font-weight="800">Ω</text>';
-  s+='<text x="251" y="42" fill="#15803d" font-size="8" font-weight="800">Ω</text>';
+  });
+  // Minor Ω subdivisions
+  [40,25,15,8,6,4,3,1.5,0.5].forEach(v=>{
+   const a=f2a(R_CENTER/(R_CENTER+v));
+   const[x1,y1]=polar(CX,CY,128,a),[x2,y2]=polar(CX,CY,123.5,a);
+   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1e2420" stroke-width="0.9"/>';
+  });
+  s+='<text x="27" y="25" fill="#1e2420" font-size="5.5" font-weight="700">2M</text><text x="25" y="31" fill="#1e2420" font-size="5.5" font-weight="700">200k</text><text x="27" y="37" fill="#1e2420" font-size="5.5" font-weight="700">20k</text><text x="22" y="43" fill="#1e2420" font-size="5.0" font-weight="700">2k·1k</text>';
+  s+='<text x="16" y="59" fill="#1e2420" font-size="8.2" font-weight="800">Ω</text><text x="257" y="59" fill="#1e2420" font-size="8.2" font-weight="800">Ω</text>';
 
-  // Linear DC/AC V ticks (0..250 major)
+  // Linear V·A ticks (0..250 & 0..50)
   for(let i=0;i<=50;i++){
-   const f=i/50,ang=f2a(f),maj=i%10===0,mid=i%5===0;
-   const[x1,y1]=polar(93,ang),[x2,y2]=polar(maj?85:mid?88:90,ang);
-   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#111827" stroke-width="'+(maj?1.5:0.8)+'"/>';
+   const a=f2a(i/50),maj=i%10===0,mid=i%5===0;
+   const[x1,y1]=polar(CX,CY,100,a),[x2,y2]=polar(CX,CY,maj?92:mid?94.5:96.5,a);
+   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#1e2420" stroke-width="'+(maj?1.35:0.7)+'"/>';
    if(maj){
-    const[tx,ty]=polar(100,ang);
-    s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#111827" font-size="7.2" font-weight="700">'+(i*5)+'</text>';
+    const[t1x,t1y]=polar(CX,CY,105.5,a),[t2x,t2y]=polar(CX,CY,89.5,a);
+    s+='<text x="'+t1x.toFixed(1)+'" y="'+t1y.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#111" font-size="6.4" font-weight="800">'+(i*5)+'</text>';
+    s+='<text x="'+t2x.toFixed(1)+'" y="'+t2y.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#1e2420" font-size="5.8" font-weight="700">'+i+'</text>';
    }
   }
-  // Red AC V (0..50) labels
-  for(let i=0;i<=5;i++){
-   const f=i/5,ang=f2a(f);
-   const[x1,y1]=polar(77,ang),[x2,y2]=polar(71,ang);
-   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#b91c1c" stroke-width="1.3"/>';
-   const[tx,ty]=polar(81.5,ang);
-   s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#b91c1c" font-size="6.8" font-weight="700">'+(i*10)+'</text>';
+  s+='<text x="15" y="75" fill="#1e2420" font-size="7" font-weight="800">V·A</text><text x="247" y="75" fill="#1e2420" font-size="7" font-weight="800">V·A</text>';
+
+  // Red AC10V scale (0..10)
+  for(let i=0;i<=20;i++){
+   const a=f2a(i/20),maj=i%4===0;
+   const[x1,y1]=polar(CX,CY,84,a),[x2,y2]=polar(CX,CY,maj?78:80.5,a);
+   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#b91c1c" stroke-width="'+(maj?1.2:0.7)+'"/>';
+   if(maj){
+    const[tx,ty]=polar(CX,CY,74.5,a);
+    s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#b91c1c" font-size="6.4" font-weight="800">'+(i/2)+'</text>';
+   }
   }
-  // Blue AC Amps (0..25) labels
-  for(let i=0;i<=5;i++){
-   const f=i/5,ang=f2a(f);
-   const[x1,y1]=polar(62,ang),[x2,y2]=polar(57,ang);
-   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#0369a1" stroke-width="1.2"/>';
-   const[tx,ty]=polar(66.5,ang);
-   s+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#0369a1" font-size="6.4" font-weight="700">'+(i*5)+'</text>';
+  s+='<text x="13" y="91" fill="#b91c1c" font-size="6.3" font-weight="800">AC10V</text><text x="234" y="91" fill="#b91c1c" font-size="6.3" font-weight="800">AC10V</text>';
+
+  // Inner subtle µF / RL=20Ω ticks (authentic SP20 look)
+  for(let i=0;i<=12;i++){
+   const a=f2a(i/12);
+   const[x1,y1]=polar(CX,CY,58,a),[x2,y2]=polar(CX,CY,54.5,a);
+   s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#475569" stroke-width="0.8"/>';
   }
+  s+='<text x="186" y="114" fill="#334155" font-size="5" font-weight="700">RL=20Ω</text>';
 
-  // Labels inside dial
-  s+='<text x="'+CX+'" y="103" text-anchor="middle" fill="#1e293b" font-size="7.5" font-weight="800">DCV / ACV</text>';
-  s+='<text x="'+CX+'" y="113" text-anchor="middle" fill="#b91c1c" font-size="7" font-weight="700">AC 10 · 50 · 250 · 1000</text>';
-  s+='<text x="'+CX+'" y="122" text-anchor="middle" fill="#0369a1" font-size="6.8" font-weight="700">CLAMP AC A (0–25A)</text>';
+  // Left brand markings (SP20 style)
+  s+='<text x="24" y="114" fill="#c62828" font-size="14" font-weight="900" letter-spacing="-0.6">SP20</text>';
+  s+='<text x="24" y="122" fill="#2b2f2c" font-size="5.2" font-weight="800">ANALOG MULTIMETER</text>';
+  s+='<text x="24" y="130" fill="#1e2420" font-size="6" font-weight="800">20kΩ/V DC</text>';
+  s+='<text x="24" y="137" fill="#b91c1c" font-size="6" font-weight="800">9kΩ/V AC</text>';
 
-  // Stop pins at edges
-  const[lpX,lpY]=polar(114,ARC_MIN-2),[rpX,rpY]=polar(114,ARC_MAX+2);
-  s+='<circle cx="'+lpX.toFixed(1)+'" cy="'+lpY.toFixed(1)+'" r="2" fill="#334155"/>';
-  s+='<circle cx="'+rpX.toFixed(1)+'" cy="'+rpY.toFixed(1)+'" r="2" fill="#334155"/>';
+  // Right protection badges (matching photo)
+  s+='<rect x="201" y="106" width="32" height="14" rx="1.5" fill="#1e2420"/>';
+  s+='<rect x="202" y="107" width="16" height="8" fill="#c62828"/>';
+  s+='<text x="210" y="113" text-anchor="middle" fill="#fff" font-size="5" font-weight="800">FUSE</text>';
+  s+='<text x="217" y="119" text-anchor="middle" fill="#fff" font-size="3.9" font-weight="700">PROTECT</text>';
+  s+='<rect x="237" y="106" width="24" height="14" rx="1.5" fill="#fff" stroke="#334155" stroke-width="0.8"/>';
+  s+='<text x="249" y="112" text-anchor="middle" fill="#b91c1c" font-size="4.4" font-weight="800">DROP</text>';
+  s+='<text x="249" y="117.5" text-anchor="middle" fill="#1e2420" font-size="4.2" font-weight="800">PROOF</text>';
 
-  // Pointer needle (rotated around CX,CY)
+  // Center jewel housing + pointer needle
+  s+='<rect x="120" y="108" width="40" height="32" rx="6" fill="#bfc5c0" opacity=".65"/>';
+  s+='<rect x="131" y="114" width="18" height="20" rx="5" fill="#6b726d" opacity=".7"/>';
   s+='<g id="mNeedleG" transform="rotate('+ARC_MIN+' '+CX+' '+CY+')">';
-  s+='<line x1="'+CX+'" y1="'+(CY+6)+'" x2="'+CX+'" y2="25" stroke="#00000028" stroke-width="3.2" transform="translate(2,1)"/>';
-  s+='<polygon points="'+(CX-1.4)+','+CY+' '+(CX+1.4)+','+CY+' '+CX+',23" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.4"/>';
-  s+='<line x1="'+CX+'" y1="45" x2="'+CX+'" y2="23" stroke="#111827" stroke-width="1"/>';
+  s+='<line x1="'+CX+'" y1="'+(CY+4)+'" x2="'+CX+'" y2="22" stroke="#00000024" stroke-width="2.6" transform="translate(1.8,1)"/>';
+  s+='<polygon points="'+(CX-1.1)+','+CY+' '+(CX+1.1)+','+CY+' '+CX+',21" fill="#1e2420"/>';
   s+='</g>';
-  // Pivot jewel cap
-  s+='<circle cx="'+CX+'" cy="'+CY+'" r="11" fill="#1e293b" stroke="#090b0e" stroke-width="1.5"/>';
-  s+='<circle cx="'+CX+'" cy="'+CY+'" r="6" fill="#475569" stroke="#cbd5e1" stroke-width="1"/>';
+  // Bottom mechanical zero flathead screw (matches photo!)
+  s+='<circle cx="'+CX+'" cy="144" r="10.5" fill="#2c302c" stroke="#161816" stroke-width="1.4"/>';
+  s+='<rect x="'+(CX-8)+'" y="142.8" width="16" height="2.4" rx="0.8" fill="#121412"/>';
   $('mFaceSvg').innerHTML=s;
  }
- buildAnalogFace();
+ buildFace();
 
- // State
+ // === BUILD AUTHENTIC CIRCULAR SP20 ROTARY DIAL SVG ===
+ const DCX=110,DCY=107,DK_R=41;
+ function buildDial(){
+  let s='';
+  // White group divider brackets (DCV | ACV | Ω | DCA)
+  const arcB=(r,a1,a2)=>{const[x1,y1]=polar(DCX,DCY,r,a1),[x2,y2]=polar(DCX,DCY,r,a2);return'M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1);};
+  s+='<path d="'+arcB(94,260,352)+'" fill="none" stroke="#e5e7eb" stroke-width="1.2" opacity=".7"/>'; // DCV
+  s+='<path d="'+arcB(94,6,78)+'" fill="none" stroke="#e5e7eb" stroke-width="1.2" opacity=".7"/>';    // ACV
+  s+='<path d="'+arcB(94,104,173)+'" fill="none" stroke="#e5e7eb" stroke-width="1.2" opacity=".7"/>'; // Ω
+  s+='<path d="'+arcB(94,182,250)+'" fill="none" stroke="#e5e7eb" stroke-width="1.2" opacity=".7"/>'; // DCA
+
+  // Top divider line at 0° between DCV and ACV
+  s+='<line x1="'+DCX+'" y1="10" x2="'+DCX+'" y2="54" stroke="#e5e7eb" stroke-width="1.2" opacity=".7"/>';
+
+  // Group headers matching photo corners
+  s+='<text x="20" y="24" fill="#f8fafc" font-size="11.5" font-weight="900">DCV</text><line x1="20" y1="28" x2="43" y2="28" stroke="#f8fafc" stroke-width="1.6"/><line x1="20" y1="31" x2="25" y2="31" stroke="#f8fafc" stroke-width="1.4"/><line x1="28" y1="31" x2="34" y2="31" stroke="#f8fafc" stroke-width="1.4"/><line x1="37" y1="31" x2="43" y2="31" stroke="#f8fafc" stroke-width="1.4"/>';
+  s+='<text x="171" y="24" fill="#f8fafc" font-size="11.5" font-weight="900">ACV</text><path d="M174 30 Q180 25 186 30 T198 30" fill="none" stroke="#f8fafc" stroke-width="1.6"/>';
+  s+='<text x="18" y="198" fill="#f8fafc" font-size="11" font-weight="900">DCA</text><line x1="18" y1="202" x2="42" y2="202" stroke="#f8fafc" stroke-width="1.6"/><line x1="18" y1="205" x2="42" y2="205" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="5 3"/>';
+  s+='<text x="184" y="203" fill="#f8fafc" font-size="15" font-weight="800">Ω</text>';
+
+  // Range notches + tappable text labels
+  RANGES.forEach(r=>{
+   const[nx1,ny1]=polar(DCX,DCY,46,r.ang),[nx2,ny2]=polar(DCX,DCY,54,r.ang);
+   const[tx,ty]=polar(DCX,DCY,72,r.ang);
+   s+='<g class="sp-rng" data-rng="'+r.id+'">';
+   s+='<circle cx="'+tx.toFixed(1)+'" cy="'+ty.toFixed(1)+'" r="14" fill="transparent"/>';
+   s+='<line class="rng-tick" x1="'+nx1.toFixed(1)+'" y1="'+ny1.toFixed(1)+'" x2="'+nx2.toFixed(1)+'" y2="'+ny2.toFixed(1)+'" stroke="'+(r.id==='OFF'?'#fde047':'#e5e7eb')+'" stroke-width="2.4"/>';
+   if(r.id==='OFF'){
+    s+='<rect x="'+(tx-13).toFixed(1)+'" y="'+(ty-6.5).toFixed(1)+'" width="26" height="13" rx="3" fill="#2c2f2c" stroke="#e5e7eb" stroke-width="1"/>';
+   }
+   s+='<text class="rng-txt" x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" fill="#f1f5f9" font-size="'+(r.txt.length>3?'9.2':'10.4')+'" font-weight="800">'+r.txt+'</text>';
+   s+='</g>';
+  });
+
+  // Sculpted matte bar-pointer rotary knob (matches SP20 photo!)
+  s+='<g id="spKnob" class="sp-knob" transform="rotate(90 '+DCX+' '+DCY+')">';
+  s+='<circle cx="'+DCX+'" cy="'+DCY+'" r="'+DK_R+'" fill="#323532" stroke="#181a18" stroke-width="2.5"/>';
+  s+='<circle cx="'+DCX+'" cy="'+DCY+'" r="'+(DK_R-5)+'" fill="#484c48" stroke="#626662" stroke-width="1"/>';
+  s+='<path d="M'+(DCX-9)+' '+(DCY+34)+' L'+(DCX-6)+' '+(DCY-34)+' L'+DCX+' '+(DCY-40)+' L'+(DCX+6)+' '+(DCY-34)+' L'+(DCX+9)+' '+(DCY+34)+' Z" fill="#2c2f2c" stroke="#181a18" stroke-width="1.6"/>';
+  s+='<line x1="'+DCX+'" y1="'+(DCY-39)+'" x2="'+DCX+'" y2="'+(DCY-24)+'" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>';
+  s+='</g>';
+  $('spDialSvg').innerHTML=s;
+ }
+ buildDial();
+
+ // === STATE ===
  let on={},probe=[null,null],activeSlot=0,shortTips=false,wireMode='all';
- let mode='OFF',jack='V',clampMode=false,clampedOn=null;
- let fault={},tested=new Set(),fuseOhm=false,fuseAmp=false,muted=false;
- let zeroAdj=0,rawZeroErr=0; // un-zeroed ohmmeter drift (simulates battery aging / multiplier change)
+ let mode='OFF',clampMode=false,clampedOn=null;
+ let fault={},tested=new Set(),fuseBlown=false,muted=false,buzzOn=true,showExact=false;
+ let zeroAdj=0,rawZeroErr=0;
  let step={prove:false,loto:false,dead:false,zero:false,test:false,log:false,prove2:false};
- let showExact=false,exactStr='—';
+ let exactStr='—';
 
- // Spring-damper needle physics
+ // Spring-damper analog needle physics
  let needleFrac=0,needleVel=0,targetFrac=0,jitterAmp=0,overRange=false;
  let rafId=null,lastTs=0;
  function startNeedle(){
@@ -4906,122 +5040,200 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
    const j=jitterAmp?(Math.sin(ts*0.009)*0.55+Math.sin(ts*0.023)*0.45)*jitterAmp:0;
    const goal=targetFrac+j;
-   const k=72,damp=9.2; // realistic moving-coil spring & damping
-   const acc=k*(goal-needleFrac)-damp*needleVel;
-   needleVel+=acc*dt;
+   const k=76,damp=9.4;
+   needleVel+=(k*(goal-needleFrac)-damp*needleVel)*dt;
    needleFrac+=needleVel*dt;
-   // Mechanical stop pins
    if(needleFrac<-0.015){needleFrac=-0.015;needleVel=Math.abs(needleVel)*0.18;}
    if(needleFrac>1.045){needleFrac=1.045;needleVel=-Math.abs(needleVel)*0.22;}
-   const ang=f2a(needleFrac);
-   const g=$('mNeedleG');if(g)g.setAttribute('transform','rotate('+ang.toFixed(2)+' '+CX+' '+CY+')');
+   const g=$('mNeedleG');
+   if(g)g.setAttribute('transform','rotate('+f2a(needleFrac).toFixed(2)+' '+CX+' '+CY+')');
    rafId=requestAnimationFrame(tick);
   };
   rafId=requestAnimationFrame(tick);
  }
 
- // Realistic EIM hardware SVGs
+ // === REALISTIC BOX-FREE EIM HARDWARE SVGS ===
  const ART={
-  source:()=>'<svg class="mart supply-art" viewBox="0 0 96 80" aria-hidden="true">'+
-   '<rect x="38" y="2" width="20" height="72" rx="2" fill="#8b97a2" stroke="#1e293b" stroke-width="2.5"/>'+
-   '<path d="M24 14 Q48 -2 72 14 L68 24 L28 24 Z" fill="#475569" stroke="#111827" stroke-width="2.5"/>'+
-   '<ellipse cx="38" cy="24" rx="5" ry="3.5" fill="#1e293b"/><ellipse cx="58" cy="24" rx="5" ry="3.5" fill="#1e293b"/>'+
-   '<path d="M38 24 C22 36, 18 52, 8 60" fill="none" stroke="#ef4444" stroke-width="3.5"/>'+
-   '<path d="M58 24 C74 36, 78 52, 88 60" fill="none" stroke="#3b82f6" stroke-width="3.5"/>'+
-   '<rect x="20" y="42" width="56" height="24" rx="3" fill="#0f172a" stroke="#facc15" stroke-width="2"/>'+
-   '<text x="48" y="54" text-anchor="middle" fill="#facc15" font-size="9" font-weight="900">AC 230V</text>'+
-   '<text x="48" y="63" text-anchor="middle" fill="#e2e8f0" font-size="7" font-weight="700">1Ø · 60 Hz</text>'+
-   '<circle cx="10" cy="61" r="4.5" fill="#d97706" stroke="#111"/><circle cx="86" cy="61" r="4.5" fill="#d97706" stroke="#111"/>'+
-   '</svg>',
-  meter:pwr=>'<svg class="mart meter-art" viewBox="0 0 96 84" aria-hidden="true">'+
-   '<rect x="10" y="4" width="76" height="76" rx="6" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>'+
-   '<rect x="15" y="9" width="66" height="66" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>'+
-   '<circle cx="48" cy="42" r="30" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>'+
-   '<circle cx="48" cy="42" r="25" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>'+
-   '<rect x="27" y="25" width="42" height="11" rx="2" fill="#0f172a"/>'+
-   '<text x="48" y="34" text-anchor="middle" fill="#a3e635" font-size="8.5" font-family="monospace" font-weight="900">04281</text>'+
+  // Galvanized service entrance mast, weatherhead, porcelain insulators & drop wires
+  source:()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 100" aria-hidden="true">'+
+   '<defs><linearGradient id="gPipe" x1="0" x2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".45" stop-color="#f1f5f9"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs>'+
+   '<rect x="48" y="20" width="14" height="72" fill="url(#gPipe)" stroke="#334155" stroke-width="1.6"/>'+
+   '<rect x="43" y="44" width="24" height="6" rx="1.5" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>'+
+   '<rect x="43" y="76" width="24" height="6" rx="1.5" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>'+
+   // Weatherhead cap
+   '<path d="M26 24 Q55 0 84 24 L80 32 L30 32 Z" fill="url(#gPipe)" stroke="#1e293b" stroke-width="1.8"/>'+
+   '<rect x="34" y="29" width="12" height="5" rx="1.5" fill="#1e293b"/><rect x="64" y="29" width="12" height="5" rx="1.5" fill="#1e293b"/>'+
+   // Drop cables (Line red + Neutral blue)
+   '<path d="M40 34 C30 50, 26 70, 28 96" fill="none" stroke="#111" stroke-width="5.2" stroke-linecap="round"/>'+
+   '<path d="M40 34 C30 50, 26 70, 28 96" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>'+
+   '<path d="M70 34 C80 50, 84 70, 82 96" fill="none" stroke="#111" stroke-width="5.2" stroke-linecap="round"/>'+
+   '<path d="M70 34 C80 50, 84 70, 82 96" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>'+
+   // Stamped utility service badge
+   '<rect x="26" y="54" width="58" height="20" rx="2.5" fill="#0f172a" stroke="#eab308" stroke-width="1.5"/>'+
+   '<text x="55" y="64" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="900">AC 230V</text>'+
+   '<text x="55" y="71.5" text-anchor="middle" fill="#cbd5e1" font-size="6.2" font-weight="700">1Ø · 60 Hz</text>'+
+   '</svg></div>',
+
+  // Real round glass-dome kWh electric meter mounted on NEMA steel socket
+  meter:pwr=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 120 112" aria-hidden="true">'+
+   '<defs>'+
+    '<linearGradient id="mBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8c4ce"/><stop offset=".5" stop-color="#8b99a6"/><stop offset="1" stop-color="#647380"/></linearGradient>'+
+    '<radialGradient id="mGlass" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#e2e8f0" stop-opacity=".18"/><stop offset="1" stop-color="#475569" stop-opacity=".4"/></radialGradient>'+
+   '</defs>'+
+   // Conduit hub top
+   '<rect x="49" y="2" width="22" height="10" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.4"/>'+
+   // NEMA socket base
+   '<rect x="18" y="10" width="84" height="94" rx="8" fill="url(#mBox)" stroke="#334155" stroke-width="2"/>'+
+   '<rect x="23" y="15" width="74" height="84" rx="5" fill="#9caab6" stroke="#64748b" stroke-width="1"/>'+
+   // Corner mounting rivets
+   '<circle cx="26" cy="18" r="2" fill="#475569"/><circle cx="94" cy="18" r="2" fill="#475569"/><circle cx="26" cy="94" r="2" fill="#475569"/><circle cx="94" cy="94" r="2" fill="#475569"/>'+
+   // Bezel & dial face
+   '<circle cx="60" cy="56" r="37" fill="#2c353d" stroke="#0f172a" stroke-width="2.2"/>'+
+   '<circle cx="60" cy="56" r="33" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>'+
+   '<circle cx="60" cy="56" r="30" fill="#eef2f5"/>'+
+   // Register LCD/odometer
+   '<rect x="36" y="34" width="48" height="13" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1"/>'+
+   '<text x="60" y="44" text-anchor="middle" fill="#a3e635" font-size="9.5" font-family="monospace" font-weight="900">04281</text>'+
+   // Spinning aluminum rotor disc
+   '<rect x="38" y="51" width="44" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>'+
    '<g class="meter-disc'+(pwr?'':' stopped')+'">'+
-    '<ellipse cx="48" cy="44" rx="18" ry="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>'+
-    '<rect x="44" y="41" width="8" height="6" fill="#111"/>'+
+    '<ellipse cx="60" cy="56" rx="19" ry="3.2" fill="#94a3b8" stroke="#334155" stroke-width="1"/>'+
+    '<rect x="56" y="53" width="8" height="6" fill="#0f172a"/>'+
    '</g>'+
-   '<text x="48" y="59" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="900">kWh</text>'+
-   '<circle cx="48" cy="64" r="2.2" fill="'+(pwr?'#22c55e':'#475569')+'"/>'+
-   '<path d="M26 23 A26 26 0 0 1 68 20" fill="none" stroke="#ffffffaa" stroke-width="3" stroke-linecap="round"/>'+
-   '</svg>',
-  co:()=>'<svg class="mart" viewBox="0 0 96 68" aria-hidden="true">'+
-   '<rect x="14" y="3" width="68" height="62" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>'+
-   '<rect x="20" y="6" width="56" height="56" rx="4" fill="#f6f1e3" stroke="#94a3b8" stroke-width="2"/>'+
-   '<circle cx="48" cy="34" r="2.5" fill="#94a3b8" stroke="#475569" stroke-width="1"/>'+
-   '<g fill="#1e293b">'+
-    '<rect x="33" y="13" width="4" height="10" rx="1"/><rect x="59" y="13" width="4" height="10" rx="1"/>'+
-    '<path d="M44 25 A4 4 0 0 1 52 25 L52 29 L44 29 Z"/>'+
-    '<rect x="33" y="40" width="4" height="10" rx="1"/><rect x="59" y="40" width="4" height="10" rx="1"/>'+
-    '<path d="M44 52 A4 4 0 0 1 52 52 L52 56 L44 56 Z"/>'+
-   '</g>'+
-   '<rect x="27" y="10" width="42" height="21" rx="7" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>'+
-   '<rect x="27" y="37" width="42" height="21" rx="7" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>'+
-   '</svg>',
-  spo:()=>'<svg class="mart" viewBox="0 0 96 68" aria-hidden="true">'+
-   '<rect x="14" y="3" width="68" height="62" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>'+
-   '<rect x="20" y="6" width="56" height="56" rx="4" fill="#f6f1e3" stroke="#94a3b8" stroke-width="2"/>'+
-   '<rect x="22" y="8" width="52" height="10" rx="2" fill="#dc2626"/>'+
-   '<text x="48" y="16" text-anchor="middle" fill="#fff" font-size="7" font-weight="900">AC 20A · 230V</text>'+
-   '<circle cx="48" cy="37" r="17" fill="#ebe4d3" stroke="#94a3b8" stroke-width="1.5"/>'+
-   '<rect x="34" y="29" width="11" height="4.5" rx="1" fill="#1e293b"/>'+
-   '<rect x="51" y="29" width="11" height="4.5" rx="1" fill="#1e293b"/>'+
-   '<path d="M44 43 A4 4 0 0 1 52 43 L52 49 L44 49 Z" fill="#1e293b"/>'+
-   '<circle cx="48" cy="57" r="2.2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>'+
-   '</svg>',
-  heat:pwr=>'<svg class="mart" viewBox="0 0 96 68" aria-hidden="true">'+
-   '<rect x="26" y="48" width="9" height="17" fill="#dc2626" stroke="#111" stroke-width="1.5"/>'+
-   '<rect x="61" y="48" width="9" height="17" fill="#2563eb" stroke="#111" stroke-width="1.5"/>'+
-   '<rect x="20" y="4" width="56" height="48" rx="10" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.8"/>'+
-   '<rect x="24" y="8" width="10" height="40" rx="4" fill="#ffffffcc"/>'+
-   '<rect x="36" y="14" width="24" height="24" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>'+
-   '<circle cx="48" cy="26" r="7" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>'+
-   '<line x1="48" y1="26" x2="53" y2="21" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>'+
-   '<circle cx="48" cy="43" r="3" fill="'+(pwr?'#ff5722':'#64748b')+'" stroke="#111" stroke-width="1"/>'+
-   (pwr?'<circle cx="48" cy="43" r="6" fill="#ff572255"/>':'')+
-   '</svg>',
-  lamp:pwr=>'<svg class="mart" viewBox="0 0 96 68" aria-hidden="true">'+
-   (pwr?'<circle cx="48" cy="40" r="26" fill="#fde04755"/><circle cx="48" cy="40" r="19" fill="#fef08a88"/>':'')+
-   '<rect x="30" y="2" width="36" height="10" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>'+
-   '<path d="M22 16 L74 16 L66 26 L30 26 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>'+
-   '<rect x="40" y="22" width="16" height="10" fill="#64748b" stroke="#111" stroke-width="1.5"/>'+
-   '<circle cx="48" cy="42" r="14" fill="'+(pwr?'#fff49e':'#dde5ec')+'" stroke="'+(pwr?'#d97706':'#475569')+'" stroke-width="2.2"/>'+
-   '<path d="M43 44 Q45 36 48 44 Q51 36 53 44" fill="none" stroke="'+(pwr?'#f59e0b':'#64748b')+'" stroke-width="1.8"/>'+
-   (pwr?'<circle cx="43" cy="36" r="2.5" fill="#fff"/>':'')+
-   '</svg>',
-  rod:()=>'<svg class="mart rod-art" viewBox="0 0 96 74" aria-hidden="true">'+
-   '<rect x="0" y="0" width="96" height="18" fill="#4f9d45"/>'+
-   '<rect x="0" y="18" width="96" height="5" fill="#3a7532"/>'+
-   '<rect x="0" y="23" width="96" height="51" fill="#7c5028"/>'+
-   '<path d="M0 44 H96 M14 34 H28 M62 56 H80 M34 62 H44" stroke="#5a3718" stroke-width="2.5"/>'+
-   '<rect x="44" y="4" width="8" height="66" fill="#d97736" stroke="#1e293b" stroke-width="2"/>'+
-   '<rect x="46" y="6" width="2" height="62" fill="#f7b267"/>'+
-   '<rect x="34" y="18" width="28" height="12" rx="2" fill="#eab308" stroke="#111" stroke-width="2"/>'+
-   '<circle cx="60" cy="24" r="3" fill="#ca8a04" stroke="#111" stroke-width="1.2"/>'+
-   '<path d="M62 24 H84 V6" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>'+
-   '<path d="M62 24 H84 V6" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>'+
-   '</svg>'
+   '<text x="60" y="72" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="900">kWh</text>'+
+   '<text x="60" y="79" text-anchor="middle" fill="#475569" font-size="5.5" font-weight="700">230V · CL200</text>'+
+   '<circle cx="48" cy="72" r="2.2" fill="'+(pwr?'#22c55e':'#475569')+'"/>'+
+   // Glass dome sheen
+   '<circle cx="60" cy="56" r="31" fill="url(#mGlass)"/>'+
+   '<path d="M36 42 A28 28 0 0 1 78 32" fill="none" stroke="#ffffffcc" stroke-width="3" stroke-linecap="round"/>'+
+   // Tamper seal tag bottom
+   '<circle cx="60" cy="96" r="3" fill="#eab308" stroke="#713f12" stroke-width="1"/>'+
+   '</svg></div>',
+
+  // Real porcelain/metal ceiling lamp fixture & clear incandescent bulb
+  lamp:pwr=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 104" aria-hidden="true">'+
+   '<defs>'+
+    '<radialGradient id="bGlow"><stop offset="0" stop-color="#fef08a" stop-opacity=".95"/><stop offset=".45" stop-color="#fde047" stop-opacity=".5"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="bGlass" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="'+(pwr?'#fef08a':'#eef2f6')+'"/><stop offset="1" stop-color="'+(pwr?'#f59e0b':'#94a3b8')+'"/></radialGradient>'+
+    '<linearGradient id="lShade" x1="0" x2="1"><stop offset="0" stop-color="#64748b"/><stop offset=".4" stop-color="#cbd5e1"/><stop offset="1" stop-color="#475569"/></linearGradient>'+
+   '</defs>'+
+   (pwr?'<circle cx="55" cy="64" r="40" fill="url(#bGlow)"/>':'')+
+   // Ceiling canopy
+   '<ellipse cx="55" cy="14" rx="22" ry="7" fill="url(#lShade)" stroke="#1e293b" stroke-width="1.5"/>'+
+   '<rect x="51" y="18" width="8" height="10" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>'+
+   // Flared metal reflector shade
+   '<path d="M22 36 Q55 18 88 36 L82 42 L28 42 Z" fill="url(#lShade)" stroke="#1e293b" stroke-width="1.6"/>'+
+   // Threaded Edison brass base
+   '<rect x="44" y="38" width="22" height="12" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>'+
+   '<line x1="44" y1="42" x2="66" y2="42" stroke="#64748b" stroke-width="1"/>'+
+   '<line x1="44" y1="46" x2="66" y2="46" stroke="#64748b" stroke-width="1"/>'+
+   // Glass bulb pear shape
+   '<path d="M44 49 C36 56, 33 70, 41 80 C47 87, 63 87, 69 80 C77 70, 74 56, 66 49 Z" fill="url(#bGlass)" stroke="'+(pwr?'#d97706':'#475569')+'" stroke-width="1.6"/>'+
+   // Filament
+   '<path d="M49 52 V65 L52 62 L55 66 L58 62 L61 65 V52" fill="none" stroke="'+(pwr?'#fff7ed':'#64748b')+'" stroke-width="'+(pwr?'2.2':'1.2')+'" stroke-linejoin="round"/>'+
+   // Specular highlight
+   '<path d="M42 60 Q40 67 44 74" fill="none" stroke="#ffffffaa" stroke-width="2.2" stroke-linecap="round"/>'+
+   '</svg></div>',
+
+  // Real copper-clad earth rod driven directly into a natural soil & grass cutaway (NO rectangular box!)
+  rod:()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 116 102" aria-hidden="true">'+
+   '<defs>'+
+    '<linearGradient id="cuRod" x1="0" x2="1"><stop offset="0" stop-color="#9a4b1f"/><stop offset=".45" stop-color="#f0a064"/><stop offset="1" stop-color="#7c3614"/></linearGradient>'+
+    '<linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#784a23"/><stop offset=".55" stop-color="#5d381a"/><stop offset="1" stop-color="#3f2612"/></linearGradient>'+
+   '</defs>'+
+   // Natural rounded cutaway earth mound
+   '<path d="M6 34 Q28 24 58 26 Q88 24 110 34 Q112 72 96 90 Q58 100 20 90 Q4 72 6 34 Z" fill="url(#soil)" stroke="#2e1b0b" stroke-width="1.6"/>'+
+   // Pebbles / subsoil texture
+   '<circle cx="28" cy="60" r="3" fill="#4b2f17"/><circle cx="84" cy="72" r="4" fill="#4b2f17"/><circle cx="76" cy="50" r="2.2" fill="#8e623c"/><circle cx="34" cy="78" r="2.8" fill="#8e623c"/>'+
+   // Green turf strip
+   '<path d="M6 34 Q28 24 58 26 Q88 24 110 34 Q90 38 58 37 Q24 38 6 34 Z" fill="#45943c" stroke="#23551e" stroke-width="1.2"/>'+
+   // Grass blades
+   '<path d="M18 30 L15 20 M24 29 L26 19 M34 27 L32 18 M76 28 L79 18 M86 29 L89 20 M96 31 L100 22" stroke="#3c8734" stroke-width="2" stroke-linecap="round"/>'+
+   // Copper earth rod
+   '<rect x="52" y="6" width="12" height="82" rx="2" fill="url(#cuRod)" stroke="#3b1d0c" stroke-width="1.4"/>'+
+   '<ellipse cx="58" cy="6" rx="6" ry="2.5" fill="#f7b278" stroke="#3b1d0c" stroke-width="1"/>'+
+   // Brass acorn ground clamp
+   '<rect x="42" y="16" width="32" height="13" rx="3" fill="#d4a017" stroke="#422006" stroke-width="1.4"/>'+
+   '<circle cx="48" cy="22.5" r="3" fill="#fde047" stroke="#713f12" stroke-width="1"/>'+
+   // Green EGC bare/insulated conductor into clamp
+   '<path d="M74 22.5 H96 V8" fill="none" stroke="#14532d" stroke-width="5.5" stroke-linecap="round"/>'+
+   '<path d="M74 22.5 H96 V8" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"/>'+
+   '</svg></div>',
+
+  // Real ivory 20A tandem-blade aircon outlet plate mounted directly on wall
+  spo:()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 92" aria-hidden="true">'+
+   '<defs><linearGradient id="plateIv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfbf5"/><stop offset=".6" stop-color="#f2ece0"/><stop offset="1" stop-color="#dcd4c3"/></linearGradient></defs>'+
+   // Beveled ivory faceplate only (NO box!)
+   '<rect x="18" y="6" width="74" height="80" rx="8" fill="url(#plateIv)" stroke="#8b8273" stroke-width="1.8"/>'+
+   '<rect x="22" y="10" width="66" height="72" rx="5" fill="none" stroke="#ffffffcc" stroke-width="1.5"/>'+
+   // Red AC 20A strip
+   '<rect x="26" y="15" width="58" height="13" rx="2.5" fill="#dc2626"/>'+
+   '<text x="55" y="24" text-anchor="middle" fill="#fff" font-size="7.6" font-weight="900">AC 20A · 230V</text>'+
+   // Recessed receptacle well
+   '<circle cx="55" cy="53" r="22" fill="#e6dfd1" stroke="#b0a898" stroke-width="1.5"/>'+
+   '<rect x="37" y="42" width="14" height="5.5" rx="1.2" fill="#1e293b"/>'+
+   '<rect x="59" y="42" width="14" height="5.5" rx="1.2" fill="#1e293b"/>'+
+   '<path d="M50 58 A5 5 0 0 1 60 58 L60 66 L50 66 Z" fill="#1e293b"/>'+
+   // Slotted mounting screw
+   '<circle cx="55" cy="79" r="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>'+
+   '<line x1="53" y1="79" x2="57" y2="79" stroke="#475569" stroke-width="1"/>'+
+   '</svg></div>',
+
+  // Real ivory duplex universal convenience outlet plate mounted directly on wall
+  co:()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 92" aria-hidden="true">'+
+   '<defs><linearGradient id="coIv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfbf5"/><stop offset=".6" stop-color="#f2ece0"/><stop offset="1" stop-color="#dbd3c2"/></linearGradient></defs>'+
+   '<rect x="19" y="5" width="72" height="82" rx="8" fill="url(#coIv)" stroke="#8b8273" stroke-width="1.8"/>'+
+   '<rect x="23" y="9" width="64" height="74" rx="5" fill="none" stroke="#ffffffcc" stroke-width="1.5"/>'+
+   // Top receptacle
+   '<rect x="30" y="14" width="50" height="26" rx="9" fill="#e6dfd1" stroke="#b0a898" stroke-width="1.3"/>'+
+   '<rect x="39" y="19" width="4.5" height="11" rx="1" fill="#1e293b"/>'+
+   '<rect x="66.5" y="19" width="4.5" height="11" rx="1" fill="#1e293b"/>'+
+   '<path d="M50.5 32 A4.5 4.5 0 0 1 59.5 32 L59.5 36.5 L50.5 36.5 Z" fill="#1e293b"/>'+
+   // Bottom receptacle
+   '<rect x="30" y="52" width="50" height="26" rx="9" fill="#e6dfd1" stroke="#b0a898" stroke-width="1.3"/>'+
+   '<rect x="39" y="57" width="4.5" height="11" rx="1" fill="#1e293b"/>'+
+   '<rect x="66.5" y="57" width="4.5" height="11" rx="1" fill="#1e293b"/>'+
+   '<path d="M50.5 70 A4.5 4.5 0 0 1 59.5 70 L59.5 74.5 L50.5 74.5 Z" fill="#1e293b"/>'+
+   // Center screw
+   '<circle cx="55" cy="46" r="3.2" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>'+
+   '<line x1="52.6" y1="46" x2="57.4" y2="46" stroke="#475569" stroke-width="1"/>'+
+   '</svg></div>',
+
+  // Real cylindrical enameled water heater tank with hot/cold pipes & temp dial
+  heat:pwr=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 96" aria-hidden="true">'+
+   '<defs><linearGradient id="whTank" x1="0" x2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".32" stop-color="#ffffff"/><stop offset=".75" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>'+
+   // Hot (red) & cold (blue) copper/PEX stubs
+   '<rect x="30" y="70" width="10" height="22" rx="1" fill="#dc2626" stroke="#450a0a" stroke-width="1.3"/>'+
+   '<rect x="27" y="68" width="16" height="5" rx="1" fill="#b45309" stroke="#451a03" stroke-width="1"/>'+
+   '<rect x="70" y="70" width="10" height="22" rx="1" fill="#2563eb" stroke="#172554" stroke-width="1.3"/>'+
+   '<rect x="67" y="68" width="16" height="5" rx="1" fill="#b45309" stroke="#451a03" stroke-width="1"/>'+
+   // Rounded metal heater tank body
+   '<rect x="18" y="6" width="74" height="66" rx="16" fill="url(#whTank)" stroke="#475569" stroke-width="2"/>'+
+   '<line x1="20" y1="54" x2="90" y2="54" stroke="#94a3b8" stroke-width="1.2"/>'+
+   // Control bezel
+   '<rect x="36" y="18" width="38" height="28" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>'+
+   '<circle cx="55" cy="30" r="9.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.3"/>'+
+   '<line x1="55" y1="30" x2="61" y2="24" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>'+
+   // Heating pilot LED
+   '<circle cx="55" cy="62" r="4" fill="'+(pwr?'#ff5722':'#64748b')+'" stroke="#1e293b" stroke-width="1"/>'+
+   (pwr?'<circle cx="55" cy="62" r="8" fill="#ff572255"/>':'')+
+   '<text x="55" y="43.5" text-anchor="middle" fill="#cbd5e1" font-size="4.6" font-weight="700">TEMP</text>'+
+   '</svg></div>'
  };
 
- // Clean test probe vector sprites (tip at 0,0)
+ // Clean test probe overlay (only visible when touching a terminal on landscape/desktop)
  function probeSvg(color,flip){
-  const ART=['mm',' mm',' omm','  okko','  okcko','   okcko','   okcko','    okccko oo','   ooookccko sso','  ossssokccko sso',' osssssokcckossso',' oooosssokccksssso','ossssoosssokkssssso',' osssssosssssssssso','  oooooossssssssso','    osssssssssssso','     oossssssssooo','       oooossooouuu','           oouuuuuu','             uUUuuu','              uuuu'];
-  const C={m:'#dfe6ea',k:'#1b1210',c:color,o:'#6b3a22',s:'#f4b886',u:'#3f7fd0',U:'#2b5a9c'};
-  let h='';ART.forEach((row,y)=>[...row].forEach((ch,x)=>{if(C[ch])h+='<rect x="'+(x*3.6-2)+'" y="'+(y*3.6)+'" width="3.7" height="3.7" fill="'+C[ch]+'"/>';}));
-  return '<g transform="scale('+(flip?-1:1)+',1)" shape-rendering="crispEdges">'+h+'<circle cx="24" cy="42" r="34" fill="transparent"/></g>';
+  return '<g transform="scale('+(flip?-1:1)+',1)"><polygon points="0,0 4.5,12 2,14 -2,12" fill="#cbd5e1" stroke="#1e293b" stroke-width="1"/><rect x="5" y="16" width="38" height="8.5" rx="3" transform="rotate(62 5 16)" fill="'+color+'" stroke="#0f172a" stroke-width="1.2"/></g>';
  }
- $('mLeads').innerHTML='<path id="leadB" fill="none" stroke="#111827" stroke-width="3.6" stroke-linecap="round"/><path id="leadR" fill="none" stroke="#dc2626" stroke-width="3.6" stroke-linecap="round"/><g class="hand" id="handB">'+probeSvg('#1f2937',true)+'</g><g class="hand" id="handR">'+probeSvg('#dc2626',false)+'</g>';
+ $('mLeads').innerHTML='<path id="leadB" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/><path id="leadR" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/><g class="hand" id="handB">'+probeSvg('#1f2937',true)+'</g><g class="hand" id="handR">'+probeSvg('#dc2626',false)+'</g>';
 
- // Subtle realistic audio (click, clunk, continuity buzzer, protective fuse pop)
- let actx=null,contOsc=null,contGain=null;
+ // Subtle realistic audio
+ let actx=null,contOsc=null;
  function getAudio(){
   if(muted)return null;
   try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}
  }
- function beepOnce(freq,dur,type='triangle',vol=0.05,slide=0){
+ function beepOnce(freq,dur,type='triangle',vol=0.045,slide=0){
   const c=getAudio();if(!c)return;
   const o=c.createOscillator(),g=c.createGain();
   o.type=type;o.frequency.setValueAtTime(freq,c.currentTime);
@@ -5029,28 +5241,24 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+dur);
   o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);
  }
- const sfxClick=()=>beepOnce(540,0.03,'triangle',0.04,-180);
- const sfxClunk=()=>beepOnce(160,0.06,'triangle',0.07,-60);
- const sfxTap=()=>beepOnce(760,0.025,'sine',0.03);
- const sfxWarn=()=>{beepOnce(880,0.07,'square',0.045);setTimeout(()=>beepOnce(680,0.09,'square',0.045),90);};
+ const sfxClick=()=>beepOnce(540,0.028,'triangle',0.038,-180);
+ const sfxClunk=()=>beepOnce(160,0.055,'triangle',0.065,-55);
+ const sfxTap=()=>beepOnce(760,0.022,'sine',0.028);
+ const sfxWarn=()=>{beepOnce(880,0.065,'square',0.04);setTimeout(()=>beepOnce(680,0.08,'square',0.04),85);};
  function sfxZap(){
   const c=getAudio();if(!c)return;
-  beepOnce(140,0.28,'sawtooth',0.09,-90);
-  const len=Math.floor(c.sampleRate*0.18),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  beepOnce(140,0.25,'sawtooth',0.08,-85);
+  const len=Math.floor(c.sampleRate*0.16),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=0.08;
-  src.connect(g);g.connect(c.destination);src.start();
+  const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=0.07;src.connect(g);g.connect(c.destination);src.start();
  }
  function setContBeep(active){
-  $('mBuzzLed').style.color=active?'#22c55e':'#64748b';
-  if(!active||muted){if(contOsc){try{contOsc.stop();}catch(e){}contOsc=null;contGain=null;}return;}
+  if(!active||muted){if(contOsc){try{contOsc.stop();}catch(e){}contOsc=null;}return;}
   if(contOsc)return;
   const c=getAudio();if(!c)return;
-  try{contOsc=c.createOscillator();contGain=c.createGain();contOsc.type='sine';contOsc.frequency.value=2350;contGain.gain.value=0.045;contOsc.connect(contGain);contGain.connect(c.destination);contOsc.start();}catch(e){}
+  try{contOsc=c.createOscillator();const g=c.createGain();contOsc.type='sine';contOsc.frequency.value=2350;g.gain.value=0.04;contOsc.connect(g);g.connect(c.destination);contOsc.start();}catch(e){}
  }
- function hazardFlash(){
-  const b=$('mBoard');b.classList.remove('shake','flash');void b.offsetWidth;b.classList.add('shake','flash');sfxZap();
- }
+ const hazardFlash=()=>{const b=$('mBoard');b.classList.remove('shake','flash');void b.offsetWidth;b.classList.add('shake','flash');sfxZap();};
 
  function say(t,tone='info'){
   const m=$('mMsg'),dot=$('mStatusDot');
@@ -5066,14 +5274,15 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   $('stTest').classList.toggle('done',step.test);
   $('stLog').classList.toggle('done',step.log);
   $('stProve2').classList.toggle('done',step.prove2);
+  $('mFindCount').textContent=tested.size+'/5';
  }
  function openModal(title,html){
   $('mModalTitle').textContent=title;$('mModalBody').innerHTML=html;$('mModal').classList.add('open');
   $('mModalOk').onclick=()=>$('mModal').classList.remove('open');
  }
 
- // Physics helpers
- const isLiveNode=p=>!p?false:UPSTREAM_L.has(p)||(on.main&&(BRN[p]?on[p]:p.endsWith(':L')&&on[BR[p.split(':')[0]]]));
+ // Electrical physics
+ const isLiveNode=p=>!p?false:UPSTREAM_L.has(p)||(on.main&&(BR[Object.keys(BR).find(k=>BR[k]===p)]?on[p]:p.endsWith(':L')&&on[BR[p.split(':')[0]]]));
  const isFloating=p=>p&&p.endsWith(':G')&&fault[p.split(':')[0]]==='open';
  const isHighG=p=>p&&p.endsWith(':G')&&fault[p.split(':')[0]]==='high';
 
@@ -5082,7 +5291,8 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   if(!a||!b)return Infinity;
   if(a===b)return LEAD_R;
   const E=[
-   ['GB','NB',0.10],['GB','G2',0.02],['GB','MTR:G',0.18],
+   ['GB','NB',0.10],['GB','G2',0.02],['GB','panel:G',0.08],['G2','panel:G',0.08],
+   ['GB','MTR:G',0.18],['MTR:G','SRC:G',0.12],
    ['SRC:N','MTR:IN_N',0.05],['MTR:IN_N','MTR:OUT_N',0.04],['MTR:OUT_N','NB',0.05],
    ['SRC:L','MTR:IN_L',0.05],['MTR:IN_L','MTR:OUT_L',0.04],['MTR:OUT_L','ML',0.05]
   ];
@@ -5110,84 +5320,65 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    }
   }
  }
- const fmtOhms=r=>r===Infinity?'OL (∞)':r>=1000?(r/1000).toFixed(2)+' kΩ':r>=100?r.toFixed(1)+' Ω':r.toFixed(2)+' Ω';
- const effectiveZeroOffset=()=> (zeroAdj*0.008) + rawZeroErr; // smooth thumbwheel offset near 0 Ω right end
+ const fmtOhms=r=>r===Infinity?'∞ (OL)':r>=1000?(r/1000).toFixed(2)+' kΩ':r>=100?r.toFixed(1)+' Ω':r.toFixed(2)+' Ω';
+ const effectiveZeroOffset=()=> (zeroAdj*0.008) + rawZeroErr;
 
  function updateMeterUI(){
-  const info=RMAP[mode]||RANGES[0];
-  $('mKnob').style.rotate=info.ang+'deg';
-  $('mRangeLabel').textContent=info.label;
-  $('mScaleHint').textContent=info.scale;
-  $('mRanges').querySelectorAll('.d-btn').forEach(b=>{
-   b.classList.toggle('sel',b.dataset.m===mode);
-   b.setAttribute('aria-pressed',b.dataset.m===mode?'true':'false');
+  const info=RMAP[mode]||RMAP.OFF;
+  const knob=$('spKnob');
+  if(knob)knob.setAttribute('transform','rotate('+info.ang+' '+DCX+' '+DCY+')');
+  $('spDialSvg').querySelectorAll('.sp-rng').forEach(g=>{
+   const act=g.dataset.rng===mode;
+   const t=g.querySelector('.rng-txt'),ln=g.querySelector('.rng-tick');
+   if(t)t.setAttribute('fill',act?'#fde047':'#f1f5f9');
+   if(ln)ln.setAttribute('stroke',act?'#fde047':(g.dataset.rng==='OFF'?'#d6a73a':'#e5e7eb'));
   });
-  $('mFaceWrap').classList.toggle('over',overRange||fuseOhm||fuseAmp);
-  $('mFuseBtn').classList.toggle('show',fuseOhm||fuseAmp);
+  $('spWheel').style.transform='rotate('+(zeroAdj*12)+'deg)';
+  $('spWheel').setAttribute('aria-valuenow',zeroAdj.toFixed(1));
+  $('mFaceWrap').classList.toggle('over',overRange||fuseBlown);
+  $('mFuseBtn').classList.toggle('show',fuseBlown);
   $('mClampBtn').classList.toggle('sel',clampMode);
-  $('jkV').classList.toggle('plugged-r',jack==='V');
-  $('jkA').classList.toggle('plugged-r',jack==='A');
-  $('jkV').classList.toggle('bad',jack==='A'&&mode!=='ACA'&&mode!=='OFF');
-  $('jkA').classList.toggle('bad',jack==='V'&&mode==='ACA'&&!clampMode);
-  $('mExactVal').textContent=showExact?exactStr:'Hidden';
-  $('mExactVal').classList.toggle('hidden',!showExact);
+  $('mBuzzBtn').textContent=buzzOn?'Buzz: ON':'Buzz: OFF';
+  $('mBuzzBtn').classList.toggle('sel',buzzOn);
+  $('mExactBtn').textContent=showExact?'Exact: ON':'Exact: OFF';
+  $('mExactBtn').classList.toggle('sel',showExact);
+  $('mScaleHint').textContent=clampMode?'Clamp AC A (0–25A)':info.scale;
+  $('mExactRead').textContent=showExact?exactStr:'•••';
+  $('pSelB').classList.toggle('p-act',activeSlot===0&&!clampMode);
+  $('pSelR').classList.toggle('p-act',activeSlot===1&&!clampMode);
  }
 
- // Main measurement solver -> drives analog needle target, jitter, buzzer & safety messages
  function computeRead(silent=false){
-  const info=RMAP[mode]||RANGES[0];
+  const info=RMAP[mode]||RMAP.OFF;
   const [a,b]=probe;
   let beepNow=false;
   overRange=false;jitterAmp=0;targetFrac=0;exactStr='—';
 
-  if(mode==='OFF'){
-   exactStr='OFF';
-   if(!silent)say('Meter is OFF. Turn selector to AC 250V to prove the meter on a live 230 V source first.');
-  }
-  else if(mode==='ACA'&&clampMode){
+  if(clampMode){
    if(!clampedOn){
     exactStr='0.00 A';
-    if(!silent)say('Clamp sensor attached: tap a CLAMP button on 60A MAIN or branch breakers (40A/30A/20A/15A) to read AC current on the blue 0–25A arc.');
+    if(!silent)say('Clamp sensor active: tap CLAMP on 60A MAIN or 40A/30A/20A/15A to read AC current (0–25A).');
    }else{
     let amps=0;
     if(on.main){
      if(clampedOn==='main')amps=Object.entries(AMPS).reduce((s,[k,v])=>s+(on[k]?v:0),0);
      else if(on[clampedOn])amps=AMPS[clampedOn];
     }
-    targetFrac=Math.min(1.04,amps/25);
-    jitterAmp=amps>0?0.006:0;
-    exactStr=amps.toFixed(2)+' A';
-    if(!silent)say('Clamped on '+clampedOn.toUpperCase()+': read the blue 0–25A scale.'+(amps>0?' Load is drawing '+amps.toFixed(2)+' A.':' 0 A (breaker OFF).'),amps>0?'ok':'info');
+    targetFrac=Math.min(1.04,amps/25);jitterAmp=amps>0?0.006:0;exactStr=amps.toFixed(2)+' A';
+    if(!silent)say('Clamped on '+clampedOn.toUpperCase()+': '+(amps>0?amps.toFixed(2)+' A (read V·A ÷ 10).':'0 A (breaker OFF).'),amps>0?'ok':'info');
    }
   }
-  else if(mode==='ACA'&&jack!=='A'){
-   if(!silent){sfxWarn();say('Red test lead is in +V Ω mA jack. Move it to +10A for series current, or click Clamp to measure branch current safely.','warn');}
-  }
-  else if(jack==='A'&&mode!=='ACA'){
-   if(a&&b&&!shortTips&&isLiveNode(a)!==isLiveNode(b)){
-    if(!fuseAmp){fuseAmp=true;targetFrac=1.04;hazardFlash();say('Short circuit! Red lead left in +10A jack shorted across 230 V and blew the 10A fuse. Click Replace Fuse and move lead back to +V Ω mA.','danger');}
-    else{say('10A fuse is blown. Click Replace Fuse and move the red lead back to +V Ω mA.','danger');}
-   }else if(!silent){
-    sfxWarn();say('Warning: red lead is in the +10A jack! Move it back to +V Ω mA before testing voltage or resistance.','warn');
-   }
-  }
-  else if(mode==='ACA'){
-   if(fuseAmp){exactStr='FUSE';if(!silent)say('10A protective fuse is blown. Click Replace Fuse to install a spare.','danger');}
-   else if(a&&b&&!shortTips&&isLiveNode(a)!==isLiveNode(b)){
-    fuseAmp=true;targetFrac=1.04;exactStr='FUSE';hazardFlash();
-    say('Short circuit! Never connect current probes across line and neutral — use series insertion or Clamp mode. Click Replace Fuse.','danger');
-   }else{
-    exactStr='0.00 A';
-    if(!silent)say('Current probes require series connection. Use the Clamp attachment button to safely read live branch currents.','warn');
-   }
+  else if(mode==='OFF'){
+   exactStr='OFF';
+   if(!silent)say('OFF. Rotate dial to ACV 250 and prove on AC Supply L–N (or Main L1–L2/N).');
   }
   else if(info.grp==='AC'){
-   if(shortTips){exactStr='0.0 V';if(!silent)say('Probe tips shorted together: 0 V.');}
+   if(shortTips){exactStr='0.0 V';if(!silent)say('Tips shorted: 0 V.');}
    else if(!a||!b){exactStr='0.0 V';}
    else{
     let v=0,ghost=false,highG=false;
     if(isLiveNode(a)!==isLiveNode(b)){
-     if(isFloating(a)||isFloating(b)){v=17.5;ghost=true;} // Lower input impedance (9 kΩ/V) loads down ghost voltage more than a DMM!
+     if(isFloating(a)||isFloating(b)){v=17.5;ghost=true;}
      else if(isHighG(a)||isHighG(b)){v=226.4;highG=true;}
      else v=230.2;
     }else{
@@ -5199,23 +5390,21 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
     }
     const f=v/info.full;
     if(f>1.0){
-     targetFrac=1.045;overRange=true;jitterAmp=0.008;exactStr=v.toFixed(1)+' V (OVER)';
-     if(!silent){sfxWarn();say('OVER-RANGE on '+info.label+'! Needle is pegged past full scale — switch immediately to AC 250V or AC 1000V!','danger');}
+     targetFrac=1.045;overRange=true;jitterAmp=0.008;exactStr=v.toFixed(1)+'V OVER';
+     if(!silent){sfxWarn();say('OVER-RANGE on '+info.label+'! Switch to ACV 250 or ACV 500!','danger');}
     }else{
      targetFrac=f;jitterAmp=ghost?0.055:(v>0?0.004:0);exactStr=v.toFixed(1)+' V';
      if(!silent){
-      if(ghost)say('Unsteady low ghost voltage (~'+v.toFixed(0)+' V): analog meter loads down stray pickup. Verify grounding with MAIN OFF on Ω ×1.','warn');
-      else if(highG&&v>100)say('Reads near normal on '+info.label+' — a high-resistance ground hides under voltage testing. Check Ω ×1 with MAIN OFF.','warn');
-      else if(highG)say('Slightly elevated N–G voltage. Confirm conductor resistance on Ω ×1 with MAIN OFF.','warn');
+      if(ghost)say('Unsteady ghost voltage (~'+v.toFixed(0)+' V). Confirm grounding on Ω ×1 with MAIN OFF.','warn');
+      else if(highG&&v>100)say('Looks near normal on ACV — high-Ω ground hides here. Check Ω ×1 with MAIN OFF.','warn');
+      else if(highG)say('Elevated N–G voltage. Check conductor resistance on Ω ×1 with MAIN OFF.','warn');
       else if(v>180){
-       if(!step.prove){step.prove=true;say('Meter proved live on '+info.label+' (read ~230 V on the red arc). Next, turn OFF the 60A MAIN breaker.','ok');}
-       else if(step.test&&!step.prove2&&on.main){step.prove2=true;say('Meter re-proved live after testing — standard prove-test-prove procedure complete.','ok');}
-       else say('Live AC voltage present. '+info.scale+'.');
+       if(!step.prove){step.prove=true;say('Meter proved live (~230 V on '+info.label+'). Now turn OFF 60A MAIN.','ok');}
+       else if(step.test&&!step.prove2&&on.main){step.prove2=true;say('Re-proved live! Complete prove-test-prove procedure done.','ok');}
+       else say('Live AC voltage. '+info.scale+'.');
       }else if(v===0&&!on.main&&step.prove&&!step.dead){
-       step.dead=true;say('Confirmed 0 V dead circuit. Switch to Ω ×1, touch tips together, and adjust 0Ω ADJ to zero before testing grounds.','ok');
-      }else{
-       say(v>0?'Small residual voltage reading on '+info.label+'.':'0 V reading.'+(!step.prove?' Prove the meter on AC Supply L–N or Main L1–N first.':''));
-      }
+       step.dead=true;say('Verified 0 V dead circuit! Switch to Ω ×1, touch tips, and turn 0ΩADJ to zero.','ok');
+      }else say(v>0?'Small residual voltage on '+info.label+'.':'0 V.'+(!step.prove?' Prove meter on L–N first.':''));
      }
     }
    }
@@ -5223,56 +5412,46 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   else if(info.grp==='DC'){
    if(a&&b&&!shortTips&&isLiveNode(a)!==isLiveNode(b)){
     jitterAmp=0.015;targetFrac=0.01;overRange=true;exactStr='AC ON DC!';
-    if(!silent){sfxWarn();say('Warning: DC mode cannot measure AC mains! The needle stays near 0 V even though 230 V AC is present. Switch to AC 250V.','danger');}
-   }else{
-    exactStr='0.0 V DC';
-    if(!silent)say('DC voltage range: residential panel supply is AC — select AC 250V.');
-   }
+    if(!silent){sfxWarn();say('Hazard: DCV reads ~0 V on 230 V AC mains! Switch to ACV 250.','danger');}
+   }else{exactStr='0.0 V DC';if(!silent)say('DCV range: panel supply is AC — select ACV 250.');}
+  }
+  else if(info.grp==='DCA'){
+   if(fuseBlown){exactStr='FUSE';if(!silent)say('0.5A/250V fuse is blown. Tap Fuse! to replace.','danger');}
+   else if(a&&b&&!shortTips&&isLiveNode(a)!==isLiveNode(b)){
+    fuseBlown=true;targetFrac=1.045;overRange=true;exactStr='FUSE!';hazardFlash();
+    say('Short! DCA across 230 V blew the 0.5A/250V fuse. Tap Fuse! and use Clamp A~.','danger');
+   }else{exactStr='0.00 A';if(!silent)say('DCA is for series DC current. Use Clamp A~ for live AC branch current.','warn');}
   }
   else if(info.grp==='OHM'){
    const touchingLive=!shortTips&&(isLiveNode(a)||isLiveNode(b)||UPSTREAM_L.has(a)||UPSTREAM_L.has(b));
-   if(fuseOhm){
-    targetFrac=0;exactStr='FUSE';
-    if(!silent)say('Internal ohmmeter fuse is blown from live testing. Click Replace Fuse to restore Ω / BUZZ ranges.','danger');
-   }else if(touchingLive){
-    fuseOhm=true;targetFrac=1.045;overRange=true;exactStr='LIVE! FUSE';
-    hazardFlash();
-    say('Hazard: measured resistance on an energized terminal! The needle pegged and blew the protective fuse. Click Replace Fuse and turn MAIN OFF (stay off Supply/Meter/L1).','danger');
+   if(fuseBlown){targetFrac=0;exactStr='FUSE';if(!silent)say('0.5A/250V fuse blown from live test. Tap Fuse! to replace.','danger');}
+   else if(touchingLive){
+    fuseBlown=true;targetFrac=1.045;overRange=true;exactStr='FUSE!';hazardFlash();
+    say('Hazard! Ω on live terminal blew the 0.5A/250V fuse. Turn MAIN OFF & tap Fuse!','danger');
    }else if(on.main&&a&&b&&!shortTips){
     overRange=true;targetFrac=0;exactStr='MAIN ON';
-    if(!silent){sfxWarn();say('Safety stop: turn OFF the 60A MAIN breaker before measuring resistance or continuity.','warn');}
-   }else if((!a||!b)&&!shortTips){
-    targetFrac=0;exactStr='∞ (OL)';
-   }else{
+    if(!silent){sfxWarn();say('Turn OFF the 60A MAIN breaker before measuring Ω!','warn');}
+   }else if((!a||!b)&&!shortTips){targetFrac=0;exactStr='∞ (OL)';}
+   else{
     const r=rawOhms(a,b);
     const scaled=r===Infinity?Infinity:r/info.mult;
-    // Exact analog series-ohmmeter deflection + un-zeroed 0Ω ADJ offset
     const idealFrac=scaled===Infinity?0:R_CENTER/(R_CENTER+scaled);
     targetFrac=scaled===Infinity?0:Math.max(0,Math.min(1.04,idealFrac+effectiveZeroOffset()*idealFrac));
     exactStr=fmtOhms(r);
-    beepNow=!!info.buzz&&r<50;
+    beepNow=buzzOn&&info.mult===1&&r<50;
     const isZeroed=Math.abs(effectiveZeroOffset())<=0.022;
     if(!silent){
      if(shortTips){
-      if(info.mult===1&&isZeroed){
-       step.zero=true;say('0Ω ADJ is calibrated — needle rests right on 0 Ω (far right). Keep black probe on G1/G2 and test all 5 grounds!','ok');
-      }else{
-       say('Tips shorted together: turn the 0Ω ADJ thumbwheel until the needle rests accurately on 0 Ω (far right).'+(info.buzz?' Continuity buzzer active.':''),'warn');
-      }
-     }else if(r===Infinity){
-      say('Needle rests at ∞ (far left): open circuit — broken or disconnected grounding conductor.','warn');
-     }else if(info.buzz&&r>=1&&r<50){
-      say('Buzzer sounds (< 50 Ω), but resistance is HIGH for a grounding path (> 1 Ω). Read the green Ω scale carefully!','warn');
-     }else if(r<1){
-      say('Low resistance reading on green Ω arc (< 1 Ω): good grounding conductor continuity.'+(info.mult>1?' Switch to Ω ×1 for better resolution.':''),'ok');
-     }else if(r>=1&&r<50){
-      say('Elevated resistance on green Ω arc (1–50 Ω). Inspect for a loose terminal or corroded ground clamp.','warn');
-     }else{
-      say('Load resistance measured on '+info.label+'.'+(r>200&&info.mult===1?' Try Ω ×10 or Ω ×100 so the needle moves near center scale.':''));
-     }
+      if(info.mult===1&&isZeroed){step.zero=true;say('0ΩADJ calibrated! Keep BLK on G1/G2 & test all 5 grounds.','ok');}
+      else say('Shorted tips: drag 0ΩADJ wheel (or −/+) until needle hits 0 Ω (right).','warn');
+     }else if(r===Infinity){say('∞ (open): broken or disconnected grounding conductor.','warn');}
+     else if(beepNow&&r>=1){say('Buzzer sounds (<50 Ω), BUT resistance > 1 Ω! Read the Ω scale.','warn');}
+     else if(r<1){say('Good ground (< 1 Ω): '+fmtOhms(r)+'.'+(info.mult>1?' Use Ω ×1 for clarity.':''),'ok');}
+     else if(r<50){say('High resistance (1–50 Ω): check loose clamp or corrosion.','warn');}
+     else say('Load resistance on '+info.label+'.');
      if(!on.main&&!shortTips&&(probe.includes('GB')||probe.includes('G2'))){
       for(const p of probe)if(p&&p.endsWith(':G')&&DEV[p.split(':')[0]])tested.add(p.split(':')[0]);
-      if(tested.size===5&&!step.test){step.test=true;say('All 5 grounding conductors tested. Record your findings and press Check Findings.','ok');}
+      if(tested.size===5&&!step.test){step.test=true;say('All 5 grounds tested! Tap Find (5/5) to log & check findings.','ok');}
      }
     }
    }
@@ -5282,70 +5461,36 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   updateSteps();
  }
 
- // Draw workshop cards & orthogonal EIM wires
+ // Draw compact EIM board (all 8 components always visible)
  const ptBtn=(id,label)=>{
   const b=probe[0]===id,r=probe[1]===id;
-  const cls='pt'+(b&&r?' both':b?' blk':r?' red':'');
-  return '<button type="button" class="'+cls+'" data-p="'+id+'">'+label+'</button>';
+  return '<button type="button" class="pt'+(b&&r?' both':b?' blk':r?' red':'')+'" data-p="'+id+'">'+label+'</button>';
  };
  const brkCell=(k,n,isMain=false)=>{
   const hot=isMain?true:(on.main&&on[k]);
   const cl=clampMode&&clampedOn===k;
   return '<div class="brk-cell'+(isMain?' main-cell':'')+'"><span class="brk-led'+(hot?' hot':'')+'"></span>'+
-   '<button type="button" class="brk'+(on[k]?' on':'')+(cl?' clamped':'')+'" data-b="'+k+'">'+n+'<br>'+(on[k]?'ON':'OFF')+'</button>'+
-   (isMain
-    ?'<div class="mpts">'+ptBtn('ML','L1')+ptBtn('NB','L2/N')+'</div>'
-    :'<div class="mpts">'+ptBtn(k,'LOAD')+'</div>')+
-   (clampMode?'<button type="button" class="clamp-btn'+(cl?' clamped':'')+'" data-cl="'+k+'">'+(cl?'◉ CLAMPED':'⊕ CLAMP')+'</button>':'')+
+   '<button type="button" class="brk'+(on[k]?' on':'')+(cl?' clamped':'')+'" data-b="'+k+'">'+n+'</button>'+
+   (isMain?'<div class="mpts">'+ptBtn('ML','L1')+ptBtn('NB','N')+'</div>':'<div class="mpts">'+ptBtn(k,'LD')+'</div>')+
+   (clampMode?'<button type="button" class="clamp-btn'+(cl?' clamped':'')+'" data-cl="'+k+'">'+(cl?'◉':'⊕CL')+'</button>':'')+
    '</div>';
  };
 
  function draw(){
   const anyLoad=on.main&&(on.b40||on.b30||on.b20||on.b15);
-  let h='<div class="mcard utility c-source"><b class="ctitle">AC Supply</b><div class="csub">230V · 1Ø / 60Hz</div>'+
-   ART.source()+'<div class="mpts">'+ptBtn('SRC:L','L')+ptBtn('SRC:N','N')+'</div></div>';
-
-  h+='<div class="mcard steel c-meter"><b class="ctitle">Meter Base</b><div class="csub">kWh Meter</div>'+
-   ART.meter(anyLoad)+'<div class="meter-io">'+
-    '<div class="mpts-col">'+ptBtn('MTR:IN_L','IN L')+ptBtn('MTR:IN_N','IN N')+'</div>'+
-    ptBtn('MTR:G','G')+
-    '<div class="mpts-col">'+ptBtn('MTR:OUT_L','OUT L')+ptBtn('MTR:OUT_N','OUT N')+'</div>'+
-   '</div></div>';
-
-  h+='<div class="mcard steel eim-panel c-panel"><b class="ctitle">Distribution Panel Board</b>'+
-   '<div class="ep-grid">'+
-    '<div class="ep-col">'+brkCell('main','60A MAIN',true)+brkCell('b30','30A · CO')+'<div class="ep-slot-empty">SPARE</div></div>'+
-    '<div class="ep-col">'+brkCell('b40','40A · HTR')+brkCell('b20','20A · SPO')+brkCell('b15','15A · LMP')+'</div>'+
-   '</div>'+
-   '<div class="ep-bus">'+ptBtn('GB','⏚ G1 BUS')+ptBtn('G2','⏚ G2 BUS')+'</div></div>';
-
-  const lampPwr=on.main&&on.b15;
-  h+='<div class="mcard c-lamp'+(lampPwr?' live-glow':'')+'">'+(tested.has('lamp')?'<span class="tag-badge">✓</span>':'')+
-   '<b class="ctitle">Lamp Fixture</b><div class="csub">'+(lampPwr?'ENERGIZED / ON':'OFF')+'</div>'+
-   ART.lamp(lampPwr)+'<div class="mpts">'+ptBtn('lamp:L','L')+ptBtn('lamp:N','N')+ptBtn('lamp:G','BODY')+'</div></div>';
-
-  h+='<div class="mcard earth c-rod">'+(tested.has('rod')?'<span class="tag-badge">✓</span>':'')+
-   '<b class="ctitle">Grounding System</b>'+ART.rod()+'<div class="mpts">'+ptBtn('rod:G','CLAMP')+'</div></div>';
-
-  h+='<div class="mcard c-spo">'+(tested.has('spo')?'<span class="tag-badge">✓</span>':'')+
-   '<b class="ctitle">SPO · Aircon</b><div class="csub">20A Branch</div>'+
-   ART.spo()+'<div class="mpts">'+ptBtn('spo:L','L')+ptBtn('spo:N','N')+ptBtn('spo:G','G')+'</div></div>';
-
-  h+='<div class="mcard c-co">'+(tested.has('co')?'<span class="tag-badge">✓</span>':'')+
-   '<b class="ctitle">Convenience Outlet</b><div class="csub">30A Branch</div>'+
-   ART.co()+'<div class="mpts">'+ptBtn('co:L','L')+ptBtn('co:N','N')+ptBtn('co:G','G')+'</div></div>';
-
-  const heatPwr=on.main&&on.b40;
-  h+='<div class="mcard c-heat">'+(tested.has('heat')?'<span class="tag-badge">✓</span>':'')+
-   '<b class="ctitle">Water Heater</b><div class="csub">40A Branch · '+(heatPwr?'ON':'OFF')+'</div>'+
-   ART.heat(heatPwr)+'<div class="mpts">'+ptBtn('heat:L','L')+ptBtn('heat:N','N')+ptBtn('heat:G','BODY')+'</div></div>';
+  const lampPwr=on.main&&on.b15,heatPwr=on.main&&on.b40;
+  let h='<div class="mcard c-source"><b class="ctitle">AC Supply</b>'+ART.source()+'<div class="mpts">'+ptBtn('SRC:L','L')+ptBtn('SRC:N','N')+ptBtn('SRC:G','G')+'</div></div>';
+  h+='<div class="mcard c-meter"><b class="ctitle">kWh Meter</b>'+ART.meter(anyLoad)+'<div class="meter-io"><div class="mpts-col">'+ptBtn('MTR:IN_L','IL')+ptBtn('MTR:IN_N','IN')+'</div>'+ptBtn('MTR:G','G')+'<div class="mpts-col">'+ptBtn('MTR:OUT_L','OL')+ptBtn('MTR:OUT_N','ON')+'</div></div></div>';
+  h+='<div class="mcard steel eim-panel c-panel"><b class="ctitle">Panel Board</b><div class="ep-grid"><div class="ep-col">'+brkCell('main','60A',true)+brkCell('b30','30A')+'<div class="ep-slot-empty">SPARE</div></div><div class="ep-col">'+brkCell('b40','40A')+brkCell('b20','20A')+brkCell('b15','15A')+'</div></div><div class="ep-bus">'+ptBtn('GB','G1')+ptBtn('panel:G','CASE')+ptBtn('G2','G2')+'</div></div>';
+  h+='<div class="mcard c-lamp'+(lampPwr?' live-glow':'')+'">'+(tested.has('lamp')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Lamp</b><div class="csub">'+(lampPwr?'ON':'OFF')+'</div>'+ART.lamp(lampPwr)+'<div class="mpts">'+ptBtn('lamp:L','L')+ptBtn('lamp:N','N')+ptBtn('lamp:G','B')+'</div></div>';
+  h+='<div class="mcard c-rod">'+(tested.has('rod')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Ground Rod</b>'+ART.rod()+'<div class="mpts">'+ptBtn('rod:G','CLAMP')+'</div></div>';
+  h+='<div class="mcard c-spo">'+(tested.has('spo')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">SPO Aircon</b><div class="csub">20A</div>'+ART.spo()+'<div class="mpts">'+ptBtn('spo:L','L')+ptBtn('spo:N','N')+ptBtn('spo:G','G')+'</div></div>';
+  h+='<div class="mcard c-co">'+(tested.has('co')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Conv. Outlet</b><div class="csub">30A</div>'+ART.co()+'<div class="mpts">'+ptBtn('co:L','L')+ptBtn('co:N','N')+ptBtn('co:G','G')+'</div></div>';
+  h+='<div class="mcard c-heat">'+(tested.has('heat')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Water Heater</b><div class="csub">40A · '+(heatPwr?'ON':'OFF')+'</div>'+ART.heat(heatPwr)+'<div class="mpts">'+ptBtn('heat:L','L')+ptBtn('heat:N','N')+ptBtn('heat:G','B')+'</div></div>';
 
   $('mCards').innerHTML=h;
-  $('pSelB').classList.toggle('p-act',activeSlot===0&&!clampMode);
-  $('pSelR').classList.toggle('p-act',activeSlot===1&&!clampMode);
-  $('mWireBtn').textContent=wireMode==='gnd'?'WIRES: GND':'WIRES: ALL';
+  $('mWireBtn').textContent=wireMode==='gnd'?'GND':'ALL';
   $('mWireBtn').classList.toggle('gnd-only',wireMode==='gnd');
-
   requestAnimationFrame(()=>{drawWires();placeHands();});
   computeRead();
  }
@@ -5353,107 +5498,101 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  function drawWires(){
   const b=$('mBoard'),o=b.getBoundingClientRect();if(!o.width)return;
   const svg=$('mWires');
-  svg.setAttribute('width',b.scrollWidth);svg.setAttribute('height',b.scrollHeight);
-  const at=id=>{const el=b.querySelector('[data-p="'+id+'"]');if(!el)return null;const r=el.getBoundingClientRect();return[r.left-o.left+b.scrollLeft+r.width/2,r.top-o.top+b.scrollTop+r.height/2];};
+  svg.setAttribute('viewBox','0 0 '+o.width+' '+o.height);
+  const at=id=>{const el=b.querySelector('[data-p="'+id+'"]');if(!el)return null;const r=el.getBoundingClientRect();return[r.left-o.left+r.width/2,r.top-o.top+r.height/2];};
   const ortho=(p1,p2,color,midY)=>{
    const a=at(p1),c=at(p2);if(!a||!c)return'';
    const d=midY!==undefined?'M'+a[0]+' '+a[1]+'V'+midY+'H'+c[0]+'V'+c[1]:'M'+a[0]+' '+a[1]+'H'+((a[0]+c[0])/2)+'V'+c[1]+'H'+c[0];
-   return '<path d="'+d+'" fill="none" stroke="#1e293b" stroke-width="4.4" stroke-linejoin="round" opacity=".55"/>'+
-          '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round"/>';
+   return '<path d="'+d+'" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round" opacity=".42"/>'+
+          '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linejoin="round"/>';
   };
   const panelEl=b.querySelector('.c-panel');
-  const busY=panelEl?(panelEl.getBoundingClientRect().bottom-o.top+b.scrollTop+10):300;
+  const busY=panelEl?(panelEl.getBoundingClientRect().bottom-o.top+4):o.height*0.52;
   let paths='';
   if(wireMode==='all'){
-   paths+=ortho('SRC:L','MTR:IN_L','#ef4444');
-   paths+=ortho('SRC:N','MTR:IN_N','#3898ff');
-   paths+=ortho('MTR:OUT_L','ML','#ef4444');
-   paths+=ortho('MTR:OUT_N','NB','#3898ff');
-   paths+=ortho('b40','heat:L','#ef4444',busY+12);
-   paths+=ortho('b30','co:L','#ef4444',busY+18);
-   paths+=ortho('b20','spo:L','#ef4444',busY+24);
-   paths+=ortho('b15','lamp:L','#ef4444');
-   paths+=ortho('NB','lamp:N','#3898ff',busY-28);
-   paths+=ortho('NB','heat:N','#3898ff',busY+30);
-   paths+=ortho('NB','co:N','#3898ff',busY+36);
-   paths+=ortho('NB','spo:N','#3898ff',busY+42);
+   paths+=ortho('SRC:L','MTR:IN_L','#ef4444');paths+=ortho('SRC:N','MTR:IN_N','#3898ff');
+   paths+=ortho('MTR:OUT_L','ML','#ef4444');paths+=ortho('MTR:OUT_N','NB','#3898ff');
+   paths+=ortho('b40','heat:L','#ef4444',busY);paths+=ortho('b30','co:L','#ef4444',busY+3);
+   paths+=ortho('b20','spo:L','#ef4444',busY+6);paths+=ortho('b15','lamp:L','#ef4444');
+   paths+=ortho('NB','lamp:N','#3898ff',busY-10);paths+=ortho('NB','heat:N','#3898ff',busY+9);
+   paths+=ortho('NB','co:N','#3898ff',busY+12);paths+=ortho('NB','spo:N','#3898ff',busY+15);
   }
-  paths+=ortho('GB','MTR:G','#22c55e',busY+6);
-  paths+=ortho('GB','rod:G','#22c55e',busY+48);
-  paths+=ortho('G2','spo:G','#22c55e',busY+54);
-  paths+=ortho('G2','co:G','#22c55e',busY+60);
-  paths+=ortho('G2','heat:G','#22c55e',busY+66);
-  paths+=ortho('G2','lamp:G','#22c55e',busY+6);
+  // Green equipment grounding & metallic casing bonding conductors
+  // Panel enclosure bond (G1 <-> CASE <-> G2), Meter socket bond (G1 <-> MTR:G), Service mast bond (MTR:G <-> SRC:G)
+  paths+=ortho('GB','panel:G','#22c55e');paths+=ortho('panel:G','G2','#22c55e');
+  paths+=ortho('GB','MTR:G','#22c55e',busY-3);paths+=ortho('MTR:G','SRC:G','#22c55e',busY+1);
+  paths+=ortho('GB','rod:G','#22c55e',busY+18);
+  paths+=ortho('G2','spo:G','#22c55e',busY+21);paths+=ortho('G2','co:G','#22c55e',busY+24);
+  paths+=ortho('G2','heat:G','#22c55e',busY+27);paths+=ortho('G2','lamp:G','#22c55e',busY-3);
   svg.innerHTML=paths;
  }
 
  function mid(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];}
- let free=[null,null],dragging=null;
  function placeHands(){
-  if(!box.classList.contains('open'))return;
-  const board=$('mBoard').getBoundingClientRect();
-  [['B',0,-1],['R',1,1]].forEach(([n,idx,dir])=>{
-   const hEl=$('hand'+n),lEl=$('lead'+n);if(!hEl||!lEl)return;
-   if(clampMode){hEl.style.display='none';lEl.setAttribute('d','');return;}
-   const id=probe[idx],el=id&&!shortTips?$('mCards').querySelector('[data-p="'+id+'"]'):null;
-   // held by the finger, touching a terminal, tips together, or resting
-   let[x,y]=dragging&&dragging.idx===idx?dragging.at:shortTips?[board.left+board.width/2+dir*3,board.bottom-80]:el?mid(el):free[idx]||[board.left+board.width*(.5+dir*.2),board.bottom-66];
-   hEl.style.display='';hEl.style.transform='translate('+x+'px,'+y+'px)';
-   const[jx,jy]=mid(idx===0?$('jkC'):jack==='A'?$('jkA'):$('jkV')),hx=x+dir*38,hy=y+72,sag=Math.min(innerHeight-6,Math.max(hy,jy)+40);
-   lEl.setAttribute('d','M'+jx+' '+jy+' C'+jx+' '+sag+' '+hx+' '+sag+' '+hx+' '+hy);
+  if(!box.classList.contains('open')||innerHeight>innerWidth)return;
+  const board=$('mBoard').getBoundingClientRect(),sideR=$('mSide').getBoundingClientRect();
+  const plugB=[sideR.left,Math.max(board.bottom-42,board.top+60)];
+  const plugR=[sideR.left,Math.max(board.bottom-28,board.top+74)];
+  [['B',0,plugB,-1],['R',1,plugR,1]].forEach(([n,idx,[jx,jy],dir])=>{
+   const id=probe[idx],el=id&&!shortTips&&!clampMode?$('mCards').querySelector('[data-p="'+id+'"]'):null;
+   const hEl=$('hand'+n),lEl=$('lead'+n);
+   if(!el&&!shortTips){if(hEl)hEl.style.display='none';if(lEl)lEl.setAttribute('d','');return;}
+   let[x,y]=el?mid(el):[board.left+board.width*.5+(dir<0?-3:3),board.bottom-26];
+   if(hEl){hEl.style.display='';hEl.style.transform='translate('+x+'px,'+y+'px)';}
+   const hx=x+dir*24,hy=y+38,sag=Math.max(hy,jy,board.bottom-8)+10;
+   if(lEl)lEl.setAttribute('d','M'+jx+' '+jy+' C'+(jx-40)+' '+sag+' '+(hx+40)+' '+sag+' '+hx+' '+hy);
   });
  }
- // the terminal closest to a probe tip
- function nearest(x,y){
-  let best=null,d=24;
-  $('mCards').querySelectorAll('[data-p]').forEach(el=>{const[a,b]=mid(el),g=Math.hypot(a-x,b-y);if(g<d){d=g;best=el;}});
-  return best;
- }
- const unaim=()=>$('mCards').querySelectorAll('.aim').forEach(e=>e.classList.remove('aim'));
- $('mLeads').addEventListener('pointerdown',e=>{
-  const h=e.target.closest('.hand');if(!h||clampMode)return;e.preventDefault();
-  const idx=h.id==='handB'?0:1,m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(h.style.transform);
-  const tip=m?[+m[1],+m[2]]:[e.clientX,e.clientY];
-  dragging={idx,at:tip,dx:e.clientX-tip[0],dy:e.clientY-tip[1],h};h.classList.add('drag');
-  shortTips=false;probe[idx]=null;draw();
- });
- addEventListener('pointermove',e=>{
-  if(!dragging)return;
-  dragging.at=[Math.max(4,Math.min(innerWidth-4,e.clientX-dragging.dx)),Math.max(4,Math.min(innerHeight-4,e.clientY-dragging.dy))];
-  placeHands();unaim();nearest(...dragging.at)?.classList.add('aim');
- });
- const drop=()=>{
-  if(!dragging)return;
-  const{idx,at,h}=dragging,el=nearest(...at);dragging=null;h.classList.remove('drag');unaim();
-  if(el){probe[idx]=el.dataset.p;free[idx]=null;activeSlot=idx?0:1;sfxTap();}else free[idx]=at;
-  draw();
- };
- addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
- $('mClear').addEventListener('click',()=>{free=[null,null];placeHands();});
 
- // Generate a new realistic grounding fault scenario
  function newFault(){
   on={main:true,b40:true,b30:true,b20:true,b15:true};
-  probe=[null,null];activeSlot=0;shortTips=false;clampedOn=null;
-  fuseOhm=false;fuseAmp=false;tested=new Set();
+  probe=[null,null];activeSlot=0;shortTips=false;clampedOn=null;clampMode=false;
+  fuseBlown=false;tested=new Set();
   step={prove:false,loto:false,dead:false,zero:false,test:false,log:false,prove2:false};
-  // Slightly offset zero-adjust so the user genuinely zeroes Ω with 0Ω ADJ like a real Sanwa/Simpson
-  rawZeroErr=(Math.random()<.5?-1:1)*(0.035+Math.random()*0.045);
-  zeroAdj=0;$('mZeroAdj').value='0';
+  rawZeroErr=(Math.random()<.5?-1:1)*(0.035+Math.random()*0.045);zeroAdj=0;
   const keys=Object.keys(DEV);fault={};
-  if(Math.random()>0.12){
-   fault[keys[Math.floor(Math.random()*keys.length)]]=Math.random()<0.6?'open':'high';
-  }
+  if(Math.random()>0.12)fault[keys[Math.floor(Math.random()*keys.length)]]=Math.random()<0.6?'open':'high';
   $('mFind').innerHTML=Object.entries(DEV).map(([k,n])=>
-   '<label><span><span class="tick" data-tk="'+k+'">·</span>'+n+'</span>'+
+   '<label><span class="frow"><span class="tick" data-tk="'+k+'">·</span>'+n+'</span>'+
    '<select data-f="'+k+'"><option value="">—</option><option value="good">Good (&lt; 1 Ω)</option><option value="high">High Ω</option><option value="open">Open (∞)</option></select></label>'
   ).join('');
   $('mResult').textContent='';
   draw();
-  say('Select AC 250V to prove the meter on AC Supply or Main L1/N, isolate MAIN 60A, then zero Ω ×1 and test all 5 grounding points.');
+  say('Rotate SP20 dial to ACV 250 and prove live L–N (~230 V), then shut 60A MAIN OFF.');
  }
 
- // Event handlers
+ // Interactive 0Ω ADJ ribbed thumbwheel (drag/touch or −/+ buttons)
+ let wheelDrag=null;
+ const setZero=v=>{zeroAdj=Math.max(-15,Math.min(15,Math.round(v*2)/2));computeRead();};
+ $('spWheel').addEventListener('pointerdown',e=>{
+  wheelDrag={y:e.clientY,x:e.clientX,start:zeroAdj};$('spWheel').setPointerCapture(e.pointerId);
+ });
+ $('spWheel').addEventListener('pointermove',e=>{
+  if(!wheelDrag)return;
+  const delta=((e.clientX-wheelDrag.x)-(e.clientY-wheelDrag.y))*0.15;
+  setZero(wheelDrag.start+delta);
+ });
+ $('spWheel').addEventListener('pointerup',()=>{wheelDrag=null;});
+ $('spWheel').addEventListener('pointercancel',()=>{wheelDrag=null;});
+ $('spWheel').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')setZero(zeroAdj-1);if(e.key==='ArrowRight'||e.key==='ArrowUp')setZero(zeroAdj+1);};
+ $('spAdjM').onclick=()=>{sfxTap();setZero(zeroAdj-1);};
+ $('spAdjP').onclick=()=>{sfxTap();setZero(zeroAdj+1);};
+
+ // Dial taps (any range mark or center knob)
+ $('spDialSvg').addEventListener('click',e=>{
+  const g=e.target.closest('.sp-rng');
+  if(g){
+   const prev=mode;mode=g.dataset.rng;clampMode=false;clampedOn=null;
+   if(RMAP[mode]?.grp==='OHM'&&RMAP[prev]?.grp==='OHM'&&prev!==mode)rawZeroErr=(Math.random()<.5?-1:1)*(0.02+Math.random()*0.03);
+   sfxClick();draw();return;
+  }
+  if(e.target.closest('#spKnob')){
+   const i=(RANGES.findIndex(r=>r.id===mode)+1)%RANGES.length;
+   mode=RANGES[i].id;clampMode=false;clampedOn=null;sfxClick();draw();
+  }
+ });
+
+ // Board & control events
  box.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.p){
@@ -5465,44 +5604,33 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    draw();
   }else if(t.dataset.b){
    const k=t.dataset.b;on[k]=!on[k];sfxClunk();
-   if(k==='main'&&!on.main&&step.prove&&!step.loto){step.loto=true;say('60A MAIN OFF. Verify 0 V on a branch load before switching to Ω ×1.','ok');}
+   if(k==='main'&&!on.main&&step.prove&&!step.loto){step.loto=true;say('60A MAIN OFF. Verify 0 V on a branch load before Ω ×1.','ok');}
    draw();
-  }else if(t.dataset.cl){
-   clampedOn=clampedOn===t.dataset.cl?null:t.dataset.cl;sfxTap();draw();
-  }else if(t.dataset.m){
-   const prev=mode;mode=t.dataset.m;
-   if(mode!=='ACA'){clampMode=false;clampedOn=null;}
-   // Real analog meters shift zero slightly when switching Ω multipliers
-   if(RMAP[mode]?.grp==='OHM'&&RMAP[prev]?.grp==='OHM'&&prev!==mode){
-    rawZeroErr=(Math.random()<.5?-1:1)*(0.02+Math.random()*0.03);
-   }
-   sfxClick();draw();
-  }
+  }else if(t.dataset.cl){clampedOn=clampedOn===t.dataset.cl?null:t.dataset.cl;sfxTap();draw();}
  });
- $('mKnob').onclick=()=>{const idx=(RANGES.findIndex(r=>r.id===mode)+1)%RANGES.length;mode=RANGES[idx].id;if(mode!=='ACA'){clampMode=false;clampedOn=null;}sfxClick();draw();};
- $('mKnob').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('mKnob').onclick();}};
- $('mZeroAdj').oninput=e=>{zeroAdj=parseFloat(e.target.value)||0;computeRead();};
- $('mShowExact').onchange=e=>{showExact=e.target.checked;updateMeterUI();};
- $('jkA').onclick=()=>{jack='A';clampMode=false;clampedOn=null;sfxClick();draw();};
- $('jkV').onclick=()=>{jack='V';sfxClick();draw();};
+
  $('pSelB').onclick=()=>{activeSlot=0;clampMode=false;sfxTap();draw();};
  $('pSelR').onclick=()=>{activeSlot=1;clampMode=false;sfxTap();draw();};
- $('mClear').onclick=()=>{probe=[null,null];shortTips=false;clampedOn=null;activeSlot=0;sfxTap();draw();};
  $('mTouch').onclick=()=>{clampMode=false;shortTips=!shortTips;if(shortTips)probe=[null,null];sfxTap();draw();};
- $('mClampBtn').onclick=()=>{clampMode=!clampMode;if(clampMode){mode='ACA';probe=[null,null];shortTips=false;}else clampedOn=null;sfxClick();draw();};
- $('mFuseBtn').onclick=()=>{fuseOhm=false;fuseAmp=false;sfxClunk();say('Spare protective fuse installed. Verify selector range and lead jack before probing.','ok');computeRead();};
+ $('mClear').onclick=()=>{probe=[null,null];shortTips=false;clampedOn=null;activeSlot=0;sfxTap();draw();};
+ $('mClampBtn').onclick=()=>{clampMode=!clampMode;if(clampMode){probe=[null,null];shortTips=false;}else clampedOn=null;sfxClick();draw();};
+ $('mBuzzBtn').onclick=()=>{buzzOn=!buzzOn;sfxClick();computeRead();};
+ $('mExactBtn').onclick=()=>{showExact=!showExact;sfxClick();updateMeterUI();};
+ $('mFuseBtn').onclick=()=>{fuseBlown=false;sfxClunk();say('Spare 0.5A/250V fuse installed. Check dial range before probing.','ok');computeRead();};
  $('mWireBtn').onclick=()=>{wireMode=wireMode==='all'?'gnd':'all';sfxClick();draw();};
- $('mMute').onclick=()=>{muted=!muted;$('mMute').textContent=muted?'Sound: OFF':'Sound: ON';if(muted)setContBeep(false);else sfxClick();};
+ $('mMute').onclick=()=>{muted=!muted;$('mMute').textContent=muted?'♪ OFF':'♪ ON';if(muted)setContBeep(false);else sfxClick();};
  $('mNew').onclick=()=>{sfxClick();newFault();};
- $('mHelp').onclick=()=>openModal('Analog Multimeter Grounding Procedure',
-  '<ol><li><b>Prove meter (Live):</b> Red lead in <b>+V Ω mA</b>, range <b>AC 250V</b>. Touch AC Supply L–N or Main L1–L2/N and read ~230 V on the <b>red 0–250 arc</b>.</li>'+
-  '<li><b>Isolate:</b> Switch the <b>60A MAIN</b> breaker <b>OFF</b>.</li>'+
-  '<li><b>Verify dead:</b> Still on <b>AC 250V</b>, confirm <b>0 V</b> on branch loads. <i>(AC Supply, Meter IN/OUT L, and Main L1 remain live!)</i></li>'+
-  '<li><b>Zero-Ohms Adjust:</b> Switch to <b>Ω ×1</b> (or <b>BUZZ/×1</b>), tap <b>Touch tips</b>, and turn <b>0Ω ADJ</b> until the needle rests on <b>0 Ω</b> (far right).</li>'+
-  '<li><b>Test all 5 grounds:</b> Place Black probe on <b>G1 BUS</b> or <b>G2 BUS</b> and Red probe on each grounding point. Read the <b>green non-linear Ω scale</b> right-to-left (0 = right, ∞ = left).</li>'+
-  '<li><b>Classify:</b> <b>Good</b> &lt; 1 Ω · <b>High Ω</b> 1–50 Ω (<i>note: BUZZ still sounds below 50 Ω!</i>) · <b>Open</b> (needle at ∞).</li>'+
-  '<li><b>Restore &amp; Re-prove:</b> Turn MAIN ON and confirm ~230 V again on <b>AC 250V</b>.</li></ol>'+
-  '<p style="color:#97b1c6;font-size:11px;margin:0">Note: A multimeter verifies the grounding conductor only. Earth electrode soil resistance requires a dedicated earth resistance tester.</p>');
+ $('mFindToggle').onclick=()=>$('mFindPane').classList.toggle('open');
+ $('mFindClose').onclick=()=>$('mFindPane').classList.remove('open');
+
+ $('mHelp').onclick=()=>openModal('EIM-SP20 Grounding Procedure',
+  '<ol><li><b>Prove live:</b> Rotate dial to <b>ACV 250</b>. Touch AC Supply <b>L–N</b> or Panel <b>L1–N</b> (~230 V on black 0–250 scale).</li>'+
+  '<li><b>Isolate:</b> Switch <b>60A MAIN</b> OFF.</li>'+
+  '<li><b>Verify 0 V:</b> Check a branch load on <b>ACV 250</b> (must read 0 V; upstream Supply/Meter/L1 stay live!).</li>'+
+  '<li><b>Zero Ω ×1:</b> Rotate to <b>Ω ×1</b>, tap <b>Touch tips</b>, and drag the ribbed <b>0ΩADJ</b> wheel (or −/+) until the needle rests on <b>0 Ω</b> (far right).</li>'+
+  '<li><b>Test 5 grounds:</b> Keep <b>BLK</b> on <b>G1</b> or <b>G2</b>, tap <b>RED</b> on each ground point (CO G, SPO G, Heater B, Lamp B, Ground Rod CLAMP).</li>'+
+  '<li><b>Log Findings:</b> Tap <b>Find</b>, classify each (<b>Good &lt; 1 Ω</b>, <b>High 1–50 Ω</b>, <b>Open ∞</b>), press <b>Check Findings</b>.</li>'+
+  '<li><b>Restore &amp; Re-prove:</b> Turn 60A MAIN ON and verify ~230 V again on <b>ACV 250</b>.</li></ol>');
 
  $('mCheck').onclick=()=>{
   let ok=0;const lines=[];
@@ -5511,173 +5639,28 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    const want=fault[k]||'good';
    const tk=$('mFind').querySelector('[data-tk="'+k+'"]');
    const actualR=rawOhms('GB',k+':G');
-   if(!tested.has(k)){tk.textContent='?';tk.style.color='#fbbf24';lines.push('<span class="bad">✖ '+n+': not tested (G1/G2 ↔ point with MAIN OFF)</span>');}
-   else if(got!==want){tk.textContent='✖';tk.style.color='#f87171';lines.push('<span class="bad">✖ '+n+': mismatch — re-read on Ω ×1 ('+fmtOhms(actualR)+')</span>');}
+   if(!tested.has(k)){tk.textContent='?';tk.style.color='#fbbf24';lines.push('<span class="bad">✖ '+n+': untested (G1/G2 ↔ pt, MAIN OFF)</span>');}
+   else if(got!==want){tk.textContent='✖';tk.style.color='#f87171';lines.push('<span class="bad">✖ '+n+': actual '+fmtOhms(actualR)+'</span>');}
    else{tk.textContent='✔';tk.style.color='#4ade80';ok++;lines.push('<span class="ok">✔ '+n+' ('+fmtOhms(actualR)+')</span>');}
   }
-  if(ok===5){step.log=true;say('All 5 grounding findings match measured values. Restore MAIN 60A and re-prove 230 V on AC 250V if desired.','ok');}
-  else say(ok+' / 5 findings match. Review the flagged devices above.','warn');
-  $('mResult').innerHTML='<b>'+ok+' / 5 accurate</b><br>'+lines.join('<br>')+
-   '<br><small style="color:#97b1c6">Grounding conductor check only; use an earth resistance tester for soil resistance.</small>';
+  if(ok===5){step.log=true;say('5/5 findings accurate! Restore 60A MAIN to re-prove 230 V.','ok');}
+  else say(ok+'/5 accurate — check flagged devices in Findings.','warn');
+  $('mResult').innerHTML='<b>'+ok+' / 5 accurate</b><br>'+lines.join('<br>');
   updateSteps();
  };
 
- $('mHome').onclick=()=>{setContBeep(false);if(rafId)cancelAnimationFrame(rafId);rafId=null;box.classList.remove('open');showWelcome();};
+ $('mHome').onclick=()=>{setContBeep(false);if(rafId)cancelAnimationFrame(rafId);rafId=null;$('mFindPane').classList.remove('open');box.classList.remove('open');showWelcome();};
  $('mReport').onclick=()=>openFeedback();
  addEventListener('resize',()=>{if(box.classList.contains('open')){drawWires();placeHands();}},{passive:true});
- $('mBoard').addEventListener('scroll',placeHands,{passive:true});
- $('mSide').addEventListener('scroll',placeHands,{passive:true});
 
- window.redrawMeter=()=>{drawWires();placeHands();};
-window.openMeter=()=>{
+ window.openMeter=()=>{
   box.classList.add('open');
-  newFault();
-  startNeedle();
+  newFault();startNeedle();
   simLoading('meter');
  };
 })();
 </script>
 <style>body .module-grid .module-card:nth-child(5) .module-icon{background:linear-gradient(145deg,#2dd4bf,#0369a1)!important;--glow:#2dd4bf;animation:icFloat 3s ease-in-out infinite}body .module-grid .module-card:nth-child(5) strong{color:#5eead4!important}</style>
 
-<style id="sp-meter">
-#meterSim{height:100dvh}
-body #meterSim #mHud{padding:3px 8px;flex-wrap:nowrap}
-body #meterSim .mhud-title{display:none}
-body #meterSim .mhud-nav{width:100%;justify-content:flex-end;flex-wrap:nowrap}
-body #meterSim #mSteps{padding:2px 6px}
-body #meterSim #mDialog{flex:0 0 44px;height:44px;max-height:44px;overflow:auto;padding:3px 8px;font-size:11px}
-body #meterSim #mMain,body #meterSim #mStage,body #meterSim #mSide,body #meterSim #mBoard{overflow:clip!important}
-body #meterSim #mBoard{overflow:hidden}
-body #meterSim #mSide{overflow:hidden!important;display:block;padding:0;position:relative;background:#2a2d31}
-/* grey analog meter, drawn at 340 x 336 and scaled to fit */
-body #meterSim #mMeter{position:absolute;left:50%;top:0;width:340px;height:336px;margin-left:-170px;transform-origin:50% 0;display:grid;grid-template-columns:208px 1fr;grid-template-rows:auto auto 1fr;column-gap:6px;padding:6px;background:linear-gradient(#80858b,#5d6167)!important;border:3px solid #2e3135!important;border-radius:22px 22px 12px 12px!important;box-shadow:inset 0 1px 0 #fff6!important;overflow:hidden}
-#meterSim #mMeter .mm-top{grid-column:1/-1;font-size:10px;margin:0;color:#fff}
-#meterSim #mMeter .cat{font-size:9px}
-#meterSim #mFaceWrap{grid-area:2/1;background:#fbfaf4;border:5px solid #d5d7da;border-radius:10px;padding:2px;margin:0;box-shadow:0 2px 5px #0007}
-#meterSim #mFaceSvg{display:block;width:100%;height:auto}
-#meterSim #mMechZero{display:none}
-#meterSim #mDialBox{grid-area:3/1;margin:0;padding:0;background:none;border:0;position:relative}
-#meterSim #mDialBox .dial-head{display:block;margin:0;padding:0}
-#meterSim #mRanges{position:absolute;left:4px;top:0;width:200px;height:186px;display:block;margin:0}
-body #meterSim #mRanges .d-btn{position:absolute;width:46px;min-height:21px;padding:0!important;font-size:8px!important;line-height:1;border-radius:6px!important;background:#3a3d42!important;border:1px solid #9aa0a6!important;color:#fff!important}
-body #meterSim #mRanges .d-btn.ac{color:#ff8a80!important}
-body #meterSim #mRanges .d-btn.ohm{color:#8ff0b0!important}
-body #meterSim #mRanges .d-btn.sel,body #meterSim #mRanges .d-btn.active{background:#ffd54a!important;color:#111!important}
-#meterSim #mKnobWrap{position:absolute;left:66px;top:48px;width:76px;height:76px;z-index:2;display:block}
-#meterSim #mKnob{width:76px;height:76px;margin:0;border-radius:50%;border:4px solid #17181a;background:repeating-conic-gradient(#3b3d40 0 8deg,#222427 8deg 16deg);transform:none!important;transition:rotate .25s;position:relative;box-shadow:0 4px 10px #000a}
-#meterSim #mKnob::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:66px;margin:-33px 0 0 -7px;border-radius:6px;background:#55585d}
-#meterSim #mKnob::after{content:"";position:absolute;left:50%;top:2px;width:4px;height:18px;margin-left:-2px;background:#fff;z-index:1}
-#meterSim #mKnob>*{display:none}
-#meterSim #mCurRange,#meterSim #mBuzzLed{display:none}
-#meterSim #mAuxBar{grid-area:2/2;display:block;margin:0;font-size:9px;color:#fff;overflow:hidden}
-#meterSim #mScaleHint{display:block;line-height:1.25;margin-bottom:4px}
-#mMeter #mRight{grid-area:3/2;display:flex;flex-direction:column;gap:4px;min-height:0}
-#meterSim #mAdjRow{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:3px;font-size:9px;background:#3a3d42;border-radius:8px;border:0}
-#meterSim #mZeroAdj{width:100%;margin:0}
-#meterSim #mJacks{display:flex;gap:3px;margin:0;padding:0;background:none;border:0}
-body #meterSim #mJacks .mjack{flex:1;min-width:0;padding:3px 0!important;font-size:7px!important;line-height:1.1;background:#3a3d42!important;border-radius:8px!important}
-#meterSim #mJacks .mjack i{width:18px;height:18px;margin:0 auto 2px}
-#meterSim #mProbeBar,#meterSim #mProbeUtil{display:grid;grid-template-columns:1fr;gap:3px;margin:0}
-#meterSim #mProbeUtil{grid-template-columns:1fr 1fr 1fr}
-body #meterSim #mProbeBar button,body #meterSim #mProbeUtil button,body #meterSim #mAdjRow button{min-height:24px;padding:2px!important;font-size:8px!important}
-/* findings open in their own window */
-#meterSim #mFindBox{position:fixed;display:none;left:50%;top:40px;translate:-50% 0;width:min(380px,94vw);max-height:calc(100dvh - 50px);overflow:auto;z-index:60;background:#122536;border:1px solid #5b829c;border-radius:12px;padding:10px;box-shadow:0 16px 40px #000c}
-#meterSim #mFindBox.open{display:block}
-body #meterSim #mMain{grid-template-columns:minmax(0,1fr) 344px}
-@media (orientation:landscape) and (max-width:760px){body #meterSim #mMain{grid-template-columns:minmax(0,1fr) 300px}}
-@media (orientation:portrait){body #meterSim #mMain{display:flex;flex-direction:column}#meterSim #mStage{flex:1 1 0}#meterSim #mSide{flex:0 0 min(344px,50dvh);width:100%}}
-</style>
-<script>
-(()=>{
- const $=id=>document.getElementById(id),box=$('meterSim'),side=$('mSide'),meter=$('mMeter'),board=$('mBoard'),cards=$('mCards');
- // right-hand column of the meter
- const right=document.createElement('div');right.id='mRight';right.append($('mAdjRow'),$('mJacks'),$('mProbeBar'),$('mProbeUtil'));meter.append(right);
- // ranges arranged around the selector knob
- const ranges=[...$('mRanges').children];
- ranges.forEach((b,i)=>{const a=i/ranges.length*2*Math.PI;b.style.left=(100+Math.sin(a)*76-23)+'px';b.style.top=(86-Math.cos(a)*74-10)+'px';b.textContent=b.textContent.replace(' (25)','').replace('BUZZ/×1','BUZZ').replace('AC ','~').replace('DC ','⎓').replace('~A','ACA');});
- const names={OFF:0,AC1000:1,AC250:2,AC50:3,AC10:4,DC250:5,DC50:6,ACA:7,X1:8,X10:9,X100:10,BUZZ:11};
- const turn=()=>{const label=$('mRangeLabel').textContent;const sel=$('mRanges').querySelector('.sel,.active');
-  const i=sel?names[sel.dataset.m]:ranges.findIndex(b=>label.includes(b.textContent.replace('~','').replace('⎓','')));
-  if(i>=0)$('mKnob').style.rotate=i*30+'deg';};
- box.addEventListener('click',e=>{const t=e.target.closest('.d-btn');if(t)$('mKnob').style.rotate=names[t.dataset.m]*30+'deg';else setTimeout(turn,0);});
- // findings button and window
- const find=$('mFindBox'),open=document.createElement('button');open.type='button';open.id='mFindBtn';open.textContent='📝 Findings';
- box.querySelector('.mhud-nav').prepend(open);box.append(find);
- const x=document.createElement('button');x.type='button';x.textContent='✕ Close';find.append(x);
- open.onclick=()=>find.classList.toggle('open');x.onclick=()=>find.classList.remove('open');
- // scale the meter and the board so nothing needs scrolling
- function fit(){
-  if(!box.classList.contains('open'))return;
-  meter.style.scale=Math.min(1.35,side.clientWidth/342,side.clientHeight/338);
-  cards.style.zoom=1;cards.style.width='';
-  if(matchMedia('(orientation:landscape)').matches)cards.style.width=Math.max(board.clientWidth-16,520)+'px';
-  const z=Math.min(1,(board.clientWidth-12)/cards.scrollWidth,(board.clientHeight-12)/cards.scrollHeight);
-  let k=z;cards.style.zoom=k;
-  for(let t=0;t<30;t++){const c=cards.getBoundingClientRect(),o=board.getBoundingClientRect();if(c.bottom<=o.bottom-2&&c.right<=o.right-2)break;k*=.95;cards.style.zoom=k;}
-  board.scrollTop=board.scrollLeft=0;
-  dispatchEvent(new CustomEvent('metersized'));
- }
- let busy=false;
- const later=()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{fit();if(typeof window.redrawMeter==='function')window.redrawMeter();turn();busy=false;});};
- new ResizeObserver(later).observe(board);new ResizeObserver(later).observe(side);
- 
-})();
-</script>
-<style id="drag-probes">
-body #meterSim #mLeads{display:block!important}
-#meterSim #mLeads .hand{pointer-events:auto;cursor:grab;touch-action:none}
-#meterSim #mLeads .hand.drag{transition:none!important;cursor:grabbing}
-#meterSim #mCards [data-p].aim{outline:4px solid #ffd54a!important;outline-offset:2px}
-</style>
-<style id="farm-pixel">
-#meterSim,#meterSim *{box-sizing:border-box}
-body #meterSim #mMeter{grid-template-columns:200px minmax(0,1fr)!important;column-gap:4px;padding:3px}
-#meterSim #mMeter>*,#meterSim #mRight>*{min-width:0;max-width:100%;overflow:hidden}
-#meterSim #mMeter>#mDialBox{overflow:visible}
-body #meterSim #mJacks .mjack{background:#3b2112!important;color:#fff2c9!important;padding:2px 0!important}
-body #meterSim #mJacks .mjack span{color:#fff2c9!important;font-size:7px}
-#meterSim,#meterSim button,#meterSim select,#meterSim text,#meterSim .mstep{font-family:"Courier New",ui-monospace,monospace!important;font-weight:bold!important;letter-spacing:0}
-#meterSim{--wd:#5b2f14;--wm:#a8602c;--wl:#e0a15a;--pp:#f7dca0;background:#3b2112!important;image-rendering:pixelated}
-body #meterSim #mHud,body #meterSim #mSteps{background:var(--wm) repeating-linear-gradient(0deg,transparent 0 8px,#0002 8px 10px)!important;border-bottom:4px solid var(--wd)!important}
-body #meterSim button,body #meterSim select{border-radius:0!important;border:3px solid var(--wd)!important;background:var(--pp)!important;color:#4a2208!important;box-shadow:inset -3px -3px 0 #c98a45,inset 3px 3px 0 #fff2c9!important;text-shadow:none}
-body #meterSim button:active{box-shadow:inset 3px 3px 0 #c98a45!important}
-body #meterSim button.success{background:#8fd14f!important}
-body #meterSim .mstep{border-radius:0;border:2px solid var(--wd);background:var(--pp);color:#4a2208}
-body #meterSim .mstep.done{background:#8fd14f}
-body #meterSim #mDialog{background:var(--pp)!important;color:#4a2208!important;border:4px solid var(--wd)!important;box-shadow:inset 0 0 0 3px var(--wl)}
-body #meterSim #mDialog *{color:#4a2208!important}
-/* wall and ground */
-body #meterSim #mBoard{background:var(--farm-bg)!important;background-size:64px 64px!important;border:4px solid var(--wd)}
-body #meterSim #mCards>*{border-radius:0!important;border:5px solid var(--wd)!important;box-shadow:0 0 0 3px var(--wl),6px 6px 0 #0006!important}
-body #meterSim #mCards>*>:first-child{border-radius:0!important}
-body #meterSim #mCards [data-p],body #meterSim #mCards [data-b]{border-radius:0!important}
-#meterSim #mWires path,#meterSim #mLeads path{shape-rendering:crispEdges;stroke-linecap:butt}
-#meterSim #mLeads path{stroke-width:6}
-/* wooden meter case */
-body #meterSim #mSide{background:#3b2112!important}
-body #meterSim #mMeter{background:var(--wm) repeating-linear-gradient(0deg,transparent 0 12px,#0002 12px 14px)!important;border:6px solid var(--wd)!important;border-radius:0!important;box-shadow:inset 0 0 0 4px var(--wl)!important}
-#meterSim #mMeter .mm-top,#meterSim #mMeter .mm-top *{color:#fff2c9!important;text-shadow:2px 2px 0 #3b2112}
-#meterSim #mFaceWrap{border-radius:0;border:5px solid var(--wd);background:#fff6d8;box-shadow:inset 0 0 0 3px var(--wl)}
-#meterSim #mAuxBar,#meterSim #mAdjRow{border-radius:0;border:3px solid var(--wd);background:var(--pp)!important;color:#4a2208!important;padding:3px}
-#meterSim #mAuxBar *,#meterSim #mAdjRow label{color:#4a2208!important}
-#meterSim #mKnob{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 8%,86% 8%,86% 14%,92% 14%,92% 30%,100% 30%,100% 70%,92% 70%,92% 86%,86% 86%,86% 92%,70% 92%,70% 100%,30% 100%,30% 92%,14% 92%,14% 86%,8% 86%,8% 70%,0 70%,0 30%,8% 30%,8% 14%,14% 14%,14% 8%,30% 8%);background:#5b2f14;border:0;box-shadow:none}
-#meterSim #mKnob::before{border-radius:0;background:var(--wl)}
-body #meterSim #mRanges .d-btn{background:var(--pp)!important;border:2px solid var(--wd)!important;color:#4a2208!important}
-body #meterSim #mRanges .d-btn.ac{color:#b3261e!important}body #meterSim #mRanges .d-btn.ohm{color:#1c6b2a!important}
-body #meterSim #mRanges .d-btn.sel,body #meterSim #mRanges .d-btn.active{background:#ffd23f!important}
-#meterSim #mJacks .mjack i{border-radius:0}
-body #meterSim #pSelB{background:#3a3a44!important;color:#fff!important}body #meterSim #pSelR{background:#c8403a!important;color:#fff!important}
-body #meterSim #mFindBox{background:var(--pp)!important;color:#4a2208!important;border:6px solid var(--wd);border-radius:0;box-shadow:inset 0 0 0 4px var(--wl),8px 8px 0 #0008}
-body #meterSim #mFindBox :is(div,label,b,span,small){color:#4a2208!important}
-</style>
-<script>
-(()=>{
- // draw the background tile: plank wall with knots and nails (original art)
- const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
- for(let row=0;row<4;row++){const y=row*8,off=row%2?20:6;
-  R(0,y,32,8,row%2?'#c98a4b':'#d29654');R(0,y+7,32,1,'#8a5226');R(0,y,32,1,'#e3ad6b');R(off,y,1,7,'#8a5226');R(off+2,y+2,1,1,'#6b3a18');R((off+12)%32,y+4,5,1,'#b87a3f');R((off+22)%32,y+2,3,1,'#b87a3f');}
- document.getElementById('meterSim').style.setProperty('--farm-bg','url('+c.toDataURL()+')');
-})();
-</script>
 </body>
 </html>
