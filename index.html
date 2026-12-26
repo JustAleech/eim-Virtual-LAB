@@ -5008,13 +5008,10 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
 
  // Clean test probe vector sprites (tip at 0,0)
  function probeSvg(color,flip){
-  const s=flip?-1:1;
-  return '<g transform="scale('+s+',1)">'+
-   '<polygon points="0,0 5,14 2,16 -2,14" fill="#cbd5e1" stroke="#1e293b" stroke-width="1"/>'+
-   '<rect x="1" y="14" width="12" height="4" rx="1" transform="rotate(62 2 14)" fill="#334155"/>'+
-   '<rect x="7" y="20" width="44" height="10" rx="3" transform="rotate(62 7 20)" fill="'+color+'" stroke="#0f172a" stroke-width="1.4"/>'+
-   '<rect x="10" y="22" width="38" height="2.5" transform="rotate(62 10 22)" fill="#ffffff44"/>'+
-   '</g>';
+  const ART=['mm',' mm',' omm','  okko','  okcko','   okcko','   okcko','    okccko oo','   ooookccko sso','  ossssokccko sso',' osssssokcckossso',' oooosssokccksssso','ossssoosssokkssssso',' osssssosssssssssso','  oooooossssssssso','    osssssssssssso','     oossssssssooo','       oooossooouuu','           oouuuuuu','             uUUuuu','              uuuu'];
+  const C={m:'#dfe6ea',k:'#1b1210',c:color,o:'#6b3a22',s:'#f4b886',u:'#3f7fd0',U:'#2b5a9c'};
+  let h='';ART.forEach((row,y)=>[...row].forEach((ch,x)=>{if(C[ch])h+='<rect x="'+(x*3.6-2)+'" y="'+(y*3.6)+'" width="3.7" height="3.7" fill="'+C[ch]+'"/>';}));
+  return '<g transform="scale('+(flip?-1:1)+',1)" shape-rendering="crispEdges">'+h+'<circle cx="24" cy="42" r="34" fill="transparent"/></g>';
  }
  $('mLeads').innerHTML='<path id="leadB" fill="none" stroke="#111827" stroke-width="3.6" stroke-linecap="round"/><path id="leadR" fill="none" stroke="#dc2626" stroke-width="3.6" stroke-linecap="round"/><g class="hand" id="handB">'+probeSvg('#1f2937',true)+'</g><g class="hand" id="handR">'+probeSvg('#dc2626',false)+'</g>';
 
@@ -5391,26 +5388,48 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  }
 
  function mid(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];}
+ let free=[null,null],dragging=null;
  function placeHands(){
-  if(!box.classList.contains('open')||innerHeight>innerWidth)return;
-  const board=$('mBoard').getBoundingClientRect(),sideR=$('mSide').getBoundingClientRect();
-  // Route leads smoothly along lower-left edge of meter casing; hide parked probes so they never clutter devices or Clamp mode.
-  const plugB=[sideR.left,Math.max(board.bottom-70,mid($('jkC'))[1]+10)];
-  const plugR=[sideR.left,Math.max(board.bottom-54,mid(jack==='A'?$('jkA'):$('jkV'))[1]+26)];
-  [['B',0,plugB,-1],['R',1,plugR,1]].forEach(([n,idx,[jx,jy],dir])=>{
-   const id=probe[idx],el=id&&!shortTips&&!clampMode?$('mCards').querySelector('[data-p="'+id+'"]'):null;
-   const hEl=$('hand'+n),lEl=$('lead'+n);
-   if(!el&&!shortTips){
-    if(hEl)hEl.style.display='none';
-    if(lEl)lEl.setAttribute('d','');
-    return;
-   }
-   let[x,y]=el?mid(el):[board.left+board.width*.5+(dir<0?-3:3),board.bottom-42];
-   if(hEl){hEl.style.display='';hEl.style.transform='translate('+x+'px,'+y+'px)';}
-   const hx=x+dir*30,hy=y+46,sag=Math.max(hy,jy,board.bottom-12)+18;
-   if(lEl)lEl.setAttribute('d','M'+jx+' '+jy+' C'+(jx-45)+' '+sag+' '+(hx+45)+' '+sag+' '+hx+' '+hy);
+  if(!box.classList.contains('open'))return;
+  const board=$('mBoard').getBoundingClientRect();
+  [['B',0,-1],['R',1,1]].forEach(([n,idx,dir])=>{
+   const hEl=$('hand'+n),lEl=$('lead'+n);if(!hEl||!lEl)return;
+   if(clampMode){hEl.style.display='none';lEl.setAttribute('d','');return;}
+   const id=probe[idx],el=id&&!shortTips?$('mCards').querySelector('[data-p="'+id+'"]'):null;
+   // held by the finger, touching a terminal, tips together, or resting
+   let[x,y]=dragging&&dragging.idx===idx?dragging.at:shortTips?[board.left+board.width/2+dir*3,board.bottom-80]:el?mid(el):free[idx]||[board.left+board.width*(.5+dir*.2),board.bottom-66];
+   hEl.style.display='';hEl.style.transform='translate('+x+'px,'+y+'px)';
+   const[jx,jy]=mid(idx===0?$('jkC'):jack==='A'?$('jkA'):$('jkV')),hx=x+dir*38,hy=y+72,sag=Math.min(innerHeight-6,Math.max(hy,jy)+40);
+   lEl.setAttribute('d','M'+jx+' '+jy+' C'+jx+' '+sag+' '+hx+' '+sag+' '+hx+' '+hy);
   });
  }
+ // the terminal closest to a probe tip
+ function nearest(x,y){
+  let best=null,d=24;
+  $('mCards').querySelectorAll('[data-p]').forEach(el=>{const[a,b]=mid(el),g=Math.hypot(a-x,b-y);if(g<d){d=g;best=el;}});
+  return best;
+ }
+ const unaim=()=>$('mCards').querySelectorAll('.aim').forEach(e=>e.classList.remove('aim'));
+ $('mLeads').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.hand');if(!h||clampMode)return;e.preventDefault();
+  const idx=h.id==='handB'?0:1,m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(h.style.transform);
+  const tip=m?[+m[1],+m[2]]:[e.clientX,e.clientY];
+  dragging={idx,at:tip,dx:e.clientX-tip[0],dy:e.clientY-tip[1],h};h.classList.add('drag');
+  shortTips=false;probe[idx]=null;draw();
+ });
+ addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  dragging.at=[Math.max(4,Math.min(innerWidth-4,e.clientX-dragging.dx)),Math.max(4,Math.min(innerHeight-4,e.clientY-dragging.dy))];
+  placeHands();unaim();nearest(...dragging.at)?.classList.add('aim');
+ });
+ const drop=()=>{
+  if(!dragging)return;
+  const{idx,at,h}=dragging,el=nearest(...at);dragging=null;h.classList.remove('drag');unaim();
+  if(el){probe[idx]=el.dataset.p;free[idx]=null;activeSlot=idx?0:1;sfxTap();}else free[idx]=at;
+  draw();
+ };
+ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+ $('mClear').addEventListener('click',()=>{free=[null,null];placeHands();});
 
  // Generate a new realistic grounding fault scenario
  function newFault(){
@@ -5509,7 +5528,8 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  $('mBoard').addEventListener('scroll',placeHands,{passive:true});
  $('mSide').addEventListener('scroll',placeHands,{passive:true});
 
- window.openMeter=()=>{
+ window.redrawMeter=()=>{drawWires();placeHands();};
+window.openMeter=()=>{
   box.classList.add('open');
   newFault();
   startNeedle();
@@ -5519,5 +5539,145 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
 </script>
 <style>body .module-grid .module-card:nth-child(5) .module-icon{background:linear-gradient(145deg,#2dd4bf,#0369a1)!important;--glow:#2dd4bf;animation:icFloat 3s ease-in-out infinite}body .module-grid .module-card:nth-child(5) strong{color:#5eead4!important}</style>
 
+<style id="sp-meter">
+#meterSim{height:100dvh}
+body #meterSim #mHud{padding:3px 8px;flex-wrap:nowrap}
+body #meterSim .mhud-title{display:none}
+body #meterSim .mhud-nav{width:100%;justify-content:flex-end;flex-wrap:nowrap}
+body #meterSim #mSteps{padding:2px 6px}
+body #meterSim #mDialog{flex:0 0 44px;height:44px;max-height:44px;overflow:auto;padding:3px 8px;font-size:11px}
+body #meterSim #mMain,body #meterSim #mStage,body #meterSim #mSide,body #meterSim #mBoard{overflow:clip!important}
+body #meterSim #mBoard{overflow:hidden}
+body #meterSim #mSide{overflow:hidden!important;display:block;padding:0;position:relative;background:#2a2d31}
+/* grey analog meter, drawn at 340 x 336 and scaled to fit */
+body #meterSim #mMeter{position:absolute;left:50%;top:0;width:340px;height:336px;margin-left:-170px;transform-origin:50% 0;display:grid;grid-template-columns:208px 1fr;grid-template-rows:auto auto 1fr;column-gap:6px;padding:6px;background:linear-gradient(#80858b,#5d6167)!important;border:3px solid #2e3135!important;border-radius:22px 22px 12px 12px!important;box-shadow:inset 0 1px 0 #fff6!important;overflow:hidden}
+#meterSim #mMeter .mm-top{grid-column:1/-1;font-size:10px;margin:0;color:#fff}
+#meterSim #mMeter .cat{font-size:9px}
+#meterSim #mFaceWrap{grid-area:2/1;background:#fbfaf4;border:5px solid #d5d7da;border-radius:10px;padding:2px;margin:0;box-shadow:0 2px 5px #0007}
+#meterSim #mFaceSvg{display:block;width:100%;height:auto}
+#meterSim #mMechZero{display:none}
+#meterSim #mDialBox{grid-area:3/1;margin:0;padding:0;background:none;border:0;position:relative}
+#meterSim #mDialBox .dial-head{display:block;margin:0;padding:0}
+#meterSim #mRanges{position:absolute;left:4px;top:0;width:200px;height:186px;display:block;margin:0}
+body #meterSim #mRanges .d-btn{position:absolute;width:46px;min-height:21px;padding:0!important;font-size:8px!important;line-height:1;border-radius:6px!important;background:#3a3d42!important;border:1px solid #9aa0a6!important;color:#fff!important}
+body #meterSim #mRanges .d-btn.ac{color:#ff8a80!important}
+body #meterSim #mRanges .d-btn.ohm{color:#8ff0b0!important}
+body #meterSim #mRanges .d-btn.sel,body #meterSim #mRanges .d-btn.active{background:#ffd54a!important;color:#111!important}
+#meterSim #mKnobWrap{position:absolute;left:66px;top:48px;width:76px;height:76px;z-index:2;display:block}
+#meterSim #mKnob{width:76px;height:76px;margin:0;border-radius:50%;border:4px solid #17181a;background:repeating-conic-gradient(#3b3d40 0 8deg,#222427 8deg 16deg);transform:none!important;transition:rotate .25s;position:relative;box-shadow:0 4px 10px #000a}
+#meterSim #mKnob::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:66px;margin:-33px 0 0 -7px;border-radius:6px;background:#55585d}
+#meterSim #mKnob::after{content:"";position:absolute;left:50%;top:2px;width:4px;height:18px;margin-left:-2px;background:#fff;z-index:1}
+#meterSim #mKnob>*{display:none}
+#meterSim #mCurRange,#meterSim #mBuzzLed{display:none}
+#meterSim #mAuxBar{grid-area:2/2;display:block;margin:0;font-size:9px;color:#fff;overflow:hidden}
+#meterSim #mScaleHint{display:block;line-height:1.25;margin-bottom:4px}
+#mMeter #mRight{grid-area:3/2;display:flex;flex-direction:column;gap:4px;min-height:0}
+#meterSim #mAdjRow{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:3px;font-size:9px;background:#3a3d42;border-radius:8px;border:0}
+#meterSim #mZeroAdj{width:100%;margin:0}
+#meterSim #mJacks{display:flex;gap:3px;margin:0;padding:0;background:none;border:0}
+body #meterSim #mJacks .mjack{flex:1;min-width:0;padding:3px 0!important;font-size:7px!important;line-height:1.1;background:#3a3d42!important;border-radius:8px!important}
+#meterSim #mJacks .mjack i{width:18px;height:18px;margin:0 auto 2px}
+#meterSim #mProbeBar,#meterSim #mProbeUtil{display:grid;grid-template-columns:1fr;gap:3px;margin:0}
+#meterSim #mProbeUtil{grid-template-columns:1fr 1fr 1fr}
+body #meterSim #mProbeBar button,body #meterSim #mProbeUtil button,body #meterSim #mAdjRow button{min-height:24px;padding:2px!important;font-size:8px!important}
+/* findings open in their own window */
+#meterSim #mFindBox{position:fixed;display:none;left:50%;top:40px;translate:-50% 0;width:min(380px,94vw);max-height:calc(100dvh - 50px);overflow:auto;z-index:60;background:#122536;border:1px solid #5b829c;border-radius:12px;padding:10px;box-shadow:0 16px 40px #000c}
+#meterSim #mFindBox.open{display:block}
+body #meterSim #mMain{grid-template-columns:minmax(0,1fr) 344px}
+@media (orientation:landscape) and (max-width:760px){body #meterSim #mMain{grid-template-columns:minmax(0,1fr) 300px}}
+@media (orientation:portrait){body #meterSim #mMain{display:flex;flex-direction:column}#meterSim #mStage{flex:1 1 0}#meterSim #mSide{flex:0 0 min(344px,50dvh);width:100%}}
+</style>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),box=$('meterSim'),side=$('mSide'),meter=$('mMeter'),board=$('mBoard'),cards=$('mCards');
+ // right-hand column of the meter
+ const right=document.createElement('div');right.id='mRight';right.append($('mAdjRow'),$('mJacks'),$('mProbeBar'),$('mProbeUtil'));meter.append(right);
+ // ranges arranged around the selector knob
+ const ranges=[...$('mRanges').children];
+ ranges.forEach((b,i)=>{const a=i/ranges.length*2*Math.PI;b.style.left=(100+Math.sin(a)*76-23)+'px';b.style.top=(86-Math.cos(a)*74-10)+'px';b.textContent=b.textContent.replace(' (25)','').replace('BUZZ/×1','BUZZ').replace('AC ','~').replace('DC ','⎓').replace('~A','ACA');});
+ const names={OFF:0,AC1000:1,AC250:2,AC50:3,AC10:4,DC250:5,DC50:6,ACA:7,X1:8,X10:9,X100:10,BUZZ:11};
+ const turn=()=>{const label=$('mRangeLabel').textContent;const sel=$('mRanges').querySelector('.sel,.active');
+  const i=sel?names[sel.dataset.m]:ranges.findIndex(b=>label.includes(b.textContent.replace('~','').replace('⎓','')));
+  if(i>=0)$('mKnob').style.rotate=i*30+'deg';};
+ box.addEventListener('click',e=>{const t=e.target.closest('.d-btn');if(t)$('mKnob').style.rotate=names[t.dataset.m]*30+'deg';else setTimeout(turn,0);});
+ // findings button and window
+ const find=$('mFindBox'),open=document.createElement('button');open.type='button';open.id='mFindBtn';open.textContent='📝 Findings';
+ box.querySelector('.mhud-nav').prepend(open);box.append(find);
+ const x=document.createElement('button');x.type='button';x.textContent='✕ Close';find.append(x);
+ open.onclick=()=>find.classList.toggle('open');x.onclick=()=>find.classList.remove('open');
+ // scale the meter and the board so nothing needs scrolling
+ function fit(){
+  if(!box.classList.contains('open'))return;
+  meter.style.scale=Math.min(1.35,side.clientWidth/342,side.clientHeight/338);
+  cards.style.zoom=1;cards.style.width='';
+  if(matchMedia('(orientation:landscape)').matches)cards.style.width=Math.max(board.clientWidth-16,520)+'px';
+  const z=Math.min(1,(board.clientWidth-12)/cards.scrollWidth,(board.clientHeight-12)/cards.scrollHeight);
+  let k=z;cards.style.zoom=k;
+  for(let t=0;t<30;t++){const c=cards.getBoundingClientRect(),o=board.getBoundingClientRect();if(c.bottom<=o.bottom-2&&c.right<=o.right-2)break;k*=.95;cards.style.zoom=k;}
+  board.scrollTop=board.scrollLeft=0;
+  dispatchEvent(new CustomEvent('metersized'));
+ }
+ let busy=false;
+ const later=()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{fit();if(typeof window.redrawMeter==='function')window.redrawMeter();turn();busy=false;});};
+ new ResizeObserver(later).observe(board);new ResizeObserver(later).observe(side);
+ 
+})();
+</script>
+<style id="drag-probes">
+body #meterSim #mLeads{display:block!important}
+#meterSim #mLeads .hand{pointer-events:auto;cursor:grab;touch-action:none}
+#meterSim #mLeads .hand.drag{transition:none!important;cursor:grabbing}
+#meterSim #mCards [data-p].aim{outline:4px solid #ffd54a!important;outline-offset:2px}
+</style>
+<style id="farm-pixel">
+#meterSim,#meterSim *{box-sizing:border-box}
+body #meterSim #mMeter{grid-template-columns:200px minmax(0,1fr)!important;column-gap:4px;padding:3px}
+#meterSim #mMeter>*,#meterSim #mRight>*{min-width:0;max-width:100%;overflow:hidden}
+#meterSim #mMeter>#mDialBox{overflow:visible}
+body #meterSim #mJacks .mjack{background:#3b2112!important;color:#fff2c9!important;padding:2px 0!important}
+body #meterSim #mJacks .mjack span{color:#fff2c9!important;font-size:7px}
+#meterSim,#meterSim button,#meterSim select,#meterSim text,#meterSim .mstep{font-family:"Courier New",ui-monospace,monospace!important;font-weight:bold!important;letter-spacing:0}
+#meterSim{--wd:#5b2f14;--wm:#a8602c;--wl:#e0a15a;--pp:#f7dca0;background:#3b2112!important;image-rendering:pixelated}
+body #meterSim #mHud,body #meterSim #mSteps{background:var(--wm) repeating-linear-gradient(0deg,transparent 0 8px,#0002 8px 10px)!important;border-bottom:4px solid var(--wd)!important}
+body #meterSim button,body #meterSim select{border-radius:0!important;border:3px solid var(--wd)!important;background:var(--pp)!important;color:#4a2208!important;box-shadow:inset -3px -3px 0 #c98a45,inset 3px 3px 0 #fff2c9!important;text-shadow:none}
+body #meterSim button:active{box-shadow:inset 3px 3px 0 #c98a45!important}
+body #meterSim button.success{background:#8fd14f!important}
+body #meterSim .mstep{border-radius:0;border:2px solid var(--wd);background:var(--pp);color:#4a2208}
+body #meterSim .mstep.done{background:#8fd14f}
+body #meterSim #mDialog{background:var(--pp)!important;color:#4a2208!important;border:4px solid var(--wd)!important;box-shadow:inset 0 0 0 3px var(--wl)}
+body #meterSim #mDialog *{color:#4a2208!important}
+/* wall and ground */
+body #meterSim #mBoard{background:var(--farm-bg)!important;background-size:64px 64px!important;border:4px solid var(--wd)}
+body #meterSim #mCards>*{border-radius:0!important;border:5px solid var(--wd)!important;box-shadow:0 0 0 3px var(--wl),6px 6px 0 #0006!important}
+body #meterSim #mCards>*>:first-child{border-radius:0!important}
+body #meterSim #mCards [data-p],body #meterSim #mCards [data-b]{border-radius:0!important}
+#meterSim #mWires path,#meterSim #mLeads path{shape-rendering:crispEdges;stroke-linecap:butt}
+#meterSim #mLeads path{stroke-width:6}
+/* wooden meter case */
+body #meterSim #mSide{background:#3b2112!important}
+body #meterSim #mMeter{background:var(--wm) repeating-linear-gradient(0deg,transparent 0 12px,#0002 12px 14px)!important;border:6px solid var(--wd)!important;border-radius:0!important;box-shadow:inset 0 0 0 4px var(--wl)!important}
+#meterSim #mMeter .mm-top,#meterSim #mMeter .mm-top *{color:#fff2c9!important;text-shadow:2px 2px 0 #3b2112}
+#meterSim #mFaceWrap{border-radius:0;border:5px solid var(--wd);background:#fff6d8;box-shadow:inset 0 0 0 3px var(--wl)}
+#meterSim #mAuxBar,#meterSim #mAdjRow{border-radius:0;border:3px solid var(--wd);background:var(--pp)!important;color:#4a2208!important;padding:3px}
+#meterSim #mAuxBar *,#meterSim #mAdjRow label{color:#4a2208!important}
+#meterSim #mKnob{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 8%,86% 8%,86% 14%,92% 14%,92% 30%,100% 30%,100% 70%,92% 70%,92% 86%,86% 86%,86% 92%,70% 92%,70% 100%,30% 100%,30% 92%,14% 92%,14% 86%,8% 86%,8% 70%,0 70%,0 30%,8% 30%,8% 14%,14% 14%,14% 8%,30% 8%);background:#5b2f14;border:0;box-shadow:none}
+#meterSim #mKnob::before{border-radius:0;background:var(--wl)}
+body #meterSim #mRanges .d-btn{background:var(--pp)!important;border:2px solid var(--wd)!important;color:#4a2208!important}
+body #meterSim #mRanges .d-btn.ac{color:#b3261e!important}body #meterSim #mRanges .d-btn.ohm{color:#1c6b2a!important}
+body #meterSim #mRanges .d-btn.sel,body #meterSim #mRanges .d-btn.active{background:#ffd23f!important}
+#meterSim #mJacks .mjack i{border-radius:0}
+body #meterSim #pSelB{background:#3a3a44!important;color:#fff!important}body #meterSim #pSelR{background:#c8403a!important;color:#fff!important}
+body #meterSim #mFindBox{background:var(--pp)!important;color:#4a2208!important;border:6px solid var(--wd);border-radius:0;box-shadow:inset 0 0 0 4px var(--wl),8px 8px 0 #0008}
+body #meterSim #mFindBox :is(div,label,b,span,small){color:#4a2208!important}
+</style>
+<script>
+(()=>{
+ // draw the background tile: plank wall with knots and nails (original art)
+ const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+ for(let row=0;row<4;row++){const y=row*8,off=row%2?20:6;
+  R(0,y,32,8,row%2?'#c98a4b':'#d29654');R(0,y+7,32,1,'#8a5226');R(0,y,32,1,'#e3ad6b');R(off,y,1,7,'#8a5226');R(off+2,y+2,1,1,'#6b3a18');R((off+12)%32,y+4,5,1,'#b87a3f');R((off+22)%32,y+2,3,1,'#b87a3f');}
+ document.getElementById('meterSim').style.setProperty('--farm-bg','url('+c.toDataURL()+')');
+})();
+</script>
 </body>
 </html>
