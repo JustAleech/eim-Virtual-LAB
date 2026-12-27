@@ -305,4 +305,68 @@
         slider.scrollBy({ left: step(), behavior: 'smooth' });
         if (dots.length) {
           const active = [...dots].findIndex(d => d.classList.contains('active'));
-          if (active >= 0 && active < dots.length -
+          if (active >= 0 && active < dots.length - 1) dots[active + 1].click();
+        }
+      });
+
+      host.appendChild(prevBtn);
+      host.appendChild(nextBtn);
+
+      const syncVisibility = () => {
+        const sliderStyle = getComputedStyle(slider);
+        const sliderVisible =
+          sliderStyle.display !== 'none' &&
+          sliderStyle.visibility !== 'hidden' &&
+          slider.offsetParent !== null &&
+          slider.getBoundingClientRect().height > 40;
+
+        const show = sliderVisible && !isLoadingScreenVisible();
+        prevBtn.classList.toggle('eim-hidden', !show);
+        nextBtn.classList.toggle('eim-hidden', !show);
+      };
+
+      syncVisibility();
+      const observer = new MutationObserver(syncVisibility);
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden']
+      });
+    }
+
+    if (!document.querySelector('.eim-version-badge')) {
+      const badge = document.createElement('div');
+      badge.className = 'eim-version-badge';
+      badge.textContent = `EIM Virtual Lab • ${APP_VERSION}`;
+      document.body.appendChild(badge);
+    }
+  }
+
+  /* =========================================================
+     7. OFFLINE-FIRST SERVICE WORKER REGISTRATION
+     ========================================================= */
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  window.EIMUpgrades = { Progress, FaultEngine, PECValidator, Missions, History };
+
+  const init = () => {
+    Progress.renderBadges();
+    applyUIUpgrades();
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        window.dispatchEvent(new CustomEvent(e.shiftKey ? 'eim:redo' : 'eim:undo'));
+      }
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
