@@ -1,92 +1,158 @@
-/* upgrades.js — Electrical Learning System Upgrade Pack (Full Revision) */
+/* upgrades.js — Electrical Learning System Upgrade Pack (v2.0 • Mobile & PC Optimized) */
 (() => {
   'use strict';
 
   const STORAGE_KEY = 'eim_vte_progress_v1';
-  const APP_VERSION = 'v1.2';
+  const STUDENT_KEY = 'eim_vte_student_name';
+  const APP_VERSION = 'v2.0';
+
+  const safeJSONParse = (raw, fallback) => {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const escapeHTML = (str) =>
+    String(str).replace(/[&<>"']/g, (ch) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+    ));
 
   /* =========================================================
      1. PROGRESS PERSISTENCE, BADGES & PRINTABLE LAB REPORT
      ========================================================= */
   const Progress = {
-    data: JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'),
+    modules: ['eim', 'fdas', 'cctv', 'learning', 'multimeter'],
+    data: (() => {
+      try {
+        return safeJSONParse(localStorage.getItem(STORAGE_KEY) || '{}', {});
+      } catch {
+        return {};
+      }
+    })(),
+
     save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      } catch {
+        // Ignore storage quota / privacy-mode errors gracefully
+      }
       this.renderBadges();
     },
+
     complete(moduleId, score = 100) {
+      const numericScore = Math.min(100, Math.max(0, Number(score) || 0));
       this.data[moduleId] = {
         completed: true,
-        score: Math.max(this.data[moduleId]?.score || 0, score),
+        score: Math.max(this.data[moduleId]?.score || 0, numericScore),
         date: new Date().toLocaleDateString('en-PH')
       };
       this.save();
     },
-    getSummary() {
-      const modules = ['eim', 'fdas', 'cctv', 'learning', 'multimeter'];
-      const done = modules.filter(m => this.data[m]?.completed).length;
-      return { done, total: modules.length, pct: Math.round((done / modules.length) * 100) };
+
+    reset() {
+      this.data = {};
+      this.save();
     },
+
+    getSummary() {
+      const done = this.modules.filter((m) => this.data[m]?.completed).length;
+      const total = this.modules.length;
+      return { done, total, pct: Math.round((done / total) * 100) };
+    },
+
     renderBadges() {
       let bar = document.getElementById('eim-progress-bar');
       if (!bar) {
         bar = document.createElement('div');
         bar.id = 'eim-progress-bar';
-        bar.style.cssText =
-          'position:fixed;bottom:14px;left:14px;z-index:9999;background:rgba(15,23,42,.92);' +
-          'color:#f8fafc;padding:8px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.35);' +
-          'font:600 12px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;gap:5px;' +
-          'backdrop-filter:blur(6px);min-width:195px;';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Training progress');
         document.body.appendChild(bar);
       }
       const { done, total, pct } = this.getSummary();
       bar.innerHTML = `
-        <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;">
-          <span>🏆 Progress: ${done}/${total} (${pct}%)</span>
-          <button id="eim-cert-btn" style="background:#0284c7;color:#fff;border:0;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:11px;">Lab Report</button>
+        <div class="eim-progress-row">
+          <span class="eim-progress-label">🏆 Progress: <strong>${done}/${total}</strong> (${pct}%)</span>
+          <button id="eim-cert-btn" type="button">Lab Report</button>
         </div>
-        <div style="width:100%;height:4px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;">
-          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#38bdf8,#f59e0b);border-radius:999px;transition:width .35s ease;"></div>
+        <div class="eim-progress-track" aria-hidden="true">
+          <div class="eim-progress-fill" style="width:${pct}%"></div>
         </div>
       `;
       const certBtn = document.getElementById('eim-cert-btn');
       if (certBtn) certBtn.onclick = () => this.printReport();
     },
-    printReport() {
-      const student = prompt('Enter Student Name for the Lab Report:', 'John Carlo A. Domingo') || 'Student';
-      const rows = Object.entries(this.data)
-        .map(
-          ([k, v]) =>
-            `<tr>
-              <td style="padding:6px;border:1px solid #cbd5e1;text-transform:uppercase">${k}</td>
-              <td style="padding:6px;border:1px solid #cbd5e1">${v.score}%</td>
-              <td style="padding:6px;border:1px solid #cbd5e1">${v.date}</td>
-            </tr>`
-        )
-        .join('') || '<tr><td colspan="3" style="padding:6px;border:1px solid #cbd5e1">No completed modules yet.</td></tr>';
 
-      const win = window.open('', '_blank', 'width=700,height=600');
-      if (!win) return;
-      win.document.write(`
-        <title>EIM Virtual Training Report</title>
-        <body style="font-family:system-ui,sans-serif;padding:32px;color:#0f172a">
-          <h1 style="margin:0 0 6px">Electrical Installation & Maintenance</h1>
-          <p style="margin:0 0 20px;color:#475569">Virtual Training Environment — Lab Completion Report</p>
-          <p><strong>Trainee:</strong> ${student}<br><strong>Date Generated:</strong> ${new Date().toLocaleDateString('en-PH')}</p>
-          <table style="width:100%;border-collapse:collapse;margin-top:16px">
-            <thead>
-              <tr style="background:#e2e8f0">
-                <th style="padding:6px;border:1px solid #cbd5e1;text-align:left">Module</th>
-                <th style="padding:6px;border:1px solid #cbd5e1;text-align:left">Best Score</th>
-                <th style="padding:6px;border:1px solid #cbd5e1;text-align:left">Completed</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-          <p style="margin-top:28px;font-size:12px;color:#64748b">Reference: Philippine Electrical Code (PEC) · TESDA EIM NC II Training Aid</p>
-          <script>window.print();<\/script>
-        </body>
-      `);
+    printReport() {
+      let savedName = 'John Carlo A. Domingo';
+      try {
+        savedName = localStorage.getItem(STUDENT_KEY) || savedName;
+      } catch {}
+
+      const input = prompt('Enter Student Name for the Lab Report:', savedName);
+      if (input === null) return; // User clicked Cancel
+
+      const student = escapeHTML(input.trim() || 'Student');
+      try {
+        localStorage.setItem(STUDENT_KEY, input.trim() || 'Student');
+      } catch {}
+
+      const rows =
+        Object.entries(this.data)
+          .map(
+            ([k, v]) => `
+            <tr>
+              <td>${escapeHTML(k.toUpperCase())}</td>
+              <td>${escapeHTML(v.score)}%</td>
+              <td>${escapeHTML(v.date)}</td>
+            </tr>`
+          )
+          .join('') || '<tr><td colspan="3">No completed modules yet.</td></tr>';
+
+      const win = window.open('', '_blank', 'width=760,height=640');
+      if (!win) {
+        alert('Pop-up blocked. Please allow pop-ups for this site to print your Lab Report.');
+        return;
+      }
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EIM Virtual Training Report</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #0f172a; max-width: 720px; margin: auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .sub { margin: 0 0 20px; color: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { padding: 8px 10px; border: 1px solid #cbd5e1; text-align: left; }
+    th { background: #e2e8f0; }
+    .meta { line-height: 1.6; }
+    .foot { margin-top: 28px; font-size: 12px; color: #64748b; }
+    @media print { body { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <h1>Electrical Installation &amp; Maintenance</h1>
+  <p class="sub">Virtual Training Environment — Lab Completion Report</p>
+  <p class="meta">
+    <strong>Trainee:</strong> ${student}<br>
+    <strong>Date Generated:</strong> ${new Date().toLocaleDateString('en-PH')}
+  </p>
+  <table>
+    <thead>
+      <tr><th>Module</th><th>Best Score</th><th>Completed</th></tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <p class="foot">Reference: Philippine Electrical Code (PEC) · TESDA EIM NC II Training Aid</p>
+  <script>window.addEventListener('load', () => window.print());<\/script>
+</body>
+</html>`);
       win.document.close();
     }
   };
@@ -105,36 +171,44 @@
     activeFault: null,
     fuseBlown: false,
     zeroOffset: 0,
+
     pickRandom() {
       const idx = Math.floor(Math.random() * this.catalog.length);
       this.activeFault = this.catalog[idx];
       return this.activeFault;
     },
+
     switchRange(range) {
       if (String(range).startsWith('x')) {
         this.zeroOffset = Number(((Math.random() - 0.5) * 2.2).toFixed(1));
       }
       return this.zeroOffset;
     },
+
     measure({ range, powerOn, target }) {
-      if (powerOn && String(range).startsWith('x') && target === 'LN') {
+      const r = String(range);
+      if (powerOn && r.startsWith('x') && target === 'LN') {
         this.fuseBlown = true;
         return { value: 'BLOWN', warning: 'FUSE BLOWN! Never measure live AC voltage on an Ohms (Ω) range.' };
       }
-      if (this.fuseBlown && String(range).startsWith('x')) {
+      if (this.fuseBlown && r.startsWith('x')) {
         return { value: 'OL', warning: 'Meter fuse is blown. Replace fuse before resistance testing.' };
       }
       const f = this.activeFault || this.catalog[0];
-      if (range === 'ACV250') {
+      if (r === 'ACV250') {
         return { value: powerOn ? f.acv : 0, unit: 'V AC', warning: null };
       }
-      if (String(range).startsWith('x')) {
+      if (r.startsWith('x')) {
         if (powerOn) return { value: 'ERR', warning: 'Turn OFF MAIN breaker before measuring resistance!' };
-        const reading = f.ohms === Infinity ? Infinity : Math.max(0, Number((f.ohms + this.zeroOffset).toFixed(1)));
+        const reading =
+          f.ohms === Infinity
+            ? Infinity
+            : Math.max(0, Number((f.ohms + this.zeroOffset).toFixed(1)));
         return { value: reading === Infinity ? '∞ (OL)' : reading, unit: 'Ω', warning: null };
       }
       return { value: 0, unit: '', warning: null };
     },
+
     replaceFuse() {
       this.fuseBlown = false;
     }
@@ -150,6 +224,7 @@
       '5.5': 40, // mm² -> A (heavy appliances / water heater)
       '8.0': 55  // mm² -> A (main feeder)
     },
+
     validateCircuit({ wireSizeMm2, breakerAmps, loadWatts, voltage = 230 }) {
       const issues = [];
       const loadAmps = Number((loadWatts / voltage).toFixed(2));
@@ -157,7 +232,7 @@
 
       if (!maxWireAmps) {
         issues.push(`Unknown wire size (${wireSizeMm2} mm²). Use standard PEC sizes: 2.0, 3.5, 5.5, or 8.0 mm².`);
-        return { pass: false, loadAmps, issues };
+        return { pass: false, loadAmps, maxWireAmps, issues };
       }
       if (breakerAmps > maxWireAmps) {
         issues.push(`PEC Violation: ${breakerAmps}A breaker is oversized for ${wireSizeMm2} mm² wire (max ${maxWireAmps}A). Risk of overheating.`);
@@ -182,30 +257,39 @@
   ];
 
   /* =========================================================
-     5. UNDO / REDO HISTORY STACK (Ctrl+Z / Ctrl+Shift+Z)
+     5. UNDO / REDO HISTORY STACK (Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y)
      ========================================================= */
   const History = {
     undoStack: [],
     redoStack: [],
+    maxSteps: 40,
+
     snapshot(state) {
       this.undoStack.push(JSON.stringify(state));
-      if (this.undoStack.length > 40) this.undoStack.shift();
+      if (this.undoStack.length > this.maxSteps) this.undoStack.shift();
       this.redoStack = [];
     },
+
     undo(current) {
       if (!this.undoStack.length) return null;
       this.redoStack.push(JSON.stringify(current));
       return JSON.parse(this.undoStack.pop());
     },
+
     redo(current) {
       if (!this.redoStack.length) return null;
       this.undoStack.push(JSON.stringify(current));
       return JSON.parse(this.redoStack.pop());
+    },
+
+    clear() {
+      this.undoStack = [];
+      this.redoStack = [];
     }
   };
 
   /* =========================================================
-     6. UI & UX UPGRADES (Safe Padding, Scoped Arrows, Version)
+     6. RESPONSIVE UI UPGRADES (Mobile & PC Optimized)
      ========================================================= */
   function isLoadingScreenVisible() {
     return Array.from(document.querySelectorAll('div, section, h1, h2, h3, p')).some((el) => {
@@ -217,130 +301,221 @@
     });
   }
 
-  function applyUIUpgrades() {
-    if (!document.getElementById('eim-ui-upgrades')) {
-      const style = document.createElement('style');
-      style.id = 'eim-ui-upgrades';
-      style.textContent = `
-        body {
-          padding-bottom: 92px !important;
-        }
-        .eim-carousel-arrow {
-          position: absolute;
-          top: 50%;
-          transform: translateY(-50%);
-          z-index: 5;
-          width: 42px;
-          height: 42px;
-          border-radius: 50%;
-          border: 1px solid rgba(255, 255, 255, 0.22);
-          background: rgba(11, 24, 48, 0.78);
-          color: #fff;
-          font-size: 20px;
-          line-height: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          backdrop-filter: blur(8px);
-          transition: background 0.2s, border-color 0.2s, transform 0.2s, opacity 0.2s;
-        }
-        .eim-carousel-arrow.eim-hidden {
-          display: none !important;
-        }
-        .eim-carousel-arrow:hover {
-          background: rgba(24, 54, 102, 0.95);
-          border-color: rgba(255, 193, 7, 0.75);
-          transform: translateY(-50%) scale(1.06);
-        }
-        .eim-carousel-arrow.prev { left: 14px; }
-        .eim-carousel-arrow.next { right: 14px; }
-        @media (max-width: 640px) {
-          .eim-carousel-arrow { display: none !important; }
-        }
-        .eim-version-badge {
-          position: fixed;
-          bottom: 14px;
-          left: 50%;
-          transform: translateX(-50%);
-          font-size: 11px;
-          color: rgba(255, 255, 255, 0.45);
-          letter-spacing: 0.4px;
-          pointer-events: none;
-          z-index: 999;
-          font-family: system-ui, -apple-system, sans-serif;
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    const dots = document.querySelectorAll('[class*="dot"], .carousel-dots button, .pagination button');
-    const slider = document.querySelector('[class*="carousel"], [class*="slider"], [class*="track"]');
-
-    if (slider && !slider.parentElement?.querySelector('.eim-carousel-arrow')) {
-      const host = slider.parentElement || slider;
-      if (getComputedStyle(host).position === 'static') {
-        host.style.position = 'relative';
+  function injectStyles() {
+    if (document.getElementById('eim-ui-upgrades')) return;
+    const style = document.createElement('style');
+    style.id = 'eim-ui-upgrades';
+    style.textContent = `
+      /* Safe bottom clearance so floating pills never overlap accordions */
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
       }
 
-      const prevBtn = document.createElement('button');
-      prevBtn.className = 'eim-carousel-arrow prev';
-      prevBtn.setAttribute('aria-label', 'Previous module');
-      prevBtn.innerHTML = '&#8249;';
+      /* Floating Progress Bar */
+      #eim-progress-bar {
+        position: fixed;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        left: calc(14px + env(safe-area-inset-left, 0px));
+        z-index: 9999;
+        background: rgba(15, 23, 42, 0.92);
+        color: #f8fafc;
+        padding: 9px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        font: 600 12px/1.3 system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        min-width: 205px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      .eim-progress-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #eim-cert-btn {
+        background: #0284c7;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 6px 11px;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        touch-action: manipulation;
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+      #eim-cert-btn:hover { background: #0369a1; }
+      #eim-cert-btn:active { transform: scale(0.96); }
+      .eim-progress-track {
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .eim-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38bdf8, #f59e0b);
+        border-radius: 999px;
+        transition: width 0.35s ease;
+      }
 
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'eim-carousel-arrow next';
-      nextBtn.setAttribute('aria-label', 'Next module');
-      nextBtn.innerHTML = '&#8250;';
+      /* Scoped Desktop Carousel Arrows */
+      .eim-carousel-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 5;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(11, 24, 48, 0.8);
+        color: #fff;
+        font-size: 22px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        touch-action: manipulation;
+        transition: background 0.2s, border-color 0.2s, transform 0.2s;
+      }
+      .eim-carousel-arrow:hover {
+        background: rgba(24, 54, 102, 0.95);
+        border-color: rgba(255, 193, 7, 0.75);
+        transform: translateY(-50%) scale(1.06);
+      }
+      .eim-carousel-arrow.prev { left: 14px; }
+      .eim-carousel-arrow.next { right: 14px; }
+      .eim-hidden { display: none !important; }
 
-      const step = () => Math.max(280, slider.clientWidth * 0.65);
-      prevBtn.addEventListener('click', () => {
-        slider.scrollBy({ left: -step(), behavior: 'smooth' });
-        if (dots.length) {
-          const active = [...dots].findIndex(d => d.classList.contains('active'));
-          if (active > 0) dots[active - 1].click();
+      /* Version Badge */
+      .eim-version-badge {
+        position: fixed;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.45);
+        letter-spacing: 0.4px;
+        pointer-events: none;
+        z-index: 999;
+        font-family: system-ui, -apple-system, sans-serif;
+        white-space: nowrap;
+      }
+
+      /* Mobile Optimizations */
+      @media (max-width: 640px) {
+        .eim-carousel-arrow { display: none !important; }
+        .eim-version-badge { display: none !important; }
+        #eim-progress-bar {
+          left: calc(10px + env(safe-area-inset-left, 0px));
+          right: auto;
+          min-width: 0;
+          padding: 8px 10px;
+          font-size: 11px;
+          max-width: calc(100vw - 140px);
         }
-      });
-      nextBtn.addEventListener('click', () => {
-        slider.scrollBy({ left: step(), behavior: 'smooth' });
-        if (dots.length) {
-          const active = [...dots].findIndex(d => d.classList.contains('active'));
-          if (active >= 0 && active < dots.length - 1) dots[active + 1].click();
+        #eim-cert-btn {
+          padding: 6px 9px;
+          min-height: 30px;
         }
-      });
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
-      host.appendChild(prevBtn);
-      host.appendChild(nextBtn);
+  function setupCarouselControls() {
+    const slider = document.querySelector('[class*="carousel"], [class*="slider"], [class*="track"]');
+    if (!slider) return;
 
-      const syncVisibility = () => {
-        const sliderStyle = getComputedStyle(slider);
+    const host = slider.parentElement || slider;
+    if (getComputedStyle(host).position === 'static') {
+      host.style.position = 'relative';
+    }
+
+    if (host.querySelector('.eim-carousel-arrow')) return;
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'eim-carousel-arrow prev';
+    prevBtn.setAttribute('aria-label', 'Previous module');
+    prevBtn.innerHTML = '&#8249;';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'eim-carousel-arrow next';
+    nextBtn.setAttribute('aria-label', 'Next module');
+    nextBtn.innerHTML = '&#8250;';
+
+    const navigate = (dir) => {
+      const dots = document.querySelectorAll('[class*="dot"], .carousel-dots button, .pagination button');
+      const step = Math.max(280, slider.clientWidth * 0.65);
+      slider.scrollBy({ left: dir * step, behavior: 'smooth' });
+      if (dots.length) {
+        const active = [...dots].findIndex((d) => d.classList.contains('active'));
+        const target = active + dir;
+        if (target >= 0 && target < dots.length) dots[target].click();
+      }
+    };
+
+    prevBtn.addEventListener('click', () => navigate(-1));
+    nextBtn.addEventListener('click', () => navigate(1));
+    host.appendChild(prevBtn);
+    host.appendChild(nextBtn);
+
+    // Sync arrow visibility (debounced for smooth performance on mobile)
+    let rafId = null;
+    const syncVisibility = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const s = getComputedStyle(slider);
         const sliderVisible =
-          sliderStyle.display !== 'none' &&
-          sliderStyle.visibility !== 'hidden' &&
+          s.display !== 'none' &&
+          s.visibility !== 'hidden' &&
           slider.offsetParent !== null &&
           slider.getBoundingClientRect().height > 40;
 
         const show = sliderVisible && !isLoadingScreenVisible();
         prevBtn.classList.toggle('eim-hidden', !show);
         nextBtn.classList.toggle('eim-hidden', !show);
-      };
-
-      syncVisibility();
-      const observer = new MutationObserver(syncVisibility);
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'style', 'hidden']
       });
-    }
+    };
 
-    if (!document.querySelector('.eim-version-badge')) {
-      const badge = document.createElement('div');
-      badge.className = 'eim-version-badge';
-      badge.textContent = `EIM Virtual Lab • ${APP_VERSION}`;
-      document.body.appendChild(badge);
-    }
+    syncVisibility();
+    const observer = new MutationObserver(syncVisibility);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden']
+    });
+
+    // PC Keyboard arrow navigation when menu is visible
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+      if (prevBtn.classList.contains('eim-hidden')) return;
+      if (e.key === 'ArrowLeft') navigate(-1);
+      if (e.key === 'ArrowRight') navigate(1);
+    });
+  }
+
+  function addVersionBadge() {
+    if (document.querySelector('.eim-version-badge')) return;
+    const badge = document.createElement('div');
+    badge.className = 'eim-version-badge';
+    badge.textContent = `EIM Virtual Lab • ${APP_VERSION}`;
+    document.body.appendChild(badge);
   }
 
   /* =========================================================
@@ -355,11 +530,21 @@
   window.EIMUpgrades = { Progress, FaultEngine, PECValidator, Missions, History };
 
   const init = () => {
+    injectStyles();
     Progress.renderBadges();
-    applyUIUpgrades();
+    setupCarouselControls();
+    addVersionBadge();
+
     document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') {
         window.dispatchEvent(new CustomEvent(e.shiftKey ? 'eim:redo' : 'eim:undo'));
+      } else if (key === 'y') {
+        window.dispatchEvent(new CustomEvent('eim:redo'));
       }
     });
   };
