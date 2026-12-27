@@ -5492,6 +5492,7 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  function seatPins(){
   for(const[k,list]of Object.entries(SEATS)){
    const card=$('mCards').querySelector('.c-'+k),wrap=card?.querySelector('.mart-wrap');if(!wrap)continue;
+   const vb=wrap.querySelector('svg').viewBox.baseVal;wrap.style.width=Math.round(vb.width*1.05)+'px';
    if(k==='heat')wrap.insertAdjacentHTML('beforeend','<span class="tbox" aria-hidden="true"></span>');
    for(const[id,[x,y]]of Object.entries(list)){
     const pin=card.querySelector('[data-p="'+id+'"]');if(!pin)continue;
@@ -5810,8 +5811,8 @@ body #meterSim #mLeads{display:block!important}
 #meterSim #mCards [data-p].aim{outline:3px solid #ffd54a!important;outline-offset:2px}
 </style>
 <style id="seat-pins">
-#meterSim #mCards .mart-wrap{position:relative;width:max-content;margin:0 auto}
-#meterSim #mCards .mart-wrap svg{display:block}
+#meterSim #mCards .mart-wrap{position:relative;margin:0 auto;padding:0}
+#meterSim #mCards .mart-wrap svg{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important}
 body #meterSim #mCards button.pt.seated{position:absolute;translate:-50% -50%;width:19px;min-width:0;height:17px;min-height:0;padding:0!important;margin:0;border-radius:5px!important;font-size:8px!important;line-height:1;border-width:2px!important;z-index:2}
 body #meterSim #mCards button.pt.seated.l:not(.blk):not(.red){border-color:#b7791f!important;background:#fde8b0!important;color:#111!important}
 body #meterSim #mCards button.pt.seated.n:not(.blk):not(.red){border-color:#64748b!important;background:#eef2f7!important;color:#111!important}
