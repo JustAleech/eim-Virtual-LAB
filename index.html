@@ -859,7 +859,7 @@ let cbSymbolStandard='IEC';
 const definitions={
  source:{name:'AC Supply',w:100,h:90,pins:['L','N']},
  meter:{name:'Meter Base',w:130,h:115,pins:['IN_L','IN_N','OUT_L','OUT_N','G']},
- panel:{name:'Panel Board',w:260,h:350,pins:['MAIN_L1','MAIN_L2','G1','G2','CB40_L1','CB40_L2','CB30_L1','CB30_L2','CB20_L1','CB20_L2','CB15_L1','CB15_L2']},
+ panel:{name:'Panel Board',w:260,h:350,pins:['MAIN_L1','MAIN_L2','G1','G2','CB40_L1','CB40_L2','CB30_L1','CB30_L2','CB20_L1','CB20_L2','CB15_L1','CB15_L2','CB20B_L1','CB20B_L2']},
  switch1:{name:'1-Gang Switch',w:105,h:90,pins:['R','','','']},
  switch3:{name:'3-Way Switch',w:115,h:100,pins:['COM','1','3','J']},
  lamp:{name:'Lamp',w:90,h:75,pins:['L','N']},
@@ -872,7 +872,8 @@ const breakerInfo={
  b40:{label:'40A',livePin:4,neutralPin:5},
  b30:{label:'30A',livePin:6,neutralPin:7},
  b20:{label:'20A',livePin:8,neutralPin:9},
- b15:{label:'15A',livePin:10,neutralPin:11}
+ b15:{label:'15A',livePin:10,neutralPin:11},
+ b20b:{label:'20A',livePin:12,neutralPin:13}
 };
 
 function log(s){
@@ -883,7 +884,7 @@ function log(s){
 
 function addComponent(type,x,y){
  let d=definitions[type];if(!d)return;
- let c={id:'C'+idCounter++,type,x:x??300+Math.random()*500,y:y??300+Math.random()*400,w:d.w,h:d.h,on:true,main:true,rotation:0,branches:{b40:true,b30:true,b20:true,b15:true}};
+ let c={id:'C'+idCounter++,type,x:x??300+Math.random()*500,y:y??300+Math.random()*400,w:d.w,h:d.h,on:true,main:true,rotation:0,out:{b20b:true},branches:{b40:true,b30:true,b20:true,b15:true,b20b:true}};
  components.push(c);selected=c.id;
  render();log(d.name+' added.');return c;
 }
@@ -896,8 +897,8 @@ function terminalRole(c,index){
  // The 1-gang switch has four physical holes; its R terminal and
  // switched-output terminal are both Line conductors.
  if(c.type==='switch1'&&(index===0||index===1))return 'L';
- if(['N','IN_N','OUT_N','MAIN_L2','CB40_L2','CB30_L2','CB20_L2','CB15_L2'].includes(t))return 'N';
- if(['L','IN_L','OUT_L','MAIN_L1','CB40_L1','CB30_L1','CB20_L1','CB15_L1','COM','LOAD','LINE','RETURN','R','COM','0','1','3','J','COM_LINK'].includes(t))return 'L';
+ if(['N','IN_N','OUT_N','MAIN_L2','CB40_L2','CB30_L2','CB20_L2','CB15_L2','CB20B_L2'].includes(t))return 'N';
+ if(['L','IN_L','OUT_L','MAIN_L1','CB40_L1','CB30_L1','CB20_L1','CB15_L1','CB20B_L1','COM','LOAD','LINE','RETURN','R','COM','0','1','3','J','COM_LINK'].includes(t))return 'L';
  if(['G','G1','G2'].includes(t))return 'G';
  return null;
 }
@@ -909,7 +910,7 @@ function pinPositions(c){
  if(c.type==='panel')return[
   {x,y:y+65},{x,y:y+82},{x:x+65,y:y+h},{x:x+w-65,y:y+h},
   {x:x+w,y:y+65},{x:x+w,y:y+82},{x,y:y+155},{x,y:y+172},
-  {x:x+w,y:y+155},{x:x+w,y:y+172},{x:x+w,y:y+245},{x:x+w,y:y+262}
+  {x:x+w,y:y+155},{x:x+w,y:y+172},{x:x+w,y:y+245},{x:x+w,y:y+262},{x,y:y+245},{x,y:y+262}
  ];
  if(c.type==='switch1')return[{x,y:y+28},{x:x+w,y:y+28},{x,y:y+62},{x:x+w,y:y+62}];
  if(c.type==='switch3')return[{x,y:y+50},{x:x+w,y:y+28},{x:x+w,y:y+72},{x,y:y+88}];
@@ -1027,10 +1028,11 @@ function schematicSymbol(c){
   ${cbSymbol(95,77,'60A',cbSymbolStandard,'vertical')}
   <line x1="25" y1="110" x2="235" y2="110"/>
   <text x="130" y="125">BRANCH CIRCUIT BREAKERS</text>
-  ${cbSymbol(57,160,'40A',cbSymbolStandard,'horizontal')}
-  ${cbSymbol(165,160,'30A',cbSymbolStandard,'horizontal')}
-  ${cbSymbol(57,213,'20A',cbSymbolStandard,'horizontal')}
-  ${cbSymbol(165,213,'15A',cbSymbolStandard,'horizontal')}
+  ${c.out?.b40?'':cbSymbol(57,160,'40A',cbSymbolStandard,'horizontal')}
+  ${c.out?.b30?'':cbSymbol(165,160,'30A',cbSymbolStandard,'horizontal')}
+  ${c.out?.b20?'':cbSymbol(57,213,'20A',cbSymbolStandard,'horizontal')}
+  ${c.out?.b15?'':cbSymbol(165,213,'15A',cbSymbolStandard,'horizontal')}
+  ${c.out?.b20b?'':cbSymbol(111,188,'20A',cbSymbolStandard,'horizontal')}
   <line x1="25" y1="246" x2="235" y2="246"/>
   <text x="130" y="262">L1 / L2 (NEUTRAL) DISTRIBUTION</text>
   <line x1="45" y1="276" x2="215" y2="276"/>
@@ -1094,8 +1096,21 @@ function schematicSymbol(c){
  return '';
 }
 
+const breakerGone=(c,i)=>Object.entries(breakerInfo).some(([k,v])=>c.out?.[k]&&(v.livePin===i||v.neutralPin===i));
+function panelFace(c){
+ const slot=(key,col,row)=>{
+  const pos='left:'+(col?136:14)+'px;top:'+(42+row*90)+'px';
+  if(c.out?.[key])return '<button type="button" class="rp-slot rp-add" style="'+pos+'" data-add-brk="'+key+'">＋<span>Add '+breakerInfo[key].label+'</span></button>';
+  const main=key==='main',on=main?c.main:c.branches[key],name=main?'60A MAIN':breakerInfo[key].label;
+  return '<div class="rp-slot rp-brk" style="'+pos+'">'+(main?'':'<button type="button" class="rp-x" data-del-brk="'+key+'" aria-label="Remove '+name+' breaker">✕</button>')+
+   '<button type="button" class="breaker-toggle rp-lever '+(on?'':'off')+'" data-id="'+c.id+'" data-key="'+key+'" aria-label="'+name+' breaker '+(on?'on':'off')+'"></button><b>'+name+'</b><small>'+(on?'ON':'OFF')+'</small></div>';
+ };
+ return '<div class="rp-box"><div class="rp-title">PANEL BOARD</div>'+slot('main',0,0)+slot('b30',0,1)+slot('b20b',0,2)+slot('b40',1,0)+slot('b20',1,1)+slot('b15',1,2)+
+  '<div class="rp-gnd" style="left:30px">⏚ G1</div><div class="rp-gnd" style="right:30px">⏚ G2</div></div>';
+}
 function body(c){
  if(mode==='schematic')return schematicSymbol(c);
+ if(c.type==='panel')return panelFace(c);
  if(c.type==='source')return '<b>AC SUPPLY<br>230 V<br>1Ø / 60 Hz</b>';
  if(c.type==='meter')return '<b>METER BASE<br><span style="font-size:25px">◉</span><br>kWh Meter<br><small>L1 · L2 (N) · G</small></b>';
  if(c.type==='panel')return `<div class="panel-face">
@@ -1675,6 +1690,7 @@ function render(){
   }
 
   pinPositions(c).forEach((p,i)=>{
+   if(c.type==='panel'&&breakerGone(c,i))return;
    let pin=document.createElement('div');
    pin.className='pin'+(wires.some(w=>
     (w.a===c.id&&w.ap===i)||(w.b===c.id&&w.bp===i)
@@ -2265,7 +2281,7 @@ function graph(options={}){
 
   if(c.main||options.ignoreBreakerState){
    Object.entries(breakerInfo).forEach(([key,v])=>{
-    if(c.branches[key]||options.ignoreBreakerState){
+    if(!c.out?.[key]&&(c.branches[key]||options.ignoreBreakerState)){
      edge(gn(c.id,0),gn(c.id,v.livePin));
      edge(gn(c.id,1),gn(c.id,v.neutralPin));
     }
@@ -2809,7 +2825,7 @@ function buildSampleData(def){
  const comps=[],ws=[];let n=1;
  const add=(type,x,y)=>{
   const d=definitions[type];
-  const c={id:'C'+n++,type,x,y,w:d.w,h:d.h,on:true,main:true,rotation:0,branches:{b40:true,b30:true,b20:true,b15:true}};
+  const c={id:'C'+n++,type,x,y,w:d.w,h:d.h,on:true,main:true,rotation:0,out:{b20b:true},branches:{b40:true,b30:true,b20:true,b15:true,b20b:true}};
   comps.push(c);return c.id;
  };
  const wire=(a,ap,b,bp,color,route=null)=>ws.push({a,ap,b,bp,color,...(route?{route,manual:true}:{})});
@@ -5467,9 +5483,10 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   return '<button type="button" class="pt'+(b&&r?' both':b?' blk':r?' red':'')+'" data-p="'+id+'">'+label+'</button>';
  };
  const brkCell=(k,n,isMain=false)=>{
+  if(on.out?.[k])return '<div class="brk-cell"><button type="button" class="tp-add" data-addb="'+k+'">＋ Add '+n+'</button></div>';
   const hot=isMain?true:(on.main&&on[k]);
   const cl=clampMode&&clampedOn===k;
-  return '<div class="brk-cell'+(isMain?' main-cell':'')+'"><span class="brk-led'+(hot?' hot':'')+'"></span>'+
+  return '<div class="brk-cell'+(isMain?' main-cell':'')+'">'+(isMain?'':'<button type="button" class="tp-x" data-delb="'+k+'" aria-label="Remove '+n+' breaker">✕</button>')+'<span class="brk-led'+(hot?' hot':'')+'"></span>'+
    '<button type="button" class="brk'+(on[k]?' on':'')+(cl?' clamped':'')+'" data-b="'+k+'">'+n+'</button>'+
    (isMain?'<div class="mpts">'+ptBtn('ML','L1')+ptBtn('NB','N')+'</div>':'<div class="mpts">'+ptBtn(k,'LD')+'</div>')+
    (clampMode?'<button type="button" class="clamp-btn'+(cl?' clamped':'')+'" data-cl="'+k+'">'+(cl?'◉':'⊕CL')+'</button>':'')+
@@ -5602,6 +5619,10 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    if(probe[activeSlot]===p)probe[activeSlot]=null;
    else{probe[activeSlot]=p;activeSlot=activeSlot===0?1:0;}
    draw();
+  }else if(t.dataset.delb){
+   const k=t.dataset.delb;on.out={...on.out,[k]:true};on[k]=false;probe=probe.map(p=>p===k?null:p);if(clampedOn===k)clampedOn=null;sfxClunk();draw();
+  }else if(t.dataset.addb){
+   const k=t.dataset.addb;delete on.out[k];on[k]=true;sfxClunk();draw();
   }else if(t.dataset.b){
    const k=t.dataset.b;on[k]=!on[k];sfxClunk();
    if(k==='main'&&!on.main&&step.prove&&!step.loto){step.loto=true;say('60A MAIN OFF. Verify 0 V on a branch load before Ω ×1.','ok');}
@@ -5662,5 +5683,52 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
 </script>
 <style>body .module-grid .module-card:nth-child(5) .module-icon{background:linear-gradient(145deg,#2dd4bf,#0369a1)!important;--glow:#2dd4bf;animation:icFloat 3s ease-in-out infinite}body .module-grid .module-card:nth-child(5) strong{color:#5eead4!important}</style>
 
+<style id="roy-panel">
+.component[data-type="panel"] .body{background:none!important;border:0!important;padding:0!important;overflow:visible!important}
+.rp-box{position:relative;width:260px;height:350px;border-radius:12px;background:linear-gradient(135deg,#fff,#d9dce0);border:3px solid #b9bec4;box-shadow:inset 0 0 0 8px #eef0f2,inset 0 0 0 10px #c3c8ce,4px 6px 12px #0005;color:#1d2730}
+.rp-title{position:absolute;top:14px;left:0;right:0;text-align:center;font:bold 13px Arial;letter-spacing:2px}
+.rp-slot{position:absolute;width:104px;height:80px}
+.rp-brk{background:linear-gradient(90deg,#15171a,#33373c 45%,#15171a);border:2px solid #000;border-radius:5px;box-shadow:0 3px 6px #0006}
+.rp-brk b,.rp-brk small{position:absolute;left:5px;color:#fff;font:bold 11px Arial}
+.rp-brk b{top:8px;max-width:44px}.rp-brk small{bottom:8px;color:#9fd8ff}
+body #board .component button.rp-lever{position:absolute;right:8px;top:8px;width:40px;height:60px;min-width:0;min-height:0;padding:0;border-radius:5px!important;background:#0b0c0e!important;border:1px solid #555!important}
+body #board .component button.rp-lever::after{content:"";position:absolute;left:7px;right:7px;top:4px;height:30px;border-radius:4px;background:linear-gradient(#4db2ff,#0b63c4);box-shadow:0 3px 4px #000;transition:top .25s}
+body #board .component button.rp-lever.off::after{top:24px;filter:saturate(.5) brightness(.75)}
+body #board .component button.rp-x{position:absolute;left:-7px;top:-7px;width:22px;height:22px;min-width:0;min-height:0;padding:0;border-radius:50%!important;background:#c62828!important;color:#fff!important;font-size:11px;z-index:3}
+body #board .component button.rp-add{border:2px dashed #7c8791!important;background:#cfd4d9!important;color:#25333f!important;border-radius:5px!important;font-size:22px;line-height:1}
+.rp-add span{display:block;font-size:11px}
+.rp-gnd{position:absolute;bottom:12px;width:70px;text-align:center;padding:3px 0;font:bold 10px Arial;background:repeating-linear-gradient(90deg,#d99a55 0 7px,#a9682f 7px 10px);border-radius:3px}
+</style>
+<script>
+(()=>{
+ const panel=()=>components.find(c=>c.type==='panel');
+ // pressing these must not start dragging the panel
+ document.addEventListener('pointerdown',e=>{if(e.target.closest('.rp-x,.rp-add')&&!window.removeMode)e.stopPropagation();},true);
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-del-brk],[data-add-brk]'),p=panel();if(!b||!p)return;
+  p.out=p.out||{};
+  const key=b.dataset.delBrk||b.dataset.addBrk,v=breakerInfo[key],pins=[v.livePin,v.neutralPin];
+  if(b.dataset.delBrk){
+   p.out[key]=true;
+   const before=wires.length;
+   wires=wires.filter(w=>!(w.a===p.id&&pins.includes(w.ap))&&!(w.b===p.id&&pins.includes(w.bp)));
+   wireStart=null;selectedWireIndex=null;selectedWireIndices.clear();
+   log(v.label+' breaker removed'+(before>wires.length?' with its '+(before-wires.length)+' wire(s).':'.'));
+  }else{delete p.out[key];p.branches[key]=true;log(v.label+' breaker added.');}
+  render();
+ });
+})();
+</script>
+<style id="tester-panel">
+body #meterSim #mCards .eim-panel{background:linear-gradient(135deg,#fff,#d9dce0)!important;border:4px solid #b9bec4!important;border-radius:12px!important;box-shadow:inset 0 0 0 5px #eef0f2,inset 0 0 0 7px #c3c8ce,4px 6px 12px #0005!important;color:#1d2730}
+body #meterSim #mCards .eim-panel .ctitle{background:none!important;color:#1d2730!important;letter-spacing:2px;text-shadow:none}
+#meterSim .eim-panel .brk-cell{position:relative;background:none;border:0}
+body #meterSim #mCards .eim-panel button.brk{width:100%;min-height:52px;padding:4px 30px 4px 14px!important;text-align:left;color:#fff!important;font-size:11px;background:linear-gradient(90deg,#15171a,#33373c 45%,#15171a)!important;border:2px solid #000!important;border-radius:5px!important;position:relative;box-shadow:0 3px 6px #0006!important}
+body #meterSim #mCards .eim-panel button.brk::before{content:"";position:absolute;right:5px;top:6px;bottom:6px;left:auto;width:20px;height:auto;margin:0;border:1px solid #555;border-radius:4px;background:#0b0c0e}
+body #meterSim #mCards .eim-panel button.brk::after{content:"";position:absolute;right:9px;top:9px;width:14px;height:22px;border-radius:3px;background:linear-gradient(#4db2ff,#0b63c4);box-shadow:0 2px 3px #000;transition:top .25s}
+body #meterSim #mCards .eim-panel button.brk:not(.on)::after{top:21px;filter:saturate(.4) brightness(.7)}
+body #meterSim #mCards .eim-panel button.tp-x{position:absolute;left:-9px;top:16px;z-index:30;width:20px;height:20px;font-size:10px;min-width:0;min-height:0;padding:0!important;border-radius:50%!important;background:#c62828!important;color:#fff!important;border:2px solid #fff!important}
+body #meterSim #mCards .eim-panel button.tp-add{width:100%;min-height:52px;border:2px dashed #7c8791!important;border-radius:5px!important;background:#cfd4d9!important;color:#25333f!important;font-size:11px}
+</style>
 </body>
 </html>
