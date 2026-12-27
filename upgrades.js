@@ -21,6 +21,32 @@
     ));
 
   /* =========================================================
+     HELPER: DETECT MENU vs. SIMULATOR / LOADING SCREEN
+     ========================================================= */
+  function isLoadingScreenVisible() {
+    return Array.from(document.querySelectorAll('div, section, h1, h2, h3, p')).some((el) => {
+      if (el.children.length > 2) return false;
+      const txt = el.textContent?.trim() || '';
+      if (!/^Loading\s+.+Simulator/i.test(txt)) return false;
+      const s = getComputedStyle(el);
+      return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
+    });
+  }
+
+  function isMenuVisible() {
+    if (isLoadingScreenVisible()) return false;
+    const slider = document.querySelector('[class*="carousel"], [class*="slider"], [class*="track"]');
+    if (!slider) return false;
+    const s = getComputedStyle(slider);
+    return (
+      s.display !== 'none' &&
+      s.visibility !== 'hidden' &&
+      slider.offsetParent !== null &&
+      slider.getBoundingClientRect().height > 40
+    );
+  }
+
+  /* =========================================================
      1. PROGRESS PERSISTENCE, BADGES & PRINTABLE LAB REPORT
      ========================================================= */
   const Progress = {
@@ -84,6 +110,17 @@
       `;
       const certBtn = document.getElementById('eim-cert-btn');
       if (certBtn) certBtn.onclick = () => this.printReport();
+
+      // Immediately respect Menu-only visibility
+      this.syncVisibility();
+    },
+
+    syncVisibility() {
+      const bar = document.getElementById('eim-progress-bar');
+      if (!bar) return;
+      const show = isMenuVisible();
+      bar.classList.toggle('eim-hidden', !show);
+      document.body.classList.toggle('eim-on-menu', show);
     },
 
     printReport() {
@@ -291,27 +328,17 @@
   /* =========================================================
      6. RESPONSIVE UI UPGRADES (Mobile & PC Optimized)
      ========================================================= */
-  function isLoadingScreenVisible() {
-    return Array.from(document.querySelectorAll('div, section, h1, h2, h3, p')).some((el) => {
-      if (el.children.length > 2) return false;
-      const txt = el.textContent?.trim() || '';
-      if (!/^Loading\s+.+Simulator/i.test(txt)) return false;
-      const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
-    });
-  }
-
   function injectStyles() {
     if (document.getElementById('eim-ui-upgrades')) return;
     const style = document.createElement('style');
     style.id = 'eim-ui-upgrades';
     style.textContent = `
-      /* Safe bottom clearance so floating pills never overlap accordions */
-      body {
+      /* Only add bottom clearance when the Menu progress bar is visible */
+      body.eim-on-menu {
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
       }
 
-      /* Floating Progress Bar */
+      /* Floating Progress Bar (Menu only) */
       #eim-progress-bar {
         position: fixed;
         bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -434,60 +461,66 @@
     document.head.appendChild(style);
   }
 
-  function setupCarouselControls() {
+  function setupCarouselAndVisibility() {
     const slider = document.querySelector('[class*="carousel"], [class*="slider"], [class*="track"]');
-    if (!slider) return;
+    let prevBtn = null;
+    let nextBtn = null;
 
-    const host = slider.parentElement || slider;
-    if (getComputedStyle(host).position === 'static') {
-      host.style.position = 'relative';
+    if (slider) {
+      const host = slider.parentElement || slider;
+      if (getComputedStyle(host).position === 'static') {
+        host.style.position = 'relative';
+      }
+
+      if (!host.querySelector('.eim-carousel-arrow')) {
+        prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'eim-carousel-arrow prev';
+        prevBtn.setAttribute('aria-label', 'Previous module');
+        prevBtn.innerHTML = '&#8249;';
+
+        nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'eim-carousel-arrow next';
+        nextBtn.setAttribute('aria-label', 'Next module');
+        nextBtn.innerHTML = '&#8250;';
+
+        const navigate = (dir) => {
+          const dots = document.querySelectorAll('[class*="dot"], .carousel-dots button, .pagination button');
+          const step = Math.max(280, slider.clientWidth * 0.65);
+          slider.scrollBy({ left: dir * step, behavior: 'smooth' });
+          if (dots.length) {
+            const active = [...dots].findIndex((d) => d.classList.contains('active'));
+            const target = active + dir;
+            if (target >= 0 && target < dots.length) dots[target].click();
+          }
+        };
+
+        prevBtn.addEventListener('click', () => navigate(-1));
+        nextBtn.addEventListener('click', () => navigate(1));
+        host.appendChild(prevBtn);
+        host.appendChild(nextBtn);
+
+        // PC Keyboard arrow navigation when menu is visible
+        document.addEventListener('keydown', (e) => {
+          const tag = e.target?.tagName?.toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+          if (!isMenuVisible()) return;
+          if (e.key === 'ArrowLeft') navigate(-1);
+          if (e.key === 'ArrowRight') navigate(1);
+        });
+      }
     }
 
-    if (host.querySelector('.eim-carousel-arrow')) return;
-
-    const prevBtn = document.createElement('button');
-    prevBtn.type = 'button';
-    prevBtn.className = 'eim-carousel-arrow prev';
-    prevBtn.setAttribute('aria-label', 'Previous module');
-    prevBtn.innerHTML = '&#8249;';
-
-    const nextBtn = document.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.className = 'eim-carousel-arrow next';
-    nextBtn.setAttribute('aria-label', 'Next module');
-    nextBtn.innerHTML = '&#8250;';
-
-    const navigate = (dir) => {
-      const dots = document.querySelectorAll('[class*="dot"], .carousel-dots button, .pagination button');
-      const step = Math.max(280, slider.clientWidth * 0.65);
-      slider.scrollBy({ left: dir * step, behavior: 'smooth' });
-      if (dots.length) {
-        const active = [...dots].findIndex((d) => d.classList.contains('active'));
-        const target = active + dir;
-        if (target >= 0 && target < dots.length) dots[target].click();
-      }
-    };
-
-    prevBtn.addEventListener('click', () => navigate(-1));
-    nextBtn.addEventListener('click', () => navigate(1));
-    host.appendChild(prevBtn);
-    host.appendChild(nextBtn);
-
-    // Sync arrow visibility (debounced for smooth performance on mobile)
+    // Sync BOTH carousel arrows and Menu-only Progress Bar visibility
     let rafId = null;
     const syncVisibility = () => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        const s = getComputedStyle(slider);
-        const sliderVisible =
-          s.display !== 'none' &&
-          s.visibility !== 'hidden' &&
-          slider.offsetParent !== null &&
-          slider.getBoundingClientRect().height > 40;
-
-        const show = sliderVisible && !isLoadingScreenVisible();
-        prevBtn.classList.toggle('eim-hidden', !show);
-        nextBtn.classList.toggle('eim-hidden', !show);
+        const show = isMenuVisible();
+        if (prevBtn) prevBtn.classList.toggle('eim-hidden', !show);
+        if (nextBtn) nextBtn.classList.toggle('eim-hidden', !show);
+        Progress.syncVisibility();
       });
     };
 
@@ -498,15 +531,6 @@
       subtree: true,
       attributes: true,
       attributeFilter: ['class', 'style', 'hidden']
-    });
-
-    // PC Keyboard arrow navigation when menu is visible
-    document.addEventListener('keydown', (e) => {
-      const tag = e.target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
-      if (prevBtn.classList.contains('eim-hidden')) return;
-      if (e.key === 'ArrowLeft') navigate(-1);
-      if (e.key === 'ArrowRight') navigate(1);
     });
   }
 
@@ -532,7 +556,7 @@
   const init = () => {
     injectStyles();
     Progress.renderBadges();
-    setupCarouselControls();
+    setupCarouselAndVisibility();
     addVersionBadge();
 
     document.addEventListener('keydown', (e) => {
