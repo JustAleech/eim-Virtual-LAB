@@ -5473,7 +5473,7 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
      else if(r<1){say('Good ground (< 1 Ω): '+fmtOhms(r)+'.'+(info.mult>1?' Use Ω ×1 for clarity.':''),'ok');}
      else if(r<50){say('High resistance (1–50 Ω): check loose clamp or corrosion.','warn');}
      else say('Load resistance on '+info.label+'.');
-     if(!on.main&&!shortTips&&(probe.includes('GB')||probe.includes('G2'))){
+     if(!on.main&&!shortTips&&(probe.includes('GB')||probe.includes('G2')||probe.includes('panel:G'))){
       for(const p of probe)if(p&&p.endsWith(':G')&&DEV[p.split(':')[0]])tested.add(p.split(':')[0]);
       if(tested.size===5&&!step.test){step.test=true;say('All 5 grounds tested! Tap Find (5/5) to log & check findings.','ok');}
      }
@@ -5866,6 +5866,87 @@ body #meterSim #mCards button.rocker.on{background:linear-gradient(#fff,#d9d6cc)
 (()=>{try{if(sessionStorage.getItem('pop')){sessionStorage.removeItem('pop');
  const st=document.createElement('style');st.textContent='@keyframes arrivePop{0%{opacity:0;scale:.6}70%{opacity:1;scale:1.04}100%{opacity:1;scale:1}}body>#welcomeScreen,body>#menuSeal{animation:arrivePop .8s cubic-bezier(.2,.9,.3,1.2) both!important}';document.head.append(st);
  setTimeout(()=>st.remove(),1200);}}catch(e){}})();
+</script>
+<style id="zoom-view">
+#zoomView{position:fixed;z-index:20;display:none;flex-direction:column;gap:4px;padding:6px;background:#cfc6b8;overflow:auto;color:#111}
+#zoomView.open{display:flex}
+#meterSim.zooming #mLeads{display:none!important}
+#zoomView .zhead{display:flex;justify-content:space-between;align-items:center;gap:6px;font:bold 12px Arial}
+body #meterSim #zoomView button{min-height:28px}
+#zoomView .zcase{position:relative;z-index:3;flex:0 0 auto}
+#zoomView .zbody{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#zoomView svg.zpanel{width:100%;height:100%;max-height:100%}
+#zoomView svg.zpanel [data-zp],#zoomView svg.zpanel [data-zb]{cursor:pointer}
+#zoomView [data-zp].blk circle.s{fill:#111;stroke:#ffd54a;stroke-width:4}
+#zoomView [data-zp].red circle.s{fill:#d62f2f;stroke:#ffd54a;stroke-width:4}
+#zoomView [data-zp].blk text,#zoomView [data-zp].red text{fill:#fff}
+#zoomView .mart-wrap{position:relative;margin:0}
+#zoomView .mart-wrap svg{display:block;width:100%;height:auto}
+body #meterSim #zoomView .mart-wrap button.pt.seated{position:absolute;translate:-50% -50%;width:34px;height:34px;min-height:0;padding:0!important;border-radius:50%!important;font-size:12px!important;border:3px solid #333!important;background:radial-gradient(circle at 35% 30%,#fff,#c3c9cf 60%,#7e878f)!important;color:#111!important}
+body #meterSim #zoomView .mart-wrap button.pt.seated.blk{background:#111!important;color:#fff!important;box-shadow:0 0 0 4px #ffd54a!important}
+body #meterSim #zoomView .mart-wrap button.pt.seated.red{background:#d62f2f!important;color:#fff!important;box-shadow:0 0 0 4px #ffd54a!important}
+body #meterSim #zoomView .mart-wrap button.rocker{position:absolute;left:50%;top:50%;translate:-50% -50%;width:56px;height:70px;border-radius:8px!important;border:3px solid #8b877c!important;background:#fff!important;color:#333!important;font-size:20px}
+body #meterSim #zoomView button.zcase{align-self:center;min-height:36px;padding:4px 16px;background:#cbd5dd!important;color:#111!important;border:3px solid #15803d!important;font-weight:bold}
+body #meterSim #zoomView button.zcase.blk{background:#111!important;color:#fff!important}
+body #meterSim #zoomView button.zcase.red{background:#d62f2f!important;color:#fff!important}
+</style>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),box=$('meterSim'),cards=$('mCards'),board=$('mBoard');
+ const view=document.createElement('div');view.id='zoomView';view.setAttribute('role','dialog');box.append(view);
+ let kind=null;
+ const NAMES={source:'AC Supply',meter:'kWh Meter',panel:'Panel Board',lamp:'Lamp Fixture',rod:'Grounding Rod',spo:'Special Purpose Outlet',co:'Convenience Outlet',heat:'1-Gang Switch'};
+ const orig=p=>cards.querySelector('[data-p="'+p+'"]');
+ const state=p=>{const o=orig(p);return !o?'':o.classList.contains('red')?'red':o.classList.contains('blk')||o.classList.contains('both')?'blk':'';};
+ // a terminal screw inside the panel drawing
+ const T=(p,x,y,label,r=15)=>orig(p)?'<g data-zp="'+p+'" class="'+state(p)+'" role="button" tabindex="0" aria-label="'+label+' terminal"><circle cx="'+x+'" cy="'+y+'" r="'+(r+7)+'" fill="transparent"/><circle class="s" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#c9ced3" stroke="#4b535a" stroke-width="3"/><path d="M'+(x-8)+' '+(y-8)+'l16 16" stroke="#4b535a" stroke-width="3" opacity=".5"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">'+label+'</text></g>':'';
+ function panel(){
+  let h='<rect x="4" y="4" width="632" height="392" rx="12" fill="#b9c0c6" stroke="#5d666e" stroke-width="8"/><rect x="24" y="24" width="592" height="352" rx="6" fill="#8d949a"/><rect x="190" y="30" width="40" height="300" fill="#dfe3e6"/>';
+  // coloured conductors along the right gutter
+  h+=['#c62828','#222','#c62828','#222'].map((c,i)=>'<path d="M440 '+(62+i*62)+'C'+(500+i*9)+' '+(62+i*62)+' '+(486+i*9)+' 200 '+(492+i*9)+' 372" fill="none" stroke="'+c+'" stroke-width="7"/>').join('');
+  [['main','60A MAIN','ML','MLO'],['b30','30A','b30:IN','b30'],['b40','40A','b40:IN','b40'],['b20','20A','b20:IN','b20'],['b15','15A','b15:IN','b15']].forEach(([k,n,inp,out],i)=>{
+   const y=38+i*60,btn=cards.querySelector('[data-b="'+k+'"]'),on=btn?.classList.contains('on');
+   if(!btn){h+='<rect x="190" y="'+y+'" width="260" height="50" fill="none" stroke="#333" stroke-dasharray="7 5"/><path d="M196 '+(y+18)+'h26M196 '+(y+32)+'h26" stroke="#c87941" stroke-width="6"/><g data-za="'+k+'" role="button" tabindex="0"><rect x="262" y="'+(y+8)+'" width="120" height="34" rx="6" fill="#e5e7eb"/><text x="322" y="'+(y+30)+'" text-anchor="middle" font-size="14" font-weight="bold">＋ Add '+n+'</text></g>';return;}
+   h+='<rect x="190" y="'+y+'" width="260" height="52" rx="4" fill="#1b1c1f" stroke="#000" stroke-width="3"/><rect x="196" y="'+(y+6)+'" width="60" height="40" rx="3" fill="#2b2d31"/><rect x="390" y="'+(y+6)+'" width="54" height="40" rx="3" fill="#2b2d31"/>';
+   h+='<g data-zb="'+k+'" role="button" tabindex="0" aria-label="'+n+' breaker '+(on?'on':'off')+'"><rect x="270" y="'+(y+7)+'" width="108" height="38" fill="#0c0d0e"/><rect x="'+(on?318:274)+'" y="'+(y+10)+'" width="56" height="32" rx="3" fill="#e2d3b4" stroke="#8a7a58" stroke-width="2"/><text x="'+(on?346:302)+'" y="'+(y+24)+'" text-anchor="middle" font-size="11" font-weight="bold">'+(on?'ON':'OFF')+'</text><text x="'+(on?346:302)+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+n.split(' ')[0]+'</text></g>';
+   h+=T(inp,226,y+26,'IN')+T(out,417,y+26,'OUT');
+   if(k!=='main')h+='<g data-zx="'+k+'" role="button" tabindex="0" aria-label="Remove '+n+' breaker"><circle cx="465" cy="'+(y+26)+'" r="11" fill="#c62828"/><text x="465" y="'+(y+30)+'" text-anchor="middle" font-size="12" fill="#fff">✕</text></g>';
+  });
+  h+='<rect x="52" y="44" width="56" height="250" rx="4" fill="#e8ebee" stroke="#555"/>'+[0,1,2,3,4].map(i=>'<circle cx="80" cy="'+(70+i*30)+'" r="7" fill="#9aa1a8"/>').join('')+T('NB',80,250,'N',20);
+  h+='<rect x="124" y="44" width="40" height="290" rx="4" fill="#c98a4b" stroke="#555"/>'+T('GB',144,90,'G1')+T('G2',144,290,'G2');
+  h+='<text x="80" y="36" text-anchor="middle" font-size="12" font-weight="bold">NEUTRAL</text><text x="144" y="36" text-anchor="middle" font-size="12" font-weight="bold">GROUND</text>';
+  h+='<path d="M144 320V358H548" fill="none" stroke="#17995f" stroke-width="7"/>'+T('panel:G',568,358,'CASE',24);
+  return '<svg class="zpanel" viewBox="0 0 640 400">'+h+'</svg>';
+ }
+ function render(){
+  if(!kind)return;
+  const r=board.getBoundingClientRect();Object.assign(view.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  view.innerHTML='<div class="zhead"><span>'+NAMES[kind]+' · close-up. Tap terminals to place the probes.</span><button type="button" data-zclose="1">✕ Back to board</button></div><div class="zbody"></div>';
+  const body=view.querySelector('.zbody');
+  if(kind==='panel'){body.innerHTML=panel();return;}
+  const src=cards.querySelector('.c-'+kind+' .mart-wrap');if(!src)return;
+  const c=src.cloneNode(true),vb=c.querySelector('svg').viewBox.baseVal;
+  view.insertAdjacentHTML('beforeend','<button type="button" class="zcase '+state('panel:G')+'" data-zp="panel:G">⏚ Panel board case (ground reference)</button>');
+  body.append(c);const wide=Math.max(120,Math.min(body.clientWidth-20,(body.clientHeight-24)*vb.width/vb.height,420))+'px';
+  ['width','max-width','min-width'].forEach(p=>c.style.setProperty(p,wide,'important'));c.style.setProperty('height','auto','important');c.style.setProperty('flex','0 0 auto','important');
+ }
+ const close=()=>{kind=null;view.classList.remove('open');box.classList.remove('zooming');};
+ // tapping a component (not one of its buttons) opens the close-up
+ cards.addEventListener('click',e=>{
+  if(e.target.closest('button'))return;const card=e.target.closest('.mcard');if(!card)return;
+  const m=/(?:^| )c-([a-z]+)/.exec(card.className);if(!m||!NAMES[m[1]])return;
+  kind=m[1];view.classList.add('open');box.classList.add('zooming');render();
+ });
+ view.addEventListener('click',e=>{
+  const t=e.target.closest('[data-zclose],[data-zp],[data-p],[data-zb],[data-zx],[data-za],[data-sw]');if(!t)return;e.stopPropagation();
+  const d=t.dataset;if(d.zclose){close();return;}
+  const real=d.zp||d.p?orig(d.zp||d.p):cards.querySelector(d.zb?'[data-b="'+d.zb+'"]':d.zx?'[data-delb="'+d.zx+'"]':d.za?'[data-addb="'+d.za+'"]':'[data-sw]');
+  real?.click();render();
+ });
+ new MutationObserver(()=>requestAnimationFrame(render)).observe(cards,{childList:true});
+ ['mHome','mNew'].forEach(id=>$(id).addEventListener('click',close));
+ addEventListener('resize',()=>requestAnimationFrame(render),{passive:true});
+})();
 </script>
 </body>
 </html>
