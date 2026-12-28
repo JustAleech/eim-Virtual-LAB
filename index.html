@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>try{if(!sessionStorage.getItem('entered'))location.replace('welcome.html')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Electrical Installation and Maintenance</title>
 <style>
@@ -4862,8 +4863,8 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
 <script>
 (()=>{
  const $=id=>document.getElementById(id),box=$('meterSim');
- const DEV={co:'Convenience Outlet',spo:'SPO (Aircon)',heat:'Water Heater',lamp:'Lamp Fixture',rod:'Grounding System'};
- const BR={heat:'b40',co:'b30',spo:'b20',lamp:'b15'};
+ const DEV={co:'Convenience Outlet',spo:'SPO',heat:'1-Gang Switch',lamp:'Lamp Fixture',rod:'Grounding System'};
+ const BR={heat:'b15',co:'b30',spo:'b20',lamp:'b15'},BRKS=['b40','b30','b20','b15'];
  const AMPS={b40:10.5,b30:2.4,b20:6.2,b15:0.52};
  const UPSTREAM_L=new Set(['SRC:L','MTR:IN_L','MTR:OUT_L','ML']);
  const LEAD_R=0.2;
@@ -5299,7 +5300,13 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  }
 
  // Electrical physics
- const isLiveNode=p=>!p?false:UPSTREAM_L.has(p)||(on.main&&(BR[Object.keys(BR).find(k=>BR[k]===p)]?on[p]:p.endsWith(':L')&&on[BR[p.split(':')[0]]]));
+ const isLiveNode=p=>{
+  if(!p)return false;if(UPSTREAM_L.has(p))return true;if(!on.main)return false;
+  if(BRKS.includes(p))return !!on[p];
+  if(p==='MLO'||p.endsWith(':IN'))return !p.startsWith('MTR')||UPSTREAM_L.has(p);
+  if(p==='heat:N'||p==='lamp:L')return !!(on.b15&&on.sw);
+  return p.endsWith(':L')&&!!on[BR[p.split(':')[0]]];
+ };
  const isFloating=p=>p&&p.endsWith(':G')&&fault[p.split(':')[0]]==='open';
  const isHighG=p=>p&&p.endsWith(':G')&&fault[p.split(':')[0]]==='high';
 
@@ -5319,11 +5326,11 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
     E.push(['GB',k+':G',r]);
    }
   }
-  for(const[k,c]of Object.entries(BR)){
-   E.push([c,k+':L',0.15],['NB',k+':N',0.15]);
-   if(on[c]&&on.main)E.push(['ML',c,0.08]);
-  }
-  E.push(['heat:L','heat:N',22.0],['lamp:L','lamp:N',440.0]);
+  for(const k of['co','spo'])E.push([BR[k],k+':L',0.15],['NB',k+':N',0.15]);
+  E.push(['b15','heat:L',0.15],['heat:N','lamp:L',0.15],['NB','lamp:N',0.15],['lamp:L','lamp:N',440.0]);
+  if(on.sw)E.push(['heat:L','heat:N',0.1]);
+  if(on.main)E.push(['ML','MLO',0.05]);
+  for(const c of BRKS){E.push(['MLO',c+':IN',0.03]);if(on[c])E.push([c+':IN',c,0.05]);}
   const d={[a]:0},seen=new Set();
   for(;;){
    let u=null;
@@ -5479,6 +5486,7 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  }
 
  // Draw compact EIM board (all 8 components always visible)
+ART.heat=()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 96" aria-hidden="true"><rect x="20" y="3" width="70" height="90" rx="7" fill="#f7f6f1" stroke="#9a958a" stroke-width="2"/><rect x="28" y="11" width="54" height="74" rx="4" fill="#ebe9e1" stroke="#c4c0b5"/><circle cx="55" cy="18" r="2.5" fill="#9aa0a6"/><circle cx="55" cy="78" r="2.5" fill="#9aa0a6"/></svg><button type="button" class="rocker'+(on.sw?' on':'')+'" data-sw="1" aria-label="1-gang switch '+(on.sw?'on':'off')+'">'+(on.sw?'I':'O')+'</button></div>';
  // put every terminal where it really is on the device (percent of the drawing)
  const SEATS={
   source:{'SRC:L':[28,74],'SRC:N':[72,74],'SRC:G':[50,92]},
@@ -5487,13 +5495,12 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   rod:{'rod:G':[50,21]},
   spo:{'spo:N':[38,45],'spo:L':[62,45],'spo:G':[50,66]},
   co:{'co:N':[35,24],'co:L':[65,24],'co:G':[50,72]},
-  heat:{'heat:L':[28,60],'heat:N':[50,60],'heat:G':[72,60]}
+  heat:{'heat:L':[50,17],'heat:N':[50,83],'heat:G':[84,50]}
  };
  function seatPins(){
   for(const[k,list]of Object.entries(SEATS)){
    const card=$('mCards').querySelector('.c-'+k),wrap=card?.querySelector('.mart-wrap');if(!wrap)continue;
    const vb=wrap.querySelector('svg').viewBox.baseVal;wrap.style.width=Math.round(vb.width*1.05)+'px';
-   if(k==='heat')wrap.insertAdjacentHTML('beforeend','<span class="tbox" aria-hidden="true"></span>');
    for(const[id,[x,y]]of Object.entries(list)){
     const pin=card.querySelector('[data-p="'+id+'"]');if(!pin)continue;
     pin.classList.add('seated',/N$/.test(id)?'n':/G$/.test(id)?'g':'l');
@@ -5508,26 +5515,25 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  };
  const brkCell=(k,n,isMain=false)=>{
   if(on.out?.[k])return '<div class="brk-cell"><button type="button" class="tp-add" data-addb="'+k+'">＋ Add '+n+'</button></div>';
-  const hot=isMain?true:(on.main&&on[k]);
   const cl=clampMode&&clampedOn===k;
-  return '<div class="brk-cell'+(isMain?' main-cell':'')+'">'+(isMain?'':'<button type="button" class="tp-x" data-delb="'+k+'" aria-label="Remove '+n+' breaker">✕</button>')+'<span class="brk-led'+(hot?' hot':'')+'"></span>'+
-   '<button type="button" class="brk'+(on[k]?' on':'')+(cl?' clamped':'')+'" data-b="'+k+'">'+n+'</button>'+
-   (isMain?'<div class="mpts">'+ptBtn('ML','L1')+ptBtn('NB','N')+'</div>':'<div class="mpts">'+ptBtn(k,'LD')+'</div>')+
-   (clampMode?'<button type="button" class="clamp-btn'+(cl?' clamped':'')+'" data-cl="'+k+'">'+(cl?'◉':'⊕CL')+'</button>':'')+
-   '</div>';
+  return '<div class="brk-cell two-pin">'+(isMain?'':'<button type="button" class="tp-x" data-delb="'+k+'" aria-label="Remove '+n+' breaker">✕</button>')+
+   ptBtn(isMain?'ML':k+':IN','IN')+
+   '<button type="button" class="brk'+(on[k]?' on':'')+(cl?' clamped':'')+'" data-b="'+k+'" aria-pressed="'+!!on[k]+'"><span>'+n+'</span><i></i><small>'+(on[k]?'ON':'OFF')+'</small></button>'+
+   ptBtn(isMain?'MLO':k,'OUT')+
+   (clampMode?'<button type="button" class="clamp-btn'+(cl?' clamped':'')+'" data-cl="'+k+'">'+(cl?'◉':'⊕CL')+'</button>':'')+'</div>';
  };
 
  function draw(){
   const anyLoad=on.main&&(on.b40||on.b30||on.b20||on.b15);
-  const lampPwr=on.main&&on.b15,heatPwr=on.main&&on.b40;
+  const lampPwr=on.main&&on.b15&&on.sw,heatPwr=on.main&&on.b15;
   let h='<div class="mcard c-source"><b class="ctitle">AC Supply</b>'+ART.source()+'<div class="mpts">'+ptBtn('SRC:L','L')+ptBtn('SRC:N','N')+ptBtn('SRC:G','G')+'</div></div>';
   h+='<div class="mcard c-meter"><b class="ctitle">kWh Meter</b>'+ART.meter(anyLoad)+'<div class="meter-io"><div class="mpts-col">'+ptBtn('MTR:IN_L','IL')+ptBtn('MTR:IN_N','IN')+'</div>'+ptBtn('MTR:G','G')+'<div class="mpts-col">'+ptBtn('MTR:OUT_L','OL')+ptBtn('MTR:OUT_N','ON')+'</div></div></div>';
-  h+='<div class="mcard steel eim-panel c-panel"><b class="ctitle">Panel Board</b><div class="ep-grid"><div class="ep-col">'+brkCell('main','60A',true)+brkCell('b30','30A')+'<div class="ep-slot-empty">SPARE</div></div><div class="ep-col">'+brkCell('b40','40A')+brkCell('b20','20A')+brkCell('b15','15A')+'</div></div><div class="ep-bus">'+ptBtn('GB','G1')+ptBtn('panel:G','CASE')+ptBtn('G2','G2')+'</div></div>';
+  h+='<div class="mcard steel eim-panel c-panel"><b class="ctitle">Panel Board</b><div class="ep-grid"><div class="ep-col">'+brkCell('main','60A',true)+brkCell('b30','30A')+'<div class="ep-slot-empty">SPARE</div></div><div class="ep-col">'+brkCell('b40','40A')+brkCell('b20','20A')+brkCell('b15','15A')+'</div></div><div class="ep-bus">'+ptBtn('NB','N BAR')+ptBtn('GB','G1')+ptBtn('panel:G','CASE')+ptBtn('G2','G2')+'</div></div>';
   h+='<div class="mcard c-lamp'+(lampPwr?' live-glow':'')+'">'+(tested.has('lamp')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Lamp</b><div class="csub">'+(lampPwr?'ON':'OFF')+'</div>'+ART.lamp(lampPwr)+'<div class="mpts">'+ptBtn('lamp:L','L')+ptBtn('lamp:N','N')+ptBtn('lamp:G','B')+'</div></div>';
   h+='<div class="mcard c-rod">'+(tested.has('rod')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Ground Rod</b>'+ART.rod()+'<div class="mpts">'+ptBtn('rod:G','CLAMP')+'</div></div>';
-  h+='<div class="mcard c-spo">'+(tested.has('spo')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">SPO Aircon</b><div class="csub">20A</div>'+ART.spo()+'<div class="mpts">'+ptBtn('spo:L','L')+ptBtn('spo:N','N')+ptBtn('spo:G','G')+'</div></div>';
+  h+='<div class="mcard c-spo">'+(tested.has('spo')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">SPO</b><div class="csub">20A</div>'+ART.spo()+'<div class="mpts">'+ptBtn('spo:L','L')+ptBtn('spo:N','N')+ptBtn('spo:G','G')+'</div></div>';
   h+='<div class="mcard c-co">'+(tested.has('co')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Conv. Outlet</b><div class="csub">30A</div>'+ART.co()+'<div class="mpts">'+ptBtn('co:L','L')+ptBtn('co:N','N')+ptBtn('co:G','G')+'</div></div>';
-  h+='<div class="mcard c-heat">'+(tested.has('heat')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">Water Heater</b><div class="csub">40A · '+(heatPwr?'ON':'OFF')+'</div>'+ART.heat(heatPwr)+'<div class="mpts">'+ptBtn('heat:L','L')+ptBtn('heat:N','N')+ptBtn('heat:G','B')+'</div></div>';
+  h+='<div class="mcard c-heat">'+(tested.has('heat')?'<span class="tag-badge">✓</span>':'')+'<b class="ctitle">1-Gang Switch</b><div class="csub">'+(on.sw?'ON':'OFF')+'</div>'+ART.heat(heatPwr)+'<div class="mpts">'+ptBtn('heat:L','L')+ptBtn('heat:N','L1')+ptBtn('heat:G','G')+'</div></div>';
 
   $('mCards').innerHTML=h;seatPins();
   $('mWireBtn').textContent=wireMode==='gnd'?'GND':'ALL';
@@ -5553,9 +5559,9 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
   if(wireMode==='all'){
    paths+=ortho('SRC:L','MTR:IN_L','#ef4444');paths+=ortho('SRC:N','MTR:IN_N','#3898ff');
    paths+=ortho('MTR:OUT_L','ML','#ef4444');paths+=ortho('MTR:OUT_N','NB','#3898ff');
-   paths+=ortho('b40','heat:L','#ef4444',busY);paths+=ortho('b30','co:L','#ef4444',busY+3);
-   paths+=ortho('b20','spo:L','#ef4444',busY+6);paths+=ortho('b15','lamp:L','#ef4444');
-   paths+=ortho('NB','lamp:N','#3898ff',busY-10);paths+=ortho('NB','heat:N','#3898ff',busY+9);
+   paths+=ortho('b15','heat:L','#ef4444',busY);paths+=ortho('b30','co:L','#ef4444',busY+3);
+   paths+=ortho('b20','spo:L','#ef4444',busY+6);paths+=ortho('heat:N','lamp:L','#ef4444');
+   paths+=ortho('NB','lamp:N','#3898ff',busY-10);
    paths+=ortho('NB','co:N','#3898ff',busY+12);paths+=ortho('NB','spo:N','#3898ff',busY+15);
   }
   // Green equipment grounding & metallic casing bonding conductors
@@ -5608,7 +5614,7 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
  ['mClear','mNew'].forEach(id=>$(id).addEventListener('click',()=>{free=[null,null];placeHands();}));
 
  function newFault(){
-  on={main:true,b40:true,b30:true,b20:true,b15:true};
+  on={main:true,b40:true,b30:true,b20:true,b15:true,sw:true};
   probe=[null,null];activeSlot=0;shortTips=false;clampedOn=null;clampMode=false;
   fuseBlown=false;tested=new Set();
   step={prove:false,loto:false,dead:false,zero:false,test:false,log:false,prove2:false};
@@ -5666,9 +5672,11 @@ body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radiu
    else{probe[activeSlot]=p;activeSlot=activeSlot===0?1:0;}
    draw();
   }else if(t.dataset.delb){
-   const k=t.dataset.delb;on.out={...on.out,[k]:true};on[k]=false;probe=probe.map(p=>p===k?null:p);if(clampedOn===k)clampedOn=null;sfxClunk();draw();
+   const k=t.dataset.delb;on.out={...on.out,[k]:true};on[k]=false;probe=probe.map(p=>p===k||p===k+':IN'?null:p);if(clampedOn===k)clampedOn=null;sfxClunk();draw();
   }else if(t.dataset.addb){
    const k=t.dataset.addb;delete on.out[k];on[k]=true;sfxClunk();draw();
+  }else if(t.dataset.sw){
+   on.sw=!on.sw;sfxClunk();draw();
   }else if(t.dataset.b){
    const k=t.dataset.b;on[k]=!on[k];sfxClunk();
    if(k==='main'&&!on.main&&step.prove&&!step.loto){step.loto=true;say('60A MAIN OFF. Verify 0 V on a branch load before Ω ×1.','ok');}
@@ -5823,6 +5831,41 @@ body #meterSim #mCards button.pt.seated.g:not(.blk):not(.red){border-color:#1580
 <script id="tesda-first">
 (()=>{const list=learningModules.electrical.sections,i=list.findIndex(x=>/TESDA/i.test(x[0]));if(i>0)list.unshift(...list.splice(i,1));})();
 </script>
-<script src="./upgrades.js"></script>
+<style id="two-pin">
+#meterSim #mCards .eim-panel{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;align-self:start}
+#meterSim #mCards .eim-panel .ep-grid,#meterSim #mCards .eim-panel .two-pin,#meterSim #mCards .eim-panel .brk-cell{height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;grid-auto-rows:max-content}
+body #meterSim #mCards .eim-panel .two-pin button.pt{position:static!important;translate:none!important;flex:0 0 18px}
+#meterSim #mCards .eim-panel .ep-bus{position:static!important;display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+#meterSim #mCards .eim-panel .ep-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px 5px}
+#meterSim #mCards .eim-panel .ep-col{display:contents}
+#meterSim #mCards .eim-panel .two-pin{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(90deg,#d8dbde,#fff 50%,#d8dbde)!important;border:2px solid #59636c!important;border-radius:5px;padding:3px 2px}
+body #meterSim #mCards .eim-panel .two-pin button.brk{width:40px!important;min-height:52px!important;padding:2px!important;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#1b1d20!important;border:2px solid #000!important;border-radius:4px!important;color:#fff!important;font-size:9px}
+body #meterSim #mCards .eim-panel .two-pin button.brk::before,body #meterSim #mCards .eim-panel .two-pin button.brk::after{display:none!important}
+.two-pin .brk i{position:relative;display:block;width:16px;height:22px;background:#000;border-radius:3px}
+.two-pin .brk i::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:10px;border-radius:2px;background:#2fae5f;transition:bottom .25s}
+.two-pin .brk.on i::after{bottom:10px;background:#e53935}
+.two-pin .brk small{font-size:8px}
+/* screw terminals */
+body #meterSim #mCards button.pt:not(.blk):not(.red){background:radial-gradient(circle at 35% 30%,#fff,#b9c0c7 60%,#7e878f)!important;color:#111!important}
+body #meterSim #mCards button.pt.seated.l:not(.blk):not(.red),body #meterSim #mCards .two-pin button.pt:not(.blk):not(.red){background:radial-gradient(circle at 35% 30%,#fff3c4,#d9a93a 60%,#8a6314)!important}
+body #meterSim #mCards button.pt.seated.g:not(.blk):not(.red){background:radial-gradient(circle at 35% 30%,#d9ffe6,#3fbf6c 60%,#14703a)!important}
+body #meterSim #mCards button.pt{border-radius:50%!important;box-shadow:0 2px 3px #0008!important;text-shadow:0 0 3px #fff}
+body #meterSim #mCards .two-pin button.pt{width:26px;min-width:0;height:18px;min-height:0;padding:0!important;font-size:8px!important;border-radius:9px!important;margin:0}
+#meterSim #mCards .eim-panel .ep-grid{grid-template-columns:repeat(5,1fr)!important;gap:2px!important}
+#meterSim #mCards .eim-panel .ep-slot-empty{display:none}
+#meterSim #mCards .eim-panel .two-pin{padding:2px 0;min-width:0}
+body #meterSim #mCards .eim-panel .two-pin button.brk{width:30px!important;min-width:0!important}
+body #meterSim #mCards .eim-panel .two-pin button.pt{width:24px}
+body #meterSim #mCards .eim-panel .two-pin button.tp-x{position:absolute!important;left:50%!important;top:auto!important;bottom:-18px!important;translate:-50% 0!important;width:16px!important;height:16px!important;font-size:8px}
+#meterSim #mCards .eim-panel .ep-bus{margin-top:20px!important;flex-wrap:nowrap}
+body #meterSim #mCards .eim-panel .ep-bus button.pt{min-width:0;flex:1;height:18px;min-height:0;border-radius:6px!important;font-size:8px;padding:0!important}
+body #meterSim #mCards button.rocker{position:absolute;left:50%;top:50%;translate:-50% -50%;width:34px;height:40px;min-width:0;min-height:0;padding:0;border-radius:5px!important;border:2px solid #8b877c!important;background:linear-gradient(#d9d6cc,#fff)!important;color:#333!important;font-weight:bold}
+body #meterSim #mCards button.rocker.on{background:linear-gradient(#fff,#d9d6cc)!important}
+</style>
+<script id="arrive-pop">
+(()=>{try{if(sessionStorage.getItem('pop')){sessionStorage.removeItem('pop');
+ const st=document.createElement('style');st.textContent='@keyframes arrivePop{0%{opacity:0;scale:.6}70%{opacity:1;scale:1.04}100%{opacity:1;scale:1}}body>#welcomeScreen,body>#menuSeal{animation:arrivePop .8s cubic-bezier(.2,.9,.3,1.2) both!important}';document.head.append(st);
+ setTimeout(()=>st.remove(),1200);}}catch(e){}})();
+</script>
 </body>
 </html>
