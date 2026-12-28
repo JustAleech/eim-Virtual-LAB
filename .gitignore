@@ -1,0 +1,21 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Backups / temporary files
+*.bak
+*.orig
+*.tmp
+*.log
+scratch/
+
+# Node (if tooling is added later)
+node_modules/
