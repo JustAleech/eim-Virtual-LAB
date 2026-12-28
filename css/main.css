@@ -1,0 +1,886 @@
+/* --- style-block-0 --- */
+:root{--bg:#081522;--panel:#11283b;--edge:#31536d;--text:#eaf4fc;--muted:#9bb1c3;--red:#ef5050;--blue:#399cff;--green:#22c98b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial;overflow:hidden}
+button,select{background:#1b3b54;color:white;border:1px solid var(--edge);border-radius:6px;padding:9px;cursor:pointer;min-height:40px;touch-action:manipulation}
+button:hover{background:#285574}
+button.active{background:#167cbf}
+button.danger{background:#782b32}
+button.success{background:#126c4e}
+header{height:58px;background:#0c2031;border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px}
+header h2{font-size:16px;margin:0}
+.sub,.small{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap}
+main{height:calc(100vh - 58px);display:grid;grid-template-columns:190px 1fr 260px}
+aside{background:var(--panel);padding:12px;overflow:auto;border-right:1px solid var(--edge)}
+aside.right{border-right:0;border-left:1px solid var(--edge)}
+h3{font-size:13px;color:#c4d9e8;margin:5px 0 12px}
+.section{margin-bottom:18px}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.palette button{font-size:10px;min-height:54px}
+.palette strong{display:block;font-size:18px;margin-bottom:4px}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.canvas-tools{display:flex;gap:6px;padding:9px;background:#0c2031;flex-wrap:wrap;align-items:center}
+#boardWrap{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+#board{position:relative;width:2400px;height:1600px;background-color:#e9eef1;background-image:linear-gradient(#d5dde3 1px,transparent 1px),linear-gradient(90deg,#d5dde3 1px,transparent 1px);background-size:20px 20px;border:2px solid #7892a5;transform-origin:top left}
+#wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:auto}
+.wire{fill:none;stroke-width:3.5;stroke-linecap:butt;stroke-linejoin:miter;pointer-events:stroke;cursor:grab;touch-action:none}
+.wire.L{stroke:var(--red)}.wire.N{stroke:var(--blue)}.wire.G{stroke:var(--green)}
+.wire.selected{stroke-width:5;filter:drop-shadow(0 0 3px #172d3e)}
+.wire-hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.wire-group-label{font:bold 10px Arial,sans-serif;fill:#23394b;paint-order:stroke;stroke:#f4f7f9;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.wire-preview{fill:none;stroke:#172d3e;stroke-width:3;stroke-dasharray:7 5;pointer-events:none}
+.wire-junction{fill:#172d3e;stroke:#f4f7f9;stroke-width:1.2;pointer-events:none}
+.wire-jump-mask{fill:none;stroke:#e9eef1;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wire-jump-arc{fill:none;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;vector-effect:non-scaling-stroke}
+.wire-handle{fill:#ffb52e;stroke:#172d3e;stroke-width:2;cursor:grab;pointer-events:all;touch-action:none;user-select:none}
+.component{position:absolute;user-select:none;cursor:move;color:#172b3b;z-index:2;touch-action:none;-webkit-user-select:none}
+.component.selected{outline:2px solid #168fe0;outline-offset:5px}
+.body{width:100%;height:100%;border:2px solid #273e50;background:#f8fafb;border-radius:7px;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;font-size:11px;box-shadow:0 3px 6px #0003;position:relative;z-index:2}
+.name{position:absolute;top:-19px;left:0;white-space:nowrap;font-size:11px;color:#1a3448;font-weight:bold;z-index:8;pointer-events:none;background:#e9eef1ef;padding:2px 4px;border-radius:3px}
+.pin{position:absolute;width:22px;height:22px;border:2px solid #162d40;border-radius:50%;background:#f5c84d;z-index:9;cursor:crosshair;transform:translate(-50%,-50%);touch-action:none}
+.pin.connected{background:#22c98b}
+.pin.wire-start{background:#ff9e32;box-shadow:0 0 0 5px #ff9e3266}
+.pin-label{position:absolute;font-size:9px;font-weight:bold;color:#122d40;white-space:nowrap;pointer-events:none;z-index:8;background:#e9eef1ef;padding:2px 3px;border-radius:3px}
+.switch-face{width:38px;height:50px;border:2px solid #778b99;border-radius:6px;background:#e6ebef;display:flex;align-items:center;justify-content:center;font-size:18px}
+.holes{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:bold}
+.device-toggle{min-height:30px;padding:4px 8px;font-size:10px;background:#176e50;border-color:#176e50}
+.device-toggle.off{background:#7d3434;border-color:#7d3434}
+.panel-face{width:100%;height:100%;padding:8px;background:#dfe5e9;border:3px solid #586c7a;border-radius:5px;display:flex;flex-direction:column;gap:7px}
+.panel-title{text-align:center;font-weight:bold;font-size:11px;color:#203747;padding-bottom:5px;border-bottom:1px solid #8798a4}
+.panel-breaker-layout{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
+.panel-column{display:flex;flex-direction:column;gap:8px}
+.panel-slot{display:flex;flex-direction:column;justify-content:center;gap:4px;border:1px solid #8999a4;background:#f9fbfc;padding:5px;border-radius:3px;min-height:68px;font-size:9px;color:#203747}
+.panel-slot.empty{border:0;background:transparent}
+.panel-slot.main-slot{border:2px solid #586c7a;background:#eaf0f3}
+.panel-slot b{font-size:10px;text-align:center}
+.breaker-toggle{padding:3px 5px;font-size:9px;min-width:38px;border-radius:3px;min-height:24px;align-self:center}
+.breaker-toggle.off{background:#7d3434}
+.panel-pair{display:flex;justify-content:space-around;gap:4px;font-size:8px;font-weight:bold;color:#203747}
+.panel-pair span{padding:3px 4px;border:1px solid #8798a4;background:#fff;border-radius:2px}
+.panel-grounding{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.ground-terminal{border:2px solid #6b807c;background:#e5f0eb;color:#1d5945;border-radius:3px;padding:5px 2px;text-align:center;font-size:9px;font-weight:bold}
+.outlet-face{width:100%;height:100%;background:#f5f6f7;border:3px solid #8a9aa5;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:12px}
+.socket{width:10px;height:30px;border-radius:8px;background:#263b4b}
+.lamp-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;border-radius:6px}
+.lamp-bulb{font-size:30px;filter:grayscale(1);opacity:.45;transition:.15s}
+.lamp-face.lit{background:radial-gradient(circle,#fff8b8 0,#f8e68a 35%,#f8fafb 75%);box-shadow:inset 0 0 15px #f2c94c,0 0 18px #f5d44b}
+.lamp-face.lit .lamp-bulb{filter:none;opacity:1;text-shadow:0 0 12px #f5c542}
+.lamp-state{font-size:9px;font-weight:bold}
+.resize-handle,.rotate-handle{position:absolute;width:18px;height:18px;background:#168fe0;border:2px solid white;border-radius:4px;z-index:10;touch-action:none;box-shadow:0 1px 4px #0006}
+.resize-handle.right{right:-9px;top:50%;transform:translateY(-50%);cursor:ew-resize}
+.resize-handle.bottom{bottom:-9px;left:50%;transform:translateX(-50%);cursor:ns-resize}
+.resize-handle.corner{right:-9px;bottom:-9px;cursor:nwse-resize}
+.rotate-handle{left:50%;top:-30px;transform:translateX(-50%);border-radius:50%;cursor:grab;background:#e6a72c}
+.monitor-card{background:#0b1d2c;border:1px solid var(--edge);border-radius:7px;padding:10px;margin-bottom:9px}
+.monitor-card strong{font-size:12px}
+.monitor-card p{font-size:11px;color:var(--muted);margin:6px 0}
+.status{padding:10px;border-radius:7px;font-size:12px;margin-bottom:10px;border:1px solid var(--edge);background:#0b1d2c}
+.status.pass{border-color:var(--green);background:#103d32}
+.status.fail{border-color:var(--red);background:#491f27}
+.status.warn{border-color:#f3bf4c;background:#49391b}
+#log{max-height:180px;overflow:auto;font-size:11px;line-height:1.6;color:#b9ccda}
+#alert{display:none;position:fixed;z-index:50;inset:0;background:#0009;align-items:center;justify-content:center;padding:20px}
+#alert.show{display:flex}
+.alert-box{max-width:470px;width:100%;background:#142a3b;border:2px solid var(--red);border-radius:12px;padding:22px;box-shadow:0 15px 60px #0009;text-align:center}
+.alert-box.pass{border-color:var(--green)}
+/* Circuit result sound/flash feedback */
+#alert.arc-fail::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,rgba(190,235,255,.72),rgba(80,165,255,.18) 38%,transparent 72%);animation:arcFlash .48s ease-out both}
+#alert.arc-fail .alert-box,#alert.chime-pass .alert-box{position:relative;z-index:1}
+@keyframes arcFlash{0%{opacity:0}12%{opacity:1}28%{opacity:.18}43%{opacity:.82}100%{opacity:0}}
+
+.alert-icon{font-size:42px}
+.alert-box h1{font-size:24px;margin:7px 0}
+.alert-box p{font-size:13px;color:#c5d4df;line-height:1.5}
+#alertDetails{text-align:left;font-size:12px;line-height:1.7;padding-left:20px}
+.component.schematic-component .body{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+.pec-symbol{width:100%;height:100%;display:block;overflow:visible}
+.pec-symbol line,.pec-symbol path,.pec-symbol circle,.pec-symbol rect,.pec-symbol polyline{stroke:#142f43;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pec-symbol text{fill:#142f43;stroke:none;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;text-anchor:middle}
+.pec-symbol .symbol-fill{fill:#142f43}
+.pec-symbol .symbol-earth{stroke:#16824d;stroke-width:2.5}
+.schematic-component .name{top:-20px;font-size:10px}
+.schematic-component .pin-label{font-size:8px;background:#e9eef1;border:1px solid #aab9c3;padding:2px 3px}
+.schematic-component .pin{width:16px;height:16px}
+.schematic-panel{width:100%;height:100%;position:relative}
+.schematic-panel svg{width:100%;height:100%}
+.cb-standard-control{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);width:230px;padding:7px;display:flex;align-items:center;justify-content:center;gap:7px;background:#11283b;border:1px solid #31536d;border-radius:6px;z-index:20;color:#eaf4fc;font-size:10px;cursor:default}
+.cb-standard-control button{min-height:27px;padding:4px 12px;font-size:10px}
+.component[data-type="switch1"] .pin-label,.component[data-type="switch3"] .pin-label{z-index:12;background:#f8fbfd;border:1px solid #9aabb7}
+.component[data-type="switch1"] .pin,.component[data-type="switch3"] .pin{width:18px;height:18px}
+.pin-label{max-width:95px}
+.wire{vector-effect:non-scaling-stroke}
+.real-switch{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.real-switch-plate{width:58px;height:72px;background:linear-gradient(145deg,#f8fafb,#cbd3d9);border:2px solid #71818c;border-radius:8px;box-shadow:inset 0 1px 4px #fff,0 3px 6px #0004;display:flex;align-items:center;justify-content:center;position:relative}
+.real-switch-button{width:34px;height:42px;min-height:42px;padding:0;border:2px solid #263d4d;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:white;cursor:pointer;box-shadow:inset 0 2px 3px #ffffff55,0 2px 3px #0005;transition:background .15s,transform .15s}
+.real-switch-button.on{background:linear-gradient(145deg,#28c987,#087a4c);border-color:#075d3c}
+.real-switch-button.off{background:linear-gradient(145deg,#ed6868,#a92323);border-color:#761818}
+.real-switch-button:active{transform:scale(.94)}
+.real-switch-label{position:absolute;font-size:8px;font-weight:bold;color:#344b5b}
+.real-switch-label.top{top:4px}.real-switch-label.bottom{bottom:4px}
+@media(max-width:900px){
+ body{overflow:auto}
+ header{height:auto;min-height:58px;padding:10px;flex-wrap:wrap}
+ header h2{font-size:13px}
+ header .toolbar{width:100%}
+ header .toolbar button{flex:1;font-size:11px}
+ main{height:auto;min-height:calc(100vh - 58px);display:flex;flex-direction:column}
+ aside{padding:10px;border-right:0;border-bottom:1px solid var(--edge)}
+ aside.right{display:block;border-left:0;border-top:1px solid var(--edge)}
+ .palette{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .palette button{min-height:65px;font-size:10px}
+ .center{min-height:500px;height:65vh}
+ .canvas-tools{position:relative;z-index:10}
+ #boardWrap{min-height:400px;padding:8px}
+ #log{max-height:120px}
+}
+@media(max-width:480px){
+ .palette{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .canvas-tools button{flex:1;font-size:11px}
+ .sub{font-size:10px}
+}
+
+/* WELCOME MENU + LEARNING CENTER */
+body.app-hidden{overflow:auto}
+body.app-hidden>header,body.app-hidden>main,body.app-hidden>#alert{display:none!important}
+#welcomeScreen{min-height:100vh;padding:34px clamp(16px,4vw,64px);background:radial-gradient(ellipse at 15% 5%,#174365 0,transparent 38%),radial-gradient(ellipse at 90% 90%,#123a43 0,transparent 36%),#071321;color:#eaf4fc}
+.welcome-wrap{max-width:1240px;margin:0 auto}
+.welcome-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:42px}
+.brand-mark{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em;font-size:13px}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:#163d59;border:1px solid #3d6c8c;display:grid;place-items:center;font-size:22px}
+.welcome-kicker{color:#69c6ef;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:800}
+.welcome-hero{max-width:800px;margin-bottom:34px}
+.welcome-hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;margin:12px 0 16px;letter-spacing:-.04em}
+.welcome-hero p{color:#a9bfd0;font-size:16px;line-height:1.7;max-width:720px;margin:0}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.module-card{min-height:178px;text-align:left;padding:20px;background:linear-gradient(145deg,#122b40,#0d2031);border:1px solid #294a63;border-radius:14px;color:#eaf4fc;transition:.18s;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.module-card:hover{transform:translateY(-3px);border-color:#54a9d8;background:linear-gradient(145deg,#183c57,#10283b)}
+.module-icon{width:42px;height:42px;border-radius:10px;background:#1b4968;display:grid;place-items:center;font-size:21px;color:#83d2fa}
+.module-card strong{font-size:16px}.module-card small{font-size:12px;line-height:1.5;color:#9db5c8}
+.welcome-footer{margin-top:28px;color:#718da3;font-size:11px;line-height:1.6}
+#learningScreen{display:none;min-height:100vh;padding:24px clamp(16px,4vw,64px) 50px;background:#081522}
+.learning-wrap{max-width:1120px;margin:0 auto}
+.learning-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;position:sticky;top:0;z-index:30;padding:10px 0;background:#081522}
+.learning-hero{padding:26px;border:1px solid #31536d;border-radius:16px;background:linear-gradient(120deg,#12314a,#0d2031);margin-bottom:18px}
+.learning-hero h1{margin:8px 0;font-size:clamp(25px,4vw,38px)}
+.learning-hero p{color:#b0c4d4;line-height:1.65;margin:0;max-width:850px}
+.learning-section{background:#102638;border:1px solid #29465c;border-radius:12px;padding:18px;margin:14px 0}
+.learning-section h2{font-size:18px;margin:0 0 12px;color:#d8ecf9}
+.learning-section h3{font-size:14px;color:#8bd4fa;margin:14px 0 6px}
+.learning-section p,.learning-section li{font-size:13px;color:#b8cbd9;line-height:1.65}
+.learning-section ul{padding-left:20px;margin:8px 0}
+.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.learning-tile{padding:14px;border:1px solid #31536d;background:#0b1d2c;border-radius:9px}
+.learning-tile b{display:block;color:#e7f4fc;margin-bottom:6px}
+.formula{font-size:20px;font-weight:800;color:#8bd4fa;letter-spacing:.02em;margin:8px 0}
+.calc-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.calc-row label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#9fb6c8}
+.calc-row input{width:130px;background:#081522;border:1px solid #42627a;color:#fff;border-radius:6px;padding:10px;min-height:40px}
+.calc-result{font-size:14px;color:#9ee6c6;font-weight:700;min-height:22px;margin-top:12px}
+.learning-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.learning-note{border-left:3px solid #e0b34e;padding:9px 12px;background:#2b281c;color:#e5d7ac;font-size:12px;line-height:1.6;border-radius:0 6px 6px 0}
+@media(max-width:850px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#welcomeScreen{padding-top:20px}.welcome-top{margin-bottom:30px}.module-grid,.learning-grid{grid-template-columns:1fr}.module-card{min-height:140px}.welcome-hero p{font-size:14px}}
+
+
+/* Unified EIM-style practice simulator boards */
+.basic-sim{margin:22px 0;padding:18px;border:1px solid #31536d;border-radius:14px;background:linear-gradient(145deg,#0d2335,#091a29);box-shadow:0 14px 34px #0003;animation:simEnter .35s ease both}
+.basic-sim h2{margin:0 0 7px;font-size:20px}.basic-sim p{color:#aec3d3;font-size:13px;line-height:1.6}
+.sim-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:14px}
+.sim-palette,.sim-workspace{background:#102638;border:1px solid #29465c;border-radius:10px;padding:12px;min-width:0}
+.sim-palette h3,.sim-workspace h3{margin:0 0 10px;color:#d9edf9;font-size:13px}
+.sim-palette button{display:block;width:100%;margin:6px 0;text-align:left;font-size:11px;transition:transform .15s,border-color .15s}
+.sim-palette button:hover{transform:translateX(2px)}
+.sim-modebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 9px}
+.sim-modebar .mode-choice{display:flex;gap:5px}.sim-modebar button{font-size:11px;padding:7px 11px}.sim-modebar button.active{background:#1b668e;border-color:#63bce9;color:#fff;box-shadow:0 0 0 2px #63bce933}
+.sim-board{height:540px;min-height:360px;position:relative;overflow:auto;border:2px solid #7892a5;border-radius:8px;background-color:#e9eef1;background-image:linear-gradient(#d5dde3 1px,transparent 1px),linear-gradient(90deg,#d5dde3 1px,transparent 1px);background-size:20px 20px;touch-action:pan-x pan-y}
+.sim-board.schematic-view{background-color:#f4f6f7;background-image:linear-gradient(#dce3e8 1px,transparent 1px),linear-gradient(90deg,#dce3e8 1px,transparent 1px);border-color:#8799a5}
+.sim-board.realistic-view{background-color:#172330;background-image:linear-gradient(#253746 1px,transparent 1px),linear-gradient(90deg,#253746 1px,transparent 1px);border-color:#526d80}
+.sim-board-inner{isolation:isolate}
+.sim-board.realistic-view .sim-device{background:linear-gradient(145deg,#566a79,#273947 70%);color:#f0f6fa;border:2px solid #91a6b5;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff35,0 5px 10px #0007}
+.sim-board.realistic-view .sim-device small{color:#d3e1e9}.sim-board.realistic-view .sim-device:after{content:'';position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:#66dfa0;box-shadow:0 0 7px #66dfa088}.sim-board.realistic-view .sim-device.selected{border-color:#ffc44d;outline:3px solid #ffc44d55}.sim-board.realistic-view .sim-device.connected{background:linear-gradient(145deg,#28785f,#174b42);border-color:#65d5a9}
+.sim-board.realistic-view .sim-device .sim-port{background:#f5c34c;border-color:#172b38;box-shadow:0 0 0 2px #ffffff55}
+.sim-board.schematic-view .sim-device{background:#fff;color:#102a3b;border:1.5px solid #243f51;border-radius:2px;box-shadow:none;min-height:76px}
+.sim-board.schematic-view .sim-device small{color:#304e61}.sim-board.schematic-view .sim-device:before{content:attr(data-symbol);font-size:22px;line-height:22px;font-family:Arial,sans-serif;font-weight:700;color:#152f40}
+.sim-board.schematic-view .sim-device .sim-port{width:10px;height:10px;background:#fff;border:1.5px solid #152f40;box-shadow:none}
+.sim-board.schematic-view .sim-board-wires path{stroke:#152f40;stroke-width:2.5;filter:none}.sim-board.realistic-view .sim-board-wires path{stroke:#efb84b;stroke-width:5;filter:drop-shadow(0 2px 2px #0008)}
+.sim-board-inner{position:relative;width:1200px;height:700px;transform-origin:top left}
+.sim-board-wires{position:absolute;inset:0;width:1200px;height:700px;pointer-events:none;overflow:visible}
+.sim-board-wires path{fill:none;stroke:#277cba;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0004)}
+.sim-device{position:absolute;width:142px;min-height:82px;padding:10px 8px;background:#f8fafb;color:#173247;border:2px solid #526d80;border-radius:7px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:grab;font-size:11px;box-shadow:0 3px 7px #0003;user-select:none;touch-action:none;transition:box-shadow .15s,border-color .15s}
+.sim-device:active{cursor:grabbing}.sim-device small{color:#496274;font-size:9px}.sim-device.selected{outline:3px solid #e4a72e;border-color:#c98716;z-index:5}.sim-device.connected{border-color:#20a878;background:#e3f6ed}.sim-device .sim-port{position:absolute;right:-8px;top:50%;width:14px;height:14px;transform:translateY(-50%);border:2px solid #18364b;border-radius:50%;background:#f1c64e}.sim-device .sim-port.left{right:auto;left:-8px}
+.sim-links{margin-top:10px;font-size:11px;color:#a9c0d0;line-height:1.6;min-height:24px}
+.sim-controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.sim-status{padding:10px;margin-top:10px;border:1px solid #42627a;border-radius:7px;background:#091a28;color:#c5d8e5;font-size:12px;line-height:1.6;white-space:pre-line}.sim-status.pass{border-color:#22c98b;color:#a9f0d0}.sim-status.fail{border-color:#ef6666;color:#ffc0c0}
+.sim-instructions{font-size:11px;color:#9db5c8;margin:7px 0 10px;line-height:1.5}
+@keyframes simEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hubFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#welcomeScreen .welcome-wrap,#learningScreen .learning-wrap{animation:hubFade .42s ease both}.module-card{will-change:transform}
+@media(max-width:760px){.sim-layout{grid-template-columns:1fr}.sim-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.sim-palette h3{grid-column:1/-1}.sim-palette button{margin:0}.sim-board{height:430px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+button:focus-visible,.module-card:focus-visible{outline:3px solid #79cfff;outline-offset:2px}
+
+/* ==========================================================
+   HUB ANIMATION SUITE — WELCOME + ALL TRAINING SIMULATORS
+   ========================================================== */
+:root{--hub-cyan:#38bdf8;--hub-glow:rgba(56,189,248,.28)}
+@keyframes hubFadeIn{from{opacity:0;filter:blur(7px)}to{opacity:1;filter:blur(0)}}
+@keyframes hubTitleIn{0%{opacity:0;transform:translateY(-24px) scale(.94)}70%{transform:translateY(3px) scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes hubCardIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes hubBoardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes hubSpin{to{transform:rotate(360deg)}}
+@keyframes hubPulse{50%{opacity:.48}}
+@keyframes hubShake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes hubSuccess{0%{opacity:0;transform:scale(.94)}70%{transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
+#hubLoadingOverlay{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:rgba(5,15,27,.96);color:#eaf4fc;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+#hubLoadingOverlay.active{opacity:1;visibility:visible}
+#hubLoadingOverlay .hub-loader{width:54px;height:54px;border:4px solid #24445c;border-top-color:var(--hub-cyan);border-radius:50%;animation:hubSpin .8s linear infinite;box-shadow:0 0 24px var(--hub-glow)}
+#hubLoadingOverlay .hub-loading-text{font-size:11px;letter-spacing:2.5px;color:var(--hub-cyan);animation:hubPulse 1.2s ease infinite}
+#hubLoadingOverlay .hub-loading-sub{font-size:11px;color:#9bb1c3}
+#welcomeScreen.hub-screen-enter,#learningScreen.hub-screen-enter{animation:hubFadeIn .65s ease both}
+#welcomeScreen .welcome-hero h1,#welcomeScreen .welcome-title{animation:hubTitleIn .85s cubic-bezier(.2,.8,.2,1) both}
+#welcomeScreen .module-card,#welcomeScreen .learning-card,#welcomeScreen .menu-card{animation:hubCardIn .55s ease both}
+#welcomeScreen .module-card:nth-child(1),#welcomeScreen .learning-card:nth-child(1){animation-delay:.08s}
+#welcomeScreen .module-card:nth-child(2),#welcomeScreen .learning-card:nth-child(2){animation-delay:.15s}
+#welcomeScreen .module-card:nth-child(3),#welcomeScreen .learning-card:nth-child(3){animation-delay:.22s}
+#welcomeScreen .module-card:nth-child(4),#welcomeScreen .learning-card:nth-child(4){animation-delay:.29s}
+#welcomeScreen .module-card:nth-child(5),#welcomeScreen .learning-card:nth-child(5){animation-delay:.36s}
+.module-card,.learning-card,.menu-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.module-card:hover,.learning-card:hover,.menu-card:hover{transform:translateY(-5px);border-color:var(--hub-cyan);box-shadow:0 10px 28px var(--hub-glow)}
+#boardWrap,#board,.sim-board,.sim-workspace,.learning-section,.monitor-card,.sim-palette{animation:hubBoardIn .42s ease both}
+#boardWrap{will-change:opacity}
+.component,.sim-device,.pin,.wire{transition:filter .18s ease}
+.component.selected,.sim-device.selected{filter:drop-shadow(0 0 7px rgba(56,189,248,.65))}
+.sim-board.schematic-view .sim-device{transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
+.sim-board.realistic-view .sim-device{transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .2s ease}
+.view-switch-animation{animation:hubBoardIn .38s ease both}
+.hub-panel-enter{animation:hubBoardIn .38s ease both}
+.hub-result-pass{animation:hubSuccess .4s ease both}
+.hub-result-fail{animation:hubShake .35s ease both}
+button:focus-visible{outline:2px solid var(--hub-cyan);outline-offset:3px}
+button:active{transform:scale(.975)}
+@media(max-width:700px){.module-card:hover,.learning-card:hover,.menu-card:hover{transform:none}#hubLoadingOverlay .hub-loader{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+
+/* ============================================================
+   GLASS UI MOBILE EDITION — responsive presentation layer
+   Original simulator markup, electrical rules and interactions
+   are retained above; these rules improve touch and small screens.
+   ============================================================ */
+:root{
+ --glass-bg:rgba(13,31,49,.72);--glass-panel:rgba(20,48,70,.68);
+ --glass-edge:rgba(170,211,239,.22);--glass-highlight:rgba(255,255,255,.10);
+ --glass-shadow:0 18px 48px rgba(0,0,0,.28);--glass-blur:18px;
+ --safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);
+ --safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);
+}
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{
+ min-height:100dvh;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+ background:radial-gradient(ellipse at 12% 0%,rgba(49,130,180,.22),transparent 42%),
+ radial-gradient(ellipse at 90% 90%,rgba(40,110,150,.18),transparent 45%),var(--bg);
+}
+button,select,input,textarea{font:inherit;}
+button,select{min-height:44px;border-radius:12px;border-color:var(--glass-edge);
+ background:linear-gradient(145deg,rgba(43,83,112,.88),rgba(19,48,72,.88));
+ box-shadow:inset 0 1px 0 var(--glass-highlight);}
+button:active{transform:translateY(1px);filter:brightness(1.15);}
+:focus-visible{outline:2px solid #80d4ff;outline-offset:3px;}
+/* Frosted surfaces for existing panels and cards. */
+header,.header,.topbar,.toolbar,.panel,.card,.modal,.menu,.sidebar,
+.learning-section,.basic-sim,.sim-board,.simulator-panel,.control-panel{
+ background-color:var(--glass-bg);border-color:var(--glass-edge);
+ box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+}
+.panel,.card,.modal,.menu,.sidebar,.learning-section,.simulator-panel,.control-panel{
+ -webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));
+}
+img,svg,canvas{max-width:100%;}
+input,select,textarea{max-width:100%;font-size:16px;}
+/* Keep wide electrical boards usable: pan/zoom instead of shrinking pins. */
+.sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{
+ max-width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+.sim-board svg,.board-wrap svg,.workspace svg{touch-action:pan-x pan-y pinch-zoom;}
+@media(max-width:900px){
+ body{overflow:auto;}
+ .app,.app-layout,.main-layout,.hub-layout{width:100%;max-width:100%;}
+ .sidebar{max-width:100%;}
+ .toolbar,.topbar,.header{flex-wrap:wrap;gap:8px;}
+ .toolbar button,.topbar button{flex:0 0 auto;}
+ .sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{
+  overflow:auto;max-height:72dvh;touch-action:pan-x pan-y pinch-zoom;
+ }
+}
+@media(max-width:600px){
+ body{font-size:14px;overflow-y:auto;}
+ h1{font-size:clamp(1.35rem,6vw,1.9rem);}
+ h2{font-size:clamp(1.12rem,4.8vw,1.45rem);}
+ .container,.main,.content,.page,.screen,.hub-screen{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:12px!important;padding-right:12px!important;}
+ .grid,.cards,.module-grid,.simulator-grid,.learning-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+ .toolbar,.controls,.button-row,.actions{display:flex;flex-wrap:wrap;gap:8px;}
+ .toolbar button,.controls button,.button-row button,.actions button{flex:1 1 auto;min-width:100px;}
+ .panel,.card,.modal,.learning-section,.simulator-panel,.control-panel{border-radius:16px;}
+ .sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{max-height:68dvh;}
+}
+@media(max-width:380px){
+ .grid,.cards,.module-grid,.simulator-grid,.learning-grid{grid-template-columns:1fr!important;}
+ button,select{padding:9px 10px;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body{overflow:auto;}
+ .sim-board,.board-wrap,.workspace,.canvas-wrap,.schematic-wrap,.realistic-wrap{max-height:78dvh;}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
+
+
+/* Keep conductor selection on the simulator board, not in the center taskbar. */
+.board-wire-tools.canvas-tools{top:10px;bottom:auto;left:10px;right:10px;width:max-content;max-width:calc(100% - 20px);max-height:none;overflow:visible;padding:7px 9px;z-index:120}
+.board-wire-tools .tool-group{border-right:0;padding-right:0}
+@media(max-width:760px){.board-wire-tools.canvas-tools{top:6px;left:6px;right:6px;width:max-content;max-width:calc(100% - 12px);padding:6px}.board-wire-tools .tool-caption:last-child{display:none}}
+
+/* BOARD-LEVEL QUICK ACCESS TOOLBARS */
+.canvas-tools{position:absolute;left:10px;right:10px;bottom:10px;z-index:100;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;background:rgba(8,25,40,.97);border:1px solid #5b829c;border-radius:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px #0008;margin:0;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.canvas-tools .tool-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-right:7px;border-right:1px solid #35566d}
+.canvas-tools .tool-group:last-of-type{border-right:0}
+.canvas-tools .tool-caption{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
+.canvas-tools button{min-height:36px;padding:7px 10px;font-size:11px;white-space:nowrap}
+.canvas-tools .wire-tool.active{outline:2px solid #fff;box-shadow:0 0 0 3px #168fe066}
+.canvas-tools .wire-tool.line{border-color:#ef5050;background:#702d35}.canvas-tools .wire-tool.neutral{border-color:#399cff;background:#174b78}.canvas-tools .wire-tool.ground{border-color:#22c98b;background:#14533f}
+#wireHint{flex:1;min-width:145px;padding:4px 8px;border-radius:6px;background:#102d42;color:#c4d9e8}
+#boardWrap{padding-top:8px}
+#board>#wires{position:absolute;inset:0;z-index:1;}
+.sim-board>.sim-quick-tools{width:max-content;max-width:calc(100% - 16px);margin:8px;}
+.sim-quick-tools{position:sticky;top:8px;left:8px;z-index:80;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px;margin:0 0 9px;background:rgba(8,25,40,.94);border:1px solid #35566d;border-radius:9px;backdrop-filter:blur(12px);box-shadow:0 4px 14px #0004}
+.sim-quick-tools .tool-caption{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9bb7ca;font-weight:800;margin:0 3px}
+.sim-quick-tools button{font-size:11px;min-height:35px;padding:7px 10px}
+.sim-quick-tools .mode-choice{display:flex;gap:5px;margin-left:auto}
+.sim-quick-tools .mode-choice button.active{background:#1b668e;border-color:#63bce9}
+@media(max-width:760px){
+ .canvas-tools{left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));max-height:40dvh;padding:7px;gap:5px;border-radius:12px}
+ .canvas-tools .tool-group{border-right:0;padding-right:0;flex:1 1 100%;display:flex;flex-wrap:wrap}
+ .canvas-tools .tool-caption{display:none}
+ .canvas-tools button{flex:1 1 auto;min-width:74px;min-height:42px;font-size:11px;padding:7px}
+ #wireHint{order:10;flex-basis:100%;min-width:0;font-size:10px}
+ .sim-quick-tools{top:6px;left:6px;max-width:calc(100% - 12px);padding:7px;gap:5px;background:rgba(8,25,40,.97);box-shadow:0 6px 18px #0008}
+ .sim-quick-tools button{flex:1 1 auto;min-width:105px;min-height:42px;font-size:11px}
+ .sim-quick-tools .mode-choice{margin-left:0;flex-basis:100%}
+ .sim-quick-tools .mode-choice button{min-width:0}
+}
+
+
+/* Unified mobile simulator tool menus and board-first responsive layout */
+.mobile-tool-menu{display:flex;align-items:center;gap:7px;position:sticky;top:0;z-index:120;padding:8px;margin:8px 0;background:rgba(7,22,35,.96);border:1px solid #42627a;border-radius:10px;box-shadow:0 7px 18px #0005;backdrop-filter:blur(14px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.mobile-tool-menu .menu-label{font-size:9px;letter-spacing:.08em;font-weight:900;color:#9fc0d4;white-space:nowrap;padding:0 4px}
+.mobile-tool-menu button{flex:0 0 auto;min-height:38px;padding:7px 11px;font-size:11px;white-space:nowrap}
+.mobile-tool-menu button.active{background:#167cbf;border-color:#63bce9}
+.mobile-tool-menu .menu-spacer{flex:1 0 4px}
+.sim-board,.plc-board,#boardWrap{scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sim-board-inner,.plc-board-inner,#board{transform-origin:top left}
+@media(max-width:760px){
+ body{overflow:auto!important;min-height:100%;}
+ #learningScreen{padding:10px 9px 84px!important;min-height:100dvh;overflow:visible!important}
+ #learningScreen .learning-wrap{width:100%;max-width:100%;margin:0 auto}
+ .basic-sim{width:100%;min-width:0}
+ .basic-sim h2{font-size:18px;line-height:1.2;margin:8px 2px}
+ .basic-sim>p{font-size:11px;line-height:1.4;margin:4px 2px 8px}
+ .sim-layout{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:8px!important}
+ .sim-workspace{order:0;width:100%;padding:9px!important}
+ .sim-palette{order:1;width:100%;padding:9px!important}
+ .sim-palette h3{margin-bottom:7px}
+ .sim-palette button{display:inline-flex!important;width:auto!important;max-width:calc(50% - 7px);min-height:42px;margin:3px!important;vertical-align:top;white-space:normal;text-align:center;justify-content:center}
+ .sim-board{height:clamp(300px,58dvh,560px)!important;min-height:300px!important;width:100%;}
+ .sim-board>.sim-quick-tools{position:sticky;top:5px;max-width:calc(100% - 12px);width:max-content;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .sim-quick-tools .mode-choice{margin-left:0;flex:0 0 auto}
+ .sim-instructions{font-size:10px;line-height:1.35}
+ .sim-links,.sim-status{font-size:10px}
+ .mobile-tool-menu{top:0;margin:6px 0}
+ header{position:sticky;top:0;z-index:150}
+}
+@media(min-width:761px) and (max-width:1050px){.sim-layout{grid-template-columns:180px minmax(0,1fr)}}
+
+
+/* Collapsible EIM side panels and auto-hiding board toolbar */
+.panel-fold{border:1px solid #31536d;border-radius:9px;background:#0d2132;padding:0 9px 9px}
+.panel-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 2px;color:#c4d9e8;font-size:12px;font-weight:800;letter-spacing:.35px;user-select:none}
+.panel-fold>summary::-webkit-details-marker{display:none}
+.panel-fold>summary:after{content:'▾';color:#65c9f2;font-size:15px;transition:transform .18s}
+.panel-fold:not([open])>summary:after{transform:rotate(-90deg)}
+.fold-hint{margin-left:auto;color:#7898ad;font-size:9px;font-weight:400;letter-spacing:0}
+.panel-fold .palette{padding-top:3px}
+.canvas-tools{transition:transform .16s ease,opacity .12s ease;transform-origin:top center;will-change:transform;touch-action:manipulation}
+.canvas-tools button,.toolbar-reveal,.toolbar-auto-btn{touch-action:manipulation;cursor:pointer; -webkit-tap-highlight-color:transparent}
+.canvas-tools.toolbar-auto-hidden{opacity:0;transform:translateY(calc(-100% - 18px));pointer-events:none}
+.toolbar-reveal{display:none;position:fixed;z-index:500;top:62px;left:50%;transform:translateX(-50%);border-radius:0 0 10px 10px;padding:5px 18px;min-height:30px;background:#123b56;border-color:#4d8eaf;box-shadow:0 5px 18px #0007;font-size:11px}
+.toolbar-reveal.visible{display:block}
+.toolbar-auto-btn{background:#174a3e;border-color:#26785f;font-size:10px;padding:6px 9px;min-height:30px}
+@media(max-width:760px){.panel-fold{padding-left:7px;padding-right:7px}.panel-fold>summary{min-height:42px}.toolbar-reveal{top:60px}.canvas-tools{position:sticky;top:0;z-index:80}}
+
+
+
+/* Dynamic taskbar dock */
+.eim-taskbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(112,190,230,.42);border-radius:18px;background:linear-gradient(135deg,rgba(13,35,54,.96),rgba(5,16,29,.94));box-shadow:0 12px 34px #0009, inset 0 1px #ffffff18;backdrop-filter:blur(18px);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.eim-taskbar::-webkit-scrollbar{display:none}
+.dock-hint{position:sticky;bottom:82px;text-align:center;opacity:.8;padding:3px 6px}
+#boardWrap{padding-bottom:78px}
+.eim-taskbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:66px;min-height:52px;padding:6px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:#d7edfb;font-size:10px;white-space:nowrap;touch-action:manipulation}
+.eim-taskbar button .dock-icon{font-size:19px;line-height:20px}
+.eim-taskbar button:hover,.eim-taskbar button.active{background:linear-gradient(135deg,#17496a,#12334b);border-color:#4b9ac4;color:#fff;box-shadow:0 3px 12px #0005}
+.eim-taskbar .dock-separator{height:34px;width:1px;background:#55758a;margin:0 2px;flex:0 0 1px}
+body{padding-bottom:0}
+@media(max-width:760px){.eim-taskbar{bottom:7px;gap:3px;padding:6px;border-radius:15px;width:max-content;max-width:calc(100vw - 12px)}.eim-taskbar button{min-width:58px;min-height:48px;font-size:9px;padding:5px 6px}.eim-taskbar button .dock-icon{font-size:17px}.toolbar-reveal{top:60px}}
+@media(orientation:landscape) and (max-height:520px){.eim-taskbar{bottom:5px;padding:4px 7px}.eim-taskbar button{min-height:40px;min-width:62px}.eim-taskbar button .dock-icon{font-size:15px}}
+
+/* Mobile landscape orientation guidance */
+#landscapePrompt{display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,10,18,.94);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px;text-align:center;color:#eaf6ff}
+#landscapePrompt.visible{display:flex}
+#landscapePrompt .prompt-card{width:min(420px,100%);border:1px solid #39718f;border-radius:20px;padding:26px 22px;background:linear-gradient(145deg,#102b40,#071725);box-shadow:0 20px 70px #0009}
+#landscapePrompt .rotate-icon{font-size:48px;line-height:1;margin-bottom:16px;display:inline-block;animation:rotatePhoneHint 2.4s ease-in-out infinite}
+#landscapePrompt h2{font-size:21px;margin:0 0 10px;color:#fff}
+#landscapePrompt p{font-size:13px;line-height:1.55;color:#b9d0df;margin:0 0 18px}
+#landscapePrompt button{min-height:42px;padding:10px 16px;border-radius:9px;font-weight:800}
+#landscapePrompt .continue-portrait{display:block;margin:12px auto 0;background:transparent;border:0;color:#8eabba;font-size:11px;text-decoration:underline}
+@keyframes rotatePhoneHint{0%,15%{transform:rotate(0)}45%,75%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+@media (orientation:landscape),(min-width:761px){#landscapePrompt{display:none!important}}
+@media(prefers-reduced-motion:reduce){#landscapePrompt .rotate-icon{animation:none}}
+
+/* Keep simulator result/confirmation dialog above the fixed mobile taskbar. */
+#alert{z-index:1000001;overflow-y:auto;overscroll-behavior:contain;}
+#alert .alert-box{max-height:calc(100dvh - 40px);overflow-y:auto;}
+@media(max-width:760px){
+ #alert{padding:14px 14px calc(14px + env(safe-area-inset-bottom));}
+ #alert .alert-box{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:18px 16px;}
+ #alert .alert-box button{position:relative;z-index:2;min-height:46px;touch-action:manipulation;}
+}
+
+
+
+
+/* Full-screen board workspace: panels float over the board only when requested. */
+html,body{width:100%;height:100%;min-height:0}
+body:not(.app-hidden){display:flex;flex-direction:column;overflow:hidden}
+body:not(.app-hidden)>header{flex:0 0 58px}
+body:not(.app-hidden)>main{flex:1 1 auto;height:auto!important;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);overflow:hidden;position:relative}
+main>.center{grid-column:1;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.center>.eim-taskbar{flex:0 0 auto;position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);align-self:center;margin:0;z-index:9000;max-width:calc(100vw - 18px)}
+.center>.dock-hint{flex:0 0 auto;margin:5px 10px 0}
+#boardWrap{display:block;flex:1 1 0%;height:auto!important;min-height:0!important;max-height:none!important;width:100%;padding:4px 4px 82px!important;overflow:auto;overscroll-behavior:contain;position:relative;background:radial-gradient(ellipse at center,#172d40 0%,#0a1a28 72%)}
+#board{margin:0;flex:none;max-width:none;box-shadow:0 10px 32px #0005}
+main>aside{display:none!important;position:fixed;z-index:8500;top:68px;bottom:82px;left:12px;width:min(320px,calc(100vw - 24px));max-height:none;background:#102638;border:1px solid #4b7189;border-radius:13px;box-shadow:0 14px 42px #000b;padding:12px;overflow:auto}
+main>aside.right{left:auto;right:12px;width:min(290px,calc(100vw - 24px))}
+main>aside.mobile-panel-open{display:block!important}
+/* Landscape phones: board gets the full usable screen; panels open as overlays from taskbar. */
+@media(max-width:760px){
+ body:not(.app-hidden)>header{flex-basis:48px;height:48px;padding:0 9px}
+ body:not(.app-hidden)>main{height:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ main>.center{grid-column:1;grid-row:1;width:100%;height:100%;min-height:0}
+ .center>.eim-taskbar{bottom:max(6px,env(safe-area-inset-bottom));max-width:calc(100vw - 12px)}
+ .center>.dock-hint{display:none}
+ #boardWrap{height:100%!important;min-height:0!important;max-height:none!important;padding:2px 2px 68px!important}
+ main>aside{top:54px;bottom:68px;left:8px;width:min(310px,calc(100vw - 16px));padding:10px}
+ main>aside.right{left:auto;right:8px;width:min(280px,calc(100vw - 16px))}
+}
+@media(max-width:760px) and (orientation:landscape){
+ body:not(.app-hidden)>header{display:none}
+ body:not(.app-hidden)>main{height:100dvh!important}
+ #boardWrap{padding-top:4px!important}
+ main>aside.mobile-panel-open{top:6px;bottom:58px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #boardWrap{padding-bottom:76px!important}
+}
+
+
+/* FINAL FIX: anchor the EIM drawing grid to the top of the available workspace.
+   The previous layout could leave an empty dark band above the board. */
+.center{min-height:0!important}
+.center>.dock-hint{flex:0 0 auto!important;line-height:14px!important;margin:2px 10px 2px!important;padding:0!important}
+#boardWrap{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;padding:0 4px 82px!important;scroll-padding-top:0!important;overflow:auto!important}
+#board{position:relative!important;top:0!important;left:0!important;margin:0!important;align-self:flex-start!important;flex:0 0 auto!important}
+@media(max-width:760px){#boardWrap{padding:0 2px 68px!important}}
+@media(max-width:760px) and (orientation:landscape){#boardWrap{padding-top:0!important}}
+
+/* --- mobile-only-redesign --- */
+/* MOBILE-ONLY EXPERIENCE: phone-sized application on every screen */
+html,body{width:100%;min-height:100%;margin:0;overflow-x:hidden!important}
+body{display:block!important;background:#06111d!important;font-size:14px}
+#welcomeScreen,#learningScreen,body>header,body>main,body>#alert{width:100%;max-width:520px;margin-left:auto!important;margin-right:auto!important}
+#welcomeScreen{min-height:100dvh;padding:20px 15px 28px!important;border-left:1px solid #23445d;border-right:1px solid #23445d}
+.welcome-top{align-items:flex-start!important;gap:8px!important;margin-bottom:25px!important;flex-direction:column!important}
+.welcome-kicker{font-size:10px!important}
+.welcome-hero h1{font-size:clamp(29px,8vw,39px)!important;line-height:1.06!important}
+.welcome-hero p{font-size:13px!important;line-height:1.55!important}
+.module-grid,.learning-grid{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+.module-card{min-height:unset!important;padding:16px!important;text-align:left!important;display:grid!important;grid-template-columns:42px 1fr!important;column-gap:11px!important;align-items:center!important}
+.module-card .module-icon{grid-row:span 2!important;width:40px;height:40px;display:grid;place-items:center}
+.module-card strong{font-size:15px!important}.module-card small{font-size:11px!important;line-height:1.4!important}
+.welcome-footer{font-size:10px!important;line-height:1.5!important;margin-top:20px!important}
+#learningScreen{min-height:100dvh;padding:12px 10px 36px!important;overflow:visible!important;border-left:1px solid #23445d;border-right:1px solid #23445d}
+.learning-wrap{width:100%!important;max-width:100%!important}
+.learning-nav{position:sticky;top:0;z-index:200;background:#081827f2;padding:8px 0 10px!important;backdrop-filter:blur(12px)}
+.learning-nav .brand-mark{font-size:11px!important}.learning-nav button{min-height:42px!important}
+.learning-hero{padding:16px!important;border-radius:16px!important}
+.learning-hero h1{font-size:25px!important;line-height:1.15!important}
+.learning-hero p,.learning-section{font-size:13px!important;line-height:1.55!important}
+.learning-actions{display:flex!important;flex-direction:column!important;gap:8px!important}
+.learning-actions button{width:100%;min-height:46px!important}
+.learning-section{padding:14px!important;margin:10px 0!important;border-radius:14px!important}
+.learning-section h2{font-size:16px!important}
+body:not(.app-hidden)>header{position:sticky;top:0;z-index:150;min-height:0!important;height:auto!important;padding:10px 12px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;border-left:1px solid #23445d;border-right:1px solid #23445d}
+body:not(.app-hidden)>header h2{font-size:12px!important;line-height:1.3}
+body:not(.app-hidden)>header .toolbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:6px!important}
+body:not(.app-hidden)>header .toolbar button{width:100%;min-width:0!important;min-height:42px!important;font-size:11px!important}
+body:not(.app-hidden)>main{height:auto!important;min-height:calc(100dvh - 100px)!important;display:flex!important;flex-direction:column!important;gap:0!important;border-left:1px solid #23445d;border-right:1px solid #23445d}
+body:not(.app-hidden)>main>.center{order:0!important;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important}
+body:not(.app-hidden)>main>aside{display:none!important;width:100%!important;max-height:none!important;overflow:visible!important;border:0!important;border-bottom:1px solid var(--edge)!important;padding:12px!important;order:1!important}
+body:not(.app-hidden)>main>aside.mobile-panel-open{display:block!important}
+body:not(.app-hidden)>main>aside.right.mobile-panel-open{order:2!important}
+.palette{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.palette button{min-height:62px!important;font-size:11px!important}
+.palette button strong{font-size:19px!important}
+.eim-taskbar{position:sticky!important;bottom:max(5px,env(safe-area-inset-bottom))!important;z-index:180!important;max-width:calc(100% - 12px)!important;width:max-content!important;margin:7px auto!important;overflow-x:auto!important;flex-wrap:nowrap!important;scrollbar-width:none!important}
+.eim-taskbar button{flex:0 0 auto!important;min-width:66px!important;min-height:48px!important;font-size:9px!important}
+#wireHint{font-size:11px!important;line-height:1.4!important;padding:8px 10px!important;margin:0 8px 7px!important}
+#boardWrap{width:100%!important;min-width:0!important;min-height:58dvh!important;height:62dvh!important;max-height:72dvh!important;padding:4px 2px 74px!important;overflow:auto!important;border-top:1px solid #29465c;border-bottom:1px solid #29465c;touch-action:pan-x pan-y pinch-zoom}
+#board{transform-origin:top left!important}
+.canvas-tools{position:sticky!important;top:5px!important;bottom:auto!important;left:5px!important;right:auto!important;width:max-content!important;max-width:calc(100% - 10px)!important;max-height:none!important;overflow:visible!important;margin:4px!important;padding:6px!important;gap:5px!important}
+.canvas-tools .tool-group{flex:0 0 auto!important;display:flex!important;gap:5px!important}
+.canvas-tools button{min-width:82px!important;min-height:42px!important;font-size:10px!important}
+#testMonitorPanel{margin-top:8px!important}
+.basic-sim{width:100%!important;min-width:0!important;padding:0!important}
+.basic-sim h2{font-size:19px!important;line-height:1.25!important}
+.basic-sim>p{font-size:12px!important;line-height:1.5!important}
+.sim-layout{display:flex!important;flex-direction:column!important;gap:10px!important}
+.sim-workspace{order:0!important;width:100%!important;min-width:0!important;padding:10px!important}
+.sim-palette{order:1!important;width:100%!important;min-width:0!important;padding:10px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.sim-palette h3{grid-column:1/-1!important;margin:0 0 3px!important}
+.sim-palette button{min-height:48px!important;font-size:11px!important;white-space:normal!important;line-height:1.25!important}
+.sim-board{width:100%!important;max-width:100%!important;height:52dvh!important;min-height:330px!important;max-height:570px!important;overflow:auto!important;touch-action:pan-x pan-y pinch-zoom!important}
+.sim-board-inner{min-width:760px!important;min-height:560px!important;transform-origin:top left!important}
+.sim-quick-tools{position:sticky!important;top:5px!important;left:5px!important;max-width:calc(100% - 10px)!important;display:flex!important;flex-wrap:wrap!important;gap:5px!important;padding:6px!important}
+.sim-quick-tools button{flex:1 1 42%!important;min-width:0!important;min-height:42px!important;font-size:10px!important;padding:6px!important}
+.sim-quick-tools .mode-choice{display:flex!important;flex:1 1 100%!important;margin:0!important}
+.sim-quick-tools .mode-choice button{min-width:0!important}
+.sim-instructions,.mobile-howto{font-size:12px!important;line-height:1.5!important;background:#102b40!important;border:1px solid #315a76!important;border-radius:12px!important;padding:11px!important;margin:8px 0!important;color:#eaf4fc!important}
+.mobile-howto strong{display:block;font-size:12px!important;margin-bottom:5px;color:#8ed3ff}
+.mobile-howto ol{margin:5px 0 0;padding-left:20px}.mobile-howto li{margin:4px 0}
+.sim-status,.sim-links{font-size:12px!important;line-height:1.45!important;padding:10px!important;margin-top:8px!important;overflow-wrap:anywhere}
+button,input,select,textarea{font-size:16px;touch-action:manipulation}
+button{min-height:42px}
+#alert{padding:12px!important}
+@media(min-width:521px){body{background:#020a12!important}#welcomeScreen,#learningScreen,body>header,body>main,body>#alert{box-shadow:0 0 35px #0009}}
+@media(max-width:360px){.module-card{padding:12px!important}.sim-palette{grid-template-columns:1fr 1fr!important}.eim-taskbar button{min-width:60px!important}}
+
+/* --- compact-bubble-simulator-revision --- */
+/* Compact mobile bubble controls and simulator workspace */
+@media(max-width:760px){
+ body{background:radial-gradient(ellipse at 50% 0%,#12324a 0%,#071522 54%,#040c14 100%)!important}
+ #welcomeScreen,#learningScreen{background:transparent!important;border:0!important}
+ .module-grid,.learning-grid{display:flex!important;flex-direction:column!important;gap:9px!important}
+ .module-card,.learning-card{border-radius:999px!important;min-height:58px!important;padding:10px 15px!important;background:linear-gradient(145deg,rgba(25,62,87,.96),rgba(9,27,43,.96))!important;border:1px solid rgba(110,183,220,.38)!important;box-shadow:0 7px 20px #0005,inset 0 1px #ffffff16!important}
+ .learning-actions{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;padding:5px 1px 9px!important}
+ .learning-actions button{flex:0 0 auto!important;border-radius:999px!important;white-space:nowrap!important}
+ .learning-section{border-radius:15px!important;background:rgba(13,35,52,.88)!important;border:1px solid #294b63!important;padding:13px!important}
+ .basic-sim{margin:12px 0!important;padding:12px!important;border-radius:18px!important;background:linear-gradient(160deg,rgba(12,34,51,.98),rgba(5,17,29,.98))!important;border:1px solid #31566f!important;box-shadow:0 12px 28px #0007!important}
+ .basic-sim h2{font-size:17px!important}
+ .sim-layout{display:flex!important;flex-direction:column!important;gap:9px!important}
+ .sim-palette{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;padding:8px!important;border-radius:999px!important;background:rgba(22,48,68,.92)!important;scrollbar-width:none!important}
+ .sim-palette::-webkit-scrollbar{display:none}
+ .sim-palette h3{display:none!important}
+ .sim-palette button{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-height:37px!important;margin:0!important;padding:8px 12px!important;border-radius:999px!important;font-size:10px!important;white-space:nowrap!important}
+ .sim-workspace{padding:9px!important;border-radius:15px!important;background:rgba(11,29,44,.96)!important}
+ .sim-workspace>h3{margin:2px 0 8px!important}
+ .sim-instructions{font-size:11px!important;line-height:1.45!important;padding:8px 10px!important;border-radius:10px!important;background:#142e42!important}
+ .sim-quick-tools{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto!important;padding:7px!important;margin:0 0 8px!important;border-radius:999px!important;background:rgba(24,52,73,.96)!important;scrollbar-width:none!important}
+ .sim-quick-tools::-webkit-scrollbar{display:none}
+ .sim-quick-tools .tool-caption{display:none!important}
+ .sim-quick-tools button{flex:0 0 auto!important;min-height:36px!important;padding:7px 11px!important;border-radius:999px!important;font-size:10px!important;white-space:nowrap!important}
+ .sim-modebar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important}
+ .sim-board{height:440px!important;min-height:360px!important;border-radius:13px!important;background-color:#0a1a29!important;background-image:linear-gradient(rgba(94,151,183,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(94,151,183,.13) 1px,transparent 1px)!important;background-size:22px 22px!important;border:1px solid #42647b!important}
+ .sim-board.schematic-view{background-color:#0a1a29!important;background-image:linear-gradient(rgba(94,151,183,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(94,151,183,.13) 1px,transparent 1px)!important;border-color:#42647b!important}
+ .sim-board.realistic-view{background-color:#101e2a!important;background-image:linear-gradient(rgba(100,145,171,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(100,145,171,.12) 1px,transparent 1px)!important}
+ .sim-links,.sim-status{font-size:10px!important;line-height:1.5!important;border-radius:11px!important;padding:9px!important;margin-top:8px!important;overflow-wrap:anywhere!important}
+ .eim-taskbar{left:50%!important;bottom:8px!important;width:calc(100vw - 14px)!important;max-width:500px!important;justify-content:flex-start!important;border-radius:999px!important;padding:5px 7px!important;gap:3px!important;background:rgba(7,23,36,.96)!important;border:1px solid #4a7895!important}
+ .eim-taskbar button{flex:0 0 auto!important;min-width:55px!important;min-height:45px!important;border-radius:999px!important}
+ .eim-taskbar .dock-separator{height:25px!important}
+ #boardWrap{background:radial-gradient(ellipse at 50% 0%,#102b40,#071522 72%)!important;border-radius:14px!important}
+ #board{filter:drop-shadow(0 8px 18px #0008)}
+ .canvas-tools,.sim-controls{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;scrollbar-width:none!important}
+ .canvas-tools button{flex:0 0 auto!important;border-radius:999px!important;white-space:nowrap!important}
+}
+/* Keep the same compact, non-stacked tool order on wider screens too. */
+.sim-palette{scrollbar-width:thin}
+.sim-quick-tools{align-items:center}
+
+/* --- floating-tool-buttons-revision --- */
+/* Floating, compact tool buttons: keep the work surface clear and actions reachable. */
+@media(max-width:760px){
+ .mobile-tool-menu{position:fixed!important;top:auto!important;right:12px!important;bottom:76px!important;left:auto!important;z-index:9500!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;width:auto!important;max-width:min(190px,calc(100vw - 24px))!important;max-height:55dvh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px!important;margin:0!important;border-radius:18px!important;background:rgba(5,19,31,.94)!important;border:1px solid rgba(112,190,230,.55)!important;box-shadow:0 12px 32px #000b!important;backdrop-filter:blur(18px)!important}
+ .mobile-tool-menu .menu-label{display:none!important}
+ .mobile-tool-menu button{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:112px!important;min-height:40px!important;padding:8px 13px!important;border-radius:999px!important;font-size:11px!important;white-space:nowrap!important;box-shadow:0 3px 10px #0004!important}
+ .mobile-tool-menu button:active{transform:scale(.96)}
+ .sim-board{position:relative!important}
+ .sim-board>.sim-quick-tools{position:absolute!important;top:8px!important;right:8px!important;left:auto!important;z-index:90!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:max-content!important;max-width:150px!important;max-height:65%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:7px!important;margin:0!important;border-radius:16px!important;background:rgba(5,19,31,.9)!important;border:1px solid #5b829c!important;box-shadow:0 8px 22px #0009!important}
+ .sim-quick-tools button,.sim-quick-tools .mode-choice button{flex:0 0 auto!important;min-width:112px!important;min-height:38px!important;border-radius:999px!important;font-size:10px!important}
+ .sim-quick-tools .mode-choice{display:flex!important;flex-direction:column!important;gap:5px!important;flex:0 0 auto!important;margin:0!important}
+ .canvas-tools{position:absolute!important;top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;z-index:130!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;width:max-content!important;max-width:145px!important;max-height:60%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:7px!important;margin:0!important;border-radius:16px!important;background:rgba(5,19,31,.92)!important;border:1px solid #5b829c!important;box-shadow:0 8px 22px #0009!important}
+ .canvas-tools .tool-group{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;flex:0 0 auto!important;padding:0!important;border:0!important}
+ .canvas-tools .tool-caption{display:none!important}
+ .canvas-tools button{flex:0 0 auto!important;min-width:105px!important;min-height:38px!important;padding:7px 10px!important;border-radius:999px!important;font-size:10px!important}
+ #wireHint{position:fixed!important;left:10px!important;right:10px!important;bottom:70px!important;z-index:9400!important;width:auto!important;margin:0!important;padding:7px 10px!important;border-radius:12px!important;background:rgba(9,30,46,.92)!important;backdrop-filter:blur(12px)!important;font-size:10px!important;pointer-events:none!important}
+ .eim-taskbar{z-index:9300!important}
+}
+@media(min-width:761px){
+ .mobile-tool-menu{position:fixed!important;right:18px!important;bottom:22px!important;top:auto!important;left:auto!important;z-index:9500!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;width:max-content!important;max-width:220px!important;max-height:70vh!important;overflow:auto!important;border-radius:18px!important}
+ .mobile-tool-menu .menu-label{display:none!important}
+ .sim-board{position:relative}
+}
+
+/* Floating zoom control: bottom-right of the EIM simulator only */
+#simZoomFab{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20000;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;border-radius:18px;background:rgba(4,19,31,.94);border:1px solid #5c9cbd;box-shadow:0 10px 28px #000b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.app-hidden #simZoomFab{display:none}
+#simZoomFab button{width:46px;min-height:46px;padding:0;border-radius:12px;font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+#simZoomFab button.zoom-reset{font-size:10px;min-height:34px;background:#12334b}
+@media(max-width:760px){#simZoomFab{right:8px}#simZoomFab button{width:42px;min-height:42px}}
+
+/* Floating wire selection: bottom-right of the EIM simulator, beside the zoom control */
+#simWireFab{position:fixed;right:74px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20000;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;border-radius:18px;background:rgba(4,19,31,.94);border:1px solid #5c9cbd;box-shadow:0 10px 28px #000b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.app-hidden #simWireFab{display:none}
+#simWireFab .wire-fab-caption{text-align:center;font-size:9px;font-weight:900;letter-spacing:.1em;color:#9fc0d4;padding:2px 0}
+#simWireFab button{width:62px;min-height:46px;padding:4px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;border:2px solid transparent}
+#simWireFab button b{font-size:17px;line-height:1}
+#simWireFab button small{font-size:9px;font-weight:700;line-height:1}
+#simWireFab button.line{background:#9c2f38;border-color:#ef5050}
+#simWireFab button.neutral{background:#1a5a99;border-color:#399cff}
+#simWireFab button.ground{background:#157a56;border-color:#22c98b}
+#simWireFab button.delete-wire{background:#76252d;border-color:#ff626b;color:#fff}
+#simWireFab button.delete-wire:active{background:#b52d39;transform:scale(.96)}
+#simWireFab button.active{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #ffd34d88}
+@media(max-width:760px){#simWireFab{right:62px}#simWireFab button{width:56px;min-height:42px}}
+
+/* Sample wiring diagrams dropdown */
+#samplesList{position:fixed;z-index:30000;display:none;flex-direction:column;gap:6px;padding:10px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #5c9cbd;border-radius:14px;background:rgba(4,19,31,.98);box-shadow:0 16px 44px #000c;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#samplesList.open{display:flex}
+#samplesList .samples-heading{font-size:10px;font-weight:900;letter-spacing:.1em;color:#8ed3ff;padding:2px 4px 4px}
+#samplesList button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:10px 12px;min-height:48px;border-radius:10px;font-size:12px;line-height:1.3}
+#samplesList button strong{font-size:12px;color:#fff}
+#samplesList button small{font-size:10px;color:#a9c0d0;font-weight:400}
+
+/* Sample diagram preview */
+#samplePreview{position:fixed;inset:0;z-index:40000;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(2,9,16,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#samplePreview.open{display:flex}
+#samplePreview .sp-box{width:min(1100px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #5c9cbd;border-radius:16px;background:#0c2031;box-shadow:0 20px 60px #000c}
+#samplePreview .sp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#samplePreview h2{margin:0;font-size:16px;color:#fff}
+#samplePreview .sp-desc{margin:4px 0 0;font-size:12px;line-height:1.45;color:#a9c0d0}
+#samplePreview .sp-x{min-height:38px;width:38px;padding:0;flex:0 0 auto}
+#samplePreview .sp-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11px;color:#d7e8f3}
+#samplePreview .sp-legend span{display:inline-flex;align-items:center;gap:5px}
+#samplePreview .sp-legend i{display:inline-block;width:18px;height:5px;border-radius:3px}
+#samplePreview .sp-legend em{margin-left:auto;font-style:normal;color:#7f9bb0;font-size:10px}
+#samplePreview .sp-diagram{flex:1 1 auto;min-height:200px;overflow:auto;border:1px solid #31536d;border-radius:10px;background:#f4f6f7;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+#samplePreview .sp-actions{display:flex;gap:8px;flex-wrap:wrap}
+#samplePreview .sp-actions button{flex:1 1 140px;min-height:46px}
+
+/* --- style-block-4 --- */
+#tutorial{margin-top:22px}#tutorial h2{font-size:17px;margin:0 0 8px}.tut{border:1px solid #294a63;border-radius:12px;background:#0d2031;padding:0 14px;margin:8px 0}.tut summary{cursor:pointer;padding:13px 0;font-weight:bold;font-size:14px}.tut ol{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.6;color:#b8cbd9}
+
+/* --- one-floating-tools-final --- */
+#hubFloatingToolsButton{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(16px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;
+ z-index:20000!important;width:66px;height:58px;border-radius:18px;
+ border:1px solid #78cfff;background:linear-gradient(145deg,#12618b,#08283e);
+ color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;
+ box-shadow:0 8px 26px #000b,0 0 0 4px #2b9bd522;
+ display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;cursor:pointer
+}
+#hubFloatingToolsButton .hub-tool-symbol{font-size:21px;line-height:1}
+#hubFloatingToolsPanel{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(84px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;
+ z-index:19999!important;width:min(360px,calc(100vw - 24px));max-height:min(65dvh,540px);
+ overflow:auto;display:none;padding:10px;border:1px solid #5c9cbd;border-radius:18px;
+ background:rgba(4,19,31,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ box-shadow:0 14px 38px #000c;overscroll-behavior:contain
+}
+#hubFloatingToolsPanel.open{display:block}
+#hubFloatingToolsPanel .hub-tools-heading{display:flex;align-items:center;justify-content:space-between;color:#8ed3ff;font-size:11px;font-weight:900;letter-spacing:.08em;margin:0 2px 8px}
+#hubFloatingToolsPanel .hub-tools-content{display:flex;flex-direction:column;gap:8px}
+#hubFloatingToolsPanel .hub-tools-content>*{position:static!important;inset:auto!important;transform:none!important;opacity:1!important;width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;margin:0!important;overflow:visible!important;box-shadow:none!important}
+#hubFloatingToolsPanel .eim-taskbar,#hubFloatingToolsPanel .canvas-tools,#hubFloatingToolsPanel .board-wire-tools,#hubFloatingToolsPanel .mobile-tool-menu,#hubFloatingToolsPanel .sim-quick-tools,#hubFloatingToolsPanel .sim-controls{
+ display:flex!important;position:static!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;
+ gap:6px!important;width:100%!important;padding:8px!important;border-radius:12px!important;
+ background:rgba(12,39,58,.92)!important;border:1px solid #294e66!important
+}
+#hubFloatingToolsPanel .tool-group{display:flex!important;flex:1 1 100%!important;flex-wrap:wrap!important;gap:5px!important;border:0!important;padding:0!important}
+#hubFloatingToolsPanel .dock-separator{display:none!important}
+#hubFloatingToolsPanel button{display:inline-flex!important;flex:1 1 30%!important;min-width:82px!important;min-height:38px!important;font-size:10px!important;padding:7px 8px!important;white-space:normal!important;border-radius:10px!important}
+#hubFloatingToolsPanel .menu-label,#hubFloatingToolsPanel .tool-caption{display:block!important;flex-basis:100%;font-size:9px!important;color:#9fc0d4!important}
+#hubFloatingToolsPanel #wireHint{display:block!important;flex-basis:100%;min-width:0!important}
+#hubFloatingToolsPanel .eim-float-components{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:12px;background:rgba(12,39,58,.92);border:1px solid #294e66}
+#hubFloatingToolsPanel .wire-guide{flex-direction:column;align-items:stretch}
+#hubFloatingToolsPanel .wire-logic-info{font-size:11px;line-height:1.45;color:#eaf4fc;background:#0b1d2c;border:1px solid #35566d;border-radius:8px;padding:7px 9px}
+#hubFloatingToolsPanel .wire-guide-row{display:flex;align-items:flex-start;gap:8px;font-size:10px;line-height:1.4;color:#b8cbd9}
+#hubFloatingToolsPanel .wire-guide-row i{flex:0 0 14px;height:14px;margin-top:1px;border-radius:3px;border:1px solid #fff6}
+@media(max-width:760px){
+ #hubFloatingToolsButton{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ #hubFloatingToolsPanel{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+
+/* --- style-block-7 --- */
+.doc-fold{border:1px solid #31536d;border-radius:8px;margin:6px 0;padding:0 10px;background:#0b1d2c}.doc-fold>summary{cursor:pointer;padding:11px 0;font-weight:bold;font-size:13px}.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.doc-card img{display:block;width:100%;height:110px;object-fit:contain;background:#fff;border-radius:6px;margin-bottom:6px}.doc-table{overflow-x:auto}.doc-table table{border-collapse:collapse;width:100%}.doc-table td,.doc-table th{border:1px solid #31536d;padding:6px;font-size:12px;vertical-align:top;text-align:left}.doc-table p{margin:0}
+
+/* --- sim-tutorial --- */
+#tutBox{position:fixed;inset:0;z-index:999000;display:none;align-items:center;justify-content:center;background:#000a;padding:8px}
+#tutBox.open{display:flex}
+#tutCard{width:min(640px,100%,calc((100dvh - 150px)*1.82));min-width:min(320px,100%);background:#3a3a3c;border:1px solid #fff3;border-radius:20px;padding:10px;color:#fff;text-align:center;max-height:100%;overflow:auto}
+#tutCard svg{width:100%;background:#e9eef1;border-radius:12px;font:bold 10px Arial}
+#tutCard svg g,#tutCard svg circle{transition:transform .9s ease,opacity .5s}
+#tutCard .wr{fill:none;stroke-width:3;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 1s ease .8s}
+#tutText{margin:8px 4px;font-size:13px;line-height:1.4;min-height:36px}
+#tutCard button{min-height:36px;padding:6px 14px;font-size:12px;margin:0 2px}
+
+/* --- style-block-13 --- */
+.wire{stroke-width:2.2!important}.wire.selected{stroke-width:4!important}
+
+/* --- slow-motion-fx --- */
+#courseNote{margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid #fff3;background:#ffffff14;text-align:center;font-size:13px;line-height:1.7}
+#courseNote p{margin:4px 0 0}
+@keyframes fxShake{0%,100%{translate:0}15%,45%,75%{translate:-7px}30%,60%,90%{translate:7px}}
+@keyframes fxFlip{0%{scale:1;filter:none}35%{scale:.86;filter:brightness(.8)}65%{scale:1.12;filter:brightness(1.4)}100%{scale:1;filter:none}}
+@keyframes fxGlow{50%{filter:drop-shadow(0 0 14px #ffd54a) brightness(1.15)}}
+.fx-shake{animation:fxShake 1.4s ease-in-out!important}
+.fx-flip{animation:fxFlip 1.1s ease-in-out!important}
+.lamp-face.lit,.component[data-type="lamp"].fx-lit{animation:fxGlow 2.4s ease-in-out infinite}
+.s-dev.alarm{animation:fxShake 1.6s ease-in-out infinite}
+.s-dev.flash[data-type="horn"]{animation:fxShake 1.2s ease-in-out infinite;background:#ffd9d9}
+
+/* --- style-block-15 --- */
+#removeBar{position:fixed;left:8px;bottom:8px;z-index:998000;display:none;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:12px;background:#8c1f28;box-shadow:0 6px 18px #0007;font-size:12px}
+#removeBar.on{display:flex}
+body #removeBar span{color:#fff!important}
+body .component,body .s-dev{touch-action:none}
+
+/* --- menu-icons --- */
+body .module-grid .module-card:nth-child(1) .module-icon{background:linear-gradient(145deg,#fbbf24,#ea580c)!important;--glow:#fbbf24}
+body .module-grid .module-card:nth-child(1) strong{color:#fbbf24!important}
+body .module-grid .module-card:nth-child(1) .module-icon{animation:icBolt 2.4s ease-in-out infinite}
+body .module-grid .module-card:nth-child(2) .module-icon{background:linear-gradient(145deg,#fb7185,#be123c)!important;--glow:#fb7185}
+body .module-grid .module-card:nth-child(2) strong{color:#fb7185!important}
+body .module-grid .module-card:nth-child(2) .module-icon{animation:icBell 2.6s ease-in-out infinite}
+body .module-grid .module-card:nth-child(3) .module-icon{background:linear-gradient(145deg,#34d399,#047857)!important;--glow:#34d399}
+body .module-grid .module-card:nth-child(3) strong{color:#34d399!important}
+body .module-grid .module-card:nth-child(3) .module-icon{animation:icScan 3.2s ease-in-out infinite}
+body .module-grid .module-card:nth-child(4) .module-icon{background:linear-gradient(145deg,#c084fc,#6d28d9)!important;--glow:#c084fc}
+body .module-grid .module-card:nth-child(4) strong{color:#c084fc!important}
+body .module-grid .module-card:nth-child(4) .module-icon{animation:icFloat 3s ease-in-out infinite}
+body .module-grid .module-icon{width:48px;height:48px;font-size:26px;color:#fff!important;border:1px solid #fff6!important;box-shadow:0 0 18px var(--glow);text-shadow:0 2px 4px #0006}
+body .brand-icon{animation:icFloat 3.5s ease-in-out infinite}
+@keyframes icBolt{0%,70%,100%{scale:1;filter:none}76%{scale:1.18;filter:brightness(1.6)}82%{scale:1;filter:none}88%{scale:1.12;filter:brightness(1.4)}}
+@keyframes icBell{0%,60%,100%{rotate:0deg}66%,78%,90%{rotate:-14deg}72%,84%{rotate:14deg}}
+@keyframes icScan{0%,100%{rotate:-12deg;translate:-3px 0}50%{rotate:12deg;translate:3px 0}}
+@keyframes icFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+
+/* --- title-shine --- */
+body .welcome-hero h1{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;animation:none!important}
+body .brand-mark .shine,body .welcome-hero h1 .shine{display:inline-block;background:linear-gradient(110deg,#e0f2fe 30%,#22d3ee 42%,#fff 50%,#fcd34d 58%,#e0f2fe 70%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;animation:titleShine 3.5s linear infinite}
+body .welcome-hero h1 .w1{animation:wordIn .9s .1s both,titleShine 3.5s linear infinite}
+body .welcome-hero h1 .w2{animation:wordIn .9s .6s both,titleShine 3.5s .3s linear infinite}
+body .welcome-hero h1 .w3{animation:wordIn 1s 1.1s both,titleShine 3.5s .6s linear infinite}
+@keyframes titleShine{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes wordIn{from{opacity:0;translate:-30px 0}to{opacity:1;translate:0 0}}
+
+/* --- video-tutorial --- */
+.tut-video{display:block;width:100%;max-width:720px;margin:0 auto 14px;border-radius:12px;background:#000}
+#vidBox{position:fixed;inset:0;z-index:999500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;background:#000d}
+#vidBox.open{display:flex}
+#vidBox video{width:min(100%,960px);max-height:calc(100dvh - 68px);border-radius:12px;background:#000}
+
+/* --- swipe-menu --- */
+body #welcomeScreen .module-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:14px!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:18px calc(50% - var(--cw)/2)!important;--cw:min(86vw,520px)}
+body #welcomeScreen .module-grid::-webkit-scrollbar{display:none}
+body #welcomeScreen .module-grid .module-card{flex:0 0 var(--cw)!important;scroll-snap-align:center;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;text-align:center;min-height:210px!important;border-radius:28px!important;scale:.88;opacity:.55;transition:scale .35s,opacity .35s,border-color .35s!important;animation:none!important}
+body #welcomeScreen .module-grid .module-card.front{scale:1;opacity:1;border-color:#67e8f9!important}
+body #welcomeScreen .module-grid .module-icon{width:64px;height:64px;font-size:34px}
+#swipeNav{display:flex;justify-content:center;align-items:center;gap:10px}
+#swipeNav button{min-height:34px;min-width:40px;padding:4px 10px}
+#swipeDots{display:flex;gap:7px}
+#swipeDots i{width:8px;height:8px;border-radius:8px;background:#ffffff55;transition:width .3s,background .3s}
+#swipeDots i.on{width:22px;background:#67e8f9}
+@media (orientation:landscape) and (max-height:520px){
+ body #welcomeScreen .module-grid{--cw:min(70vw,540px);padding-top:8px!important;padding-bottom:8px!important}
+ body #welcomeScreen .module-grid .module-card{min-height:148px!important}
+ body #welcomeScreen .module-grid .module-icon{width:42px;height:42px;font-size:22px}
+}
+
+/* --- menu-home --- */
+body #menuBar{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px)}
+@media (orientation:landscape){
+ body:not(.app-hidden) #menuBar{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ body.app-hidden #menuBar{display:none}
+ body:not(.app-hidden) #menuBar button{padding:4px 2px;font-size:11px;min-width:0}
+ body:not(.app-hidden) #menuBar #menuToggle{grid-column:1/-1}
+ body:not(.app-hidden):not(.menu-min) #menuBar #menuTest{display:none}
+}
+@media (orientation:portrait){body:not(.app-hidden):not(.menu-min)>header{padding-top:92px!important}body.menu-min:not(.app-hidden) #boardWrap{padding-top:0!important}}
+
+/* --- sim-loading --- */
+#simLoad{position:fixed;inset:0;z-index:1900000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#12408f,#030814 70%)}
+#simLoad.open{display:flex}
+#simLoad .spin{width:64px;height:64px;border-radius:50%;border:6px solid #ffffff22;border-top-color:#67e8f9;animation:loadSpin 1s linear infinite}
+#simLoad h2{margin:0;font-size:19px}
+#simLoad p{margin:0;font-size:13px;min-height:20px}
+#simLoad .track{width:min(420px,85%);height:10px;border-radius:10px;background:#ffffff1f;overflow:hidden}
+#loadFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#67e8f9)}
+@keyframes loadSpin{to{rotate:360deg}}
+
+/* --- seal-corner --- */
+.welcome-wrap{position:relative}
+.welcome-wrap>#menuSeal{position:absolute;left:auto;right:0;top:0;bottom:auto;translate:none;width:84px;aspect-ratio:1;opacity:1;filter:drop-shadow(0 4px 10px #0009);z-index:2}
+body #welcomeScreen .welcome-top{padding-right:96px;min-height:84px}
+body #welcomeScreen{padding-bottom:30px!important}
+@media (orientation:landscape) and (max-height:520px){
+ .welcome-wrap>#menuSeal{width:60px}
+ body #welcomeScreen .welcome-top{padding-right:72px;min-height:56px}
+}
+
+/* --- seal-motion --- */
+.welcome-wrap>#menuSeal{animation:sealIn 1.4s cubic-bezier(.2,.9,.3,1.2) both,sealFloat 4s 1.4s ease-in-out infinite,sealFlip 9s 3s ease-in-out infinite}
+@keyframes sealIn{from{opacity:0;scale:.2;rotate:-360deg}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes sealFloat{0%,100%{translate:0 0;filter:drop-shadow(0 4px 8px #0009)}50%{translate:0 6px;filter:drop-shadow(0 0 16px #ffd54a)}}
+@keyframes sealFlip{0%,80%{transform:perspective(500px) rotateY(0)}100%{transform:perspective(500px) rotateY(360deg)}}
+
+/* --- feedback-box --- */
+#fbFab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20000;min-height:48px;padding:10px 16px;font-size:13px;font-weight:bold}
+body:not(.app-hidden) #fbFab{display:none}
+#fbBox{position:fixed;inset:0;z-index:1950000;display:none;align-items:center;justify-content:center;padding:10px;background:#000b}
+#fbBox.open{display:flex}
+#fbCard{width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:20px;background:#0b1d3cfa;border:1px solid #7cc4ff66;display:flex;flex-direction:column;gap:8px}
+#fbCard h2{margin:0;font-size:17px}
+#fbCard p{margin:0;font-size:12px;line-height:1.45}
+#fbCard select,#fbCard textarea,#fbCard input[type=text]{width:100%;font-size:16px;padding:9px;border-radius:10px;border:1px solid #7cc4ff66;background:#06101f;color:#fff}
+#fbCard textarea{min-height:90px;resize:vertical}
+#fbHoney{position:absolute;left:-9999px}
+#fbCard .row2{display:flex;gap:8px;justify-content:flex-end}
+
+/* --- mode-chooser --- */
+#modeBox{position:fixed;inset:0;z-index:1850000;display:none;align-items:center;justify-content:center;padding:10px;background:#030814ee}
+#modeBox.open{display:flex}
+#modeBox>div{width:min(620px,100%);max-height:100%;overflow:auto;text-align:center}
+#modeBox h2{margin:0 0 12px;font-size:19px}
+#modeCards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+body #modeCards button{flex:1 1 220px;min-height:140px;padding:16px;border-radius:22px!important;white-space:normal}
+#modeCards b{display:block;font-size:17px;margin:6px 0}
+#modeCards span{display:block;font-size:12px;line-height:1.45}
+#modeCards i{font-style:normal;font-size:30px}
+
+/* --- style-block-35 --- */
+body .module-grid .module-card:nth-child(5) .module-icon{background:linear-gradient(145deg,#2dd4bf,#0369a1)!important;--glow:#2dd4bf;animation:icFloat 3s ease-in-out infinite}body .module-grid .module-card:nth-child(5) strong{color:#5eead4!important}
+
+/* --- style-block-39 --- */
+body #vidBox{z-index:999500}

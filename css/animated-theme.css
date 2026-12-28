@@ -1,0 +1,285 @@
+/* ==========================================================
+   ANIMATED BACKGROUND, SCHOOL SEAL BRANDING & LOADING SUITE
+   ========================================================== */
+
+/* Global ambient animated canvas behind hub/welcome/learning */
+#eimFxBg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 0.35s ease;
+}
+body:not(.app-hidden) #eimFxBg {
+  opacity: 0.18; /* keep wiring board ultra crisp while active */
+}
+
+/* Drifting blueprint grid behind welcome & learning screens */
+#welcomeScreen,
+#learningScreen {
+  position: relative;
+  overflow: hidden;
+}
+#welcomeScreen::before,
+#learningScreen::before {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 18%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 18%, transparent 80%);
+  animation: eimGridDrift 22s linear infinite;
+}
+#welcomeScreen::after {
+  content: "";
+  position: fixed;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  top: -120px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.28), transparent 68%);
+  filter: blur(42px);
+  pointer-events: none;
+  z-index: 0;
+  animation: eimAuroraFloat 15s ease-in-out infinite alternate;
+}
+#welcomeScreen > .welcome-wrap,
+#learningScreen > .learning-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes eimGridDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(44px, 44px, 0); }
+}
+@keyframes eimAuroraFloat {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-70px, 60px) scale(1.16); }
+}
+
+/* Use the real school logo inside brand-icon badges */
+.brand-icon {
+  background: #fff url("../assets/school-logo.webp") center / cover no-repeat !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(125, 211, 252, 0.72) !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Subtle energy border sweep on welcome module cards */
+#welcomeScreen .module-card {
+  position: relative;
+  overflow: hidden;
+}
+#welcomeScreen .module-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 35%, rgba(56, 189, 248, 0.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+}
+#welcomeScreen .module-card:hover::after {
+  transform: translateX(120%);
+}
+
+/* Strictly center-align the welcome card carousel menu & its contents */
+body #welcomeScreen .welcome-wrap {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+body #welcomeScreen .module-grid,
+body.v2-desktop-wide #welcomeScreen .module-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  --cw: min(86vw, 440px);
+  padding: 18px calc(50% - var(--cw) / 2) !important;
+  scroll-snap-type: x mandatory !important;
+  box-sizing: border-box !important;
+}
+body #welcomeScreen .module-grid .module-card,
+body.v2-desktop-wide #welcomeScreen .module-grid .module-card {
+  flex: 0 0 var(--cw) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  scroll-snap-align: center !important;
+  scroll-snap-stop: always;
+  padding: 22px 20px !important;
+}
+body #welcomeScreen .module-grid .module-card .module-icon {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  display: grid !important;
+  place-items: center !important;
+}
+body #welcomeScreen .module-grid .module-card strong,
+body #welcomeScreen .module-grid .module-card small {
+  width: 100% !important;
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#swipeNav {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 4px auto 12px !important;
+  text-align: center !important;
+}
+#swipeDots {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* ==========================================================
+   UPGRADED LOADING AREAS (#simLoad and #hubLoadingOverlay)
+   ========================================================== */
+#simLoad,
+#hubLoadingOverlay {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(16, 68, 128, 0.92), rgba(3, 9, 20, 0.98) 72%) !important;
+  overflow: hidden !important;
+}
+#simLoad::before,
+#hubLoadingOverlay::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.11) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 12%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 12%, transparent 72%);
+  animation: eimGridDrift 12s linear infinite;
+}
+#simLoad > *,
+#hubLoadingOverlay > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Dual-orbit school logo loader inside #simLoad */
+#simLoad .spin {
+  width: 112px !important;
+  height: 112px !important;
+  border-radius: 50% !important;
+  border: 3px solid transparent !important;
+  border-top-color: #38bdf8 !important;
+  border-right-color: #fcd34d !important;
+  background: #fff url("../assets/school-logo.webp") center / 84% no-repeat !important;
+  box-shadow:
+    0 0 0 6px rgba(56, 189, 248, 0.12),
+    0 0 32px rgba(56, 189, 248, 0.45) !important;
+  animation: eimLoadPulse 2.4s ease-in-out infinite !important;
+  position: relative;
+}
+#simLoad .spin::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+  border: 2px dashed rgba(125, 211, 252, 0.55);
+  animation: eimOrbitCCW 7s linear infinite;
+}
+#simLoad .spin::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #38bdf8;
+  border-bottom-color: #fcd34d;
+  animation: eimOrbitCW 1.4s linear infinite;
+}
+
+/* Matching seal loader inside #hubLoadingOverlay */
+#hubLoadingOverlay .hub-loader {
+  width: 96px !important;
+  height: 96px !important;
+  border: 3px solid transparent !important;
+  border-top-color: #38bdf8 !important;
+  border-right-color: #fcd34d !important;
+  background: #fff url("../assets/school-logo.webp") center / 82% no-repeat !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.52) !important;
+  animation: eimOrbitCW 1.8s linear infinite !important;
+}
+
+#simLoad h2 {
+  background: linear-gradient(100deg, #e0f2fe, #38bdf8, #fcd34d, #e0f2fe);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: eimTextShine 3s linear infinite;
+}
+#simLoad .track {
+  height: 12px !important;
+  border-radius: 99px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+#loadFill {
+  border-radius: 99px !important;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #fcd34d, #38bdf8) !important;
+  background-size: 200% 100% !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75) !important;
+  animation: eimBarFlow 1.4s linear infinite;
+}
+
+@keyframes eimOrbitCW { to { transform: rotate(360deg); } }
+@keyframes eimOrbitCCW { to { transform: rotate(-360deg); } }
+@keyframes eimLoadPulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.12), 0 0 26px rgba(56, 189, 248, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0.08), 0 0 42px rgba(252, 211, 77, 0.45); }
+}
+@keyframes eimTextShine {
+  from { background-position: 140% 0; }
+  to { background-position: -100% 0; }
+}
+@keyframes eimBarFlow {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #eimFxBg { display: none !important; }
+  #welcomeScreen::before,
+  #learningScreen::before,
+  #welcomeScreen::after,
+  #simLoad::before,
+  #hubLoadingOverlay::before,
+  #simLoad .spin,
+  #simLoad .spin::before,
+  #simLoad .spin::after,
+  #hubLoadingOverlay .hub-loader,
+  #simLoad h2,
+  #loadFill {
+    animation: none !important;
+  }
+}
