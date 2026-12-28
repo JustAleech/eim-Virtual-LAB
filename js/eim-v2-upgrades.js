@@ -890,8 +890,7 @@
         <option value="dark">Dark Lab</option>
         <option value="blueprint">Blueprint</option>
         <option value="print">Print View</option>
-      </select>
-      <button type="button" id="v2WideBtn" title="Toggle wide desktop layout">🖥 Wide</button>`;
+      </select>`;
     center.insertBefore(bar, center.firstChild);
 
     bar.querySelector('#v2UndoBtn').onclick = undo;
@@ -908,17 +907,7 @@
       if (e.target.value === 'blueprint') document.body.classList.add('v2-theme-blueprint');
       V2_STATE.theme = e.target.value;
     };
-    const wideBtn = bar.querySelector('#v2WideBtn');
-    const applyWide = () => {
-      document.body.classList.toggle('v2-desktop-wide', V2_STATE.wideDesktop);
-      wideBtn.classList.toggle('active', V2_STATE.wideDesktop);
-    };
-    wideBtn.onclick = () => {
-      V2_STATE.wideDesktop = !V2_STATE.wideDesktop;
-      applyWide();
-      toast(V2_STATE.wideDesktop ? 'Wide desktop layout enabled' : 'Compact mobile layout enabled');
-    };
-    applyWide();
+    document.body.classList.toggle('v2-desktop-wide', V2_STATE.wideDesktop);
   }
 
   /* ---------- 11. Desktop Keyboard Shortcuts ---------- */
