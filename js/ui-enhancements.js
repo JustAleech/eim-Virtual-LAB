@@ -544,7 +544,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
 
 /* --- script-block-28 --- */
 (()=>{
- const make=(id,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent='☰ Menu';b.setAttribute('aria-label','Back to main menu');b.onclick=fn;return b;};
+ const homeSvg='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>';
+ const make=(id,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.innerHTML=homeSvg+'Home';b.setAttribute('aria-label','Back to home page');b.title='Home';b.onclick=fn;return b;};
  document.getElementById('menuBar').prepend(make('eimHome',()=>showWelcome()));
  document.getElementById('sTitle').after(make('sHome',()=>{document.getElementById('sBack').click();showWelcome();}));
 })();
@@ -576,7 +577,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
   const tick=()=>{const t=(Date.now()-start)/1000,part=Math.min(1,t/SECONDS);
    $('loadFill').style.width=part*100+'%';$('loadPct').textContent=Math.floor(part*100)+'%';
    $('loadTip').textContent='Tip: '+tips[k][Math.min(tips[k].length-1,Math.floor(t/3))];
-   if(part>=1){clearInterval(timer);$('simLoad').classList.remove('open');if(k!=='meter')chooseMode(k);}};
+   if(part>=1){clearInterval(timer);$('simLoad').classList.remove('open');}};
   tick();timer=setInterval(tick,100);
  }
  window.simLoading=load;
@@ -613,20 +614,19 @@ document.querySelector('#welcomeScreen .welcome-wrap').append(document.getElemen
  };
 })();
 
-/* --- script-block-33 --- */
+/* Keep Samples and Free wiring mode out of the main board bar */
 (()=>{
  const $=id=>document.getElementById(id);let kind='eim';
- window.chooseMode=k=>{kind=k;$('modeBox').classList.add('open');$('modePractice').focus();};
- const done=()=>$('modeBox').classList.remove('open');
- $('modePractice').onclick=()=>{done();if(kind==='eim'){addDefaults();render();}};
- $('modeFree').onclick=e=>{
+ window.chooseMode=()=>{/* Disabled auto popup so the simulator area stays uncluttered */};
+ const done=()=>$('modeBox')?.classList.remove('open');
+ if($('modePractice'))$('modePractice').onclick=()=>{done();if(kind==='eim'){addDefaults();render();}};
+ if($('modeFree'))$('modeFree').onclick=e=>{
   e.stopPropagation();done();
   if(kind==='eim'){
    addDefaults();components=[];wires=[];idCounter=1;selected=null;render();
    window.__userBoardZoom=true;boardZoom=.6;updateZoom();$('boardWrap').scrollLeft=$('boardWrap').scrollTop=0;
-   $('hubFloatingToolsButton')?.click();
   }else{
-   labFree();$('labToolsBtn').click();
+   labFree();
   }
  };
 })();
@@ -639,12 +639,12 @@ document.querySelector('#welcomeScreen .welcome-wrap').append(document.getElemen
  const remove=find('Remove component'),report=find('Report / Suggest');
  const bar=el('div','labBar'),zoom=el('div','labZoom'),toolsBtn=el('button','labToolsBtn'),tools=el('div','labTools'),toast=el('div','labToast');
  const monBtn=el('button','labMonBtn',bar),mon=$('sMon'),wire=$('sWire');
- bar.prepend($('sHome'),$('sSample'),$('sTut'),$('sTest'));bar.append($('sLive'));
+ bar.prepend($('sHome'),$('sTut'),$('sTest'));bar.append($('sLive'));
  wire.classList.remove('row');
  zoom.append($('sZi'),el('button','sFit',zoom),$('sZo'));$('sZi').textContent='+';$('sZo').textContent='−';$('sFit').textContent='Fit';$('sFit').onclick=()=>fitLabAll();
  toolsBtn.textContent='☷ TOOLS';
  const pal=$('sPal');pal.classList.remove('row');
- const acts=document.createElement('div');acts.className='group';acts.append(remove,$('sDel'),$('sReset'),$('sExp'),$('sImp'),$('sView2'),report,$('sBack'));
+ const acts=document.createElement('div');acts.className='group';acts.append($('sSample'),remove,$('sDel'),$('sReset'),$('sExp'),$('sImp'),$('sView2'),report,$('sBack'));
  tools.append('ADD COMPONENTS',pal,'BOARD ACTIONS',acts);
  const show=(p)=>{[tools,mon].forEach(x=>x.classList.toggle('open',x===p&&!x.classList.contains('open')));toast.style.display='none';};
  toolsBtn.onclick=()=>show(tools);monBtn.onclick=()=>show(mon);

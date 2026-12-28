@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/multimeter.css">
 <link rel="stylesheet" href="css/eim-v2.css">
 <link rel="stylesheet" href="css/animated-theme.css">
+<link rel="stylesheet" href="css/popup-close.css">
 </head>
 <body class="app-hidden">
 <div id="landscapePrompt" role="dialog" aria-modal="true" aria-labelledby="landscapePromptTitle">
@@ -49,7 +50,7 @@
  </div>
 </div>
 <div id="learningScreen"><div class="learning-wrap">
- <div class="learning-nav"><div class="brand-mark"><div class="brand-icon">⌁</div><div><span class="shine">ELECTRICAL INSTALLATION AND MAINTENANCE</span><div class="sub">LEARNING MODULE</div></div></div><button onclick="showWelcome()">← Back to menu</button></div>
+ <div class="learning-nav"><div class="brand-mark"><div class="brand-icon">⌁</div><div><span class="shine">ELECTRICAL INSTALLATION AND MAINTENANCE</span><div class="sub">LEARNING MODULE</div></div></div><button onclick="showWelcome()" aria-label="Home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>Home</button></div>
  <div id="learningContent"></div>
 </div></div>
 
@@ -66,7 +67,7 @@
   <button id="samplesBtn" aria-haspopup="true" aria-expanded="false" onclick="toggleSamplesMenu()">▤ Samples ▾</button>
   <button id="exportBtn" title="Export / save this project as a .json file" onclick="saveProject()">⬇ Export</button>
   <button id="importBtn" title="Import / load a saved project .json file" onclick="loadProject()">⬆ Import</button>
-  <button onclick="showWelcome()">☰ Back to Menu</button>
+  <button onclick="showWelcome()" aria-label="Home" title="Home"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>Home</button>
  </div>
 </header>
 
@@ -213,7 +214,7 @@
    <button type="button" id="mHelp" title="Procedure">?</button>
    <button type="button" id="mNew" title="Generate new hidden fault">New</button>
    <button type="button" id="mReport" title="Report bug">🐞</button>
-   <button type="button" id="mHome">Menu</button>
+   <button type="button" id="mHome" aria-label="Home" title="Home"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>Home</button>
   </div>
  </div>
  <div id="mMain">
@@ -308,5 +309,6 @@
 <script src="js/multimeter-simulator.js"></script>
 <script src="js/eim-v2-upgrades.js"></script>
 <script src="js/animated-theme.js"></script>
+<script src="js/popup-close.js"></script>
 </body>
 </html>
