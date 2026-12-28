@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071321">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/school-logo.webp">
 <link rel="icon" type="image/webp" href="assets/school-logo.webp">
 <title>Electrical Installation and Maintenance</title>
 <style>
@@ -15,14 +21,18 @@
     --muted: #a9c4da;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
     margin: 0;
     min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     position: relative;
     background:
       radial-gradient(ellipse at 18% 12%, rgba(23, 98, 152, 0.55) 0%, transparent 48%),
@@ -296,30 +306,35 @@
   }
 
   @media (orientation: landscape) and (max-height: 560px) {
-    body { padding: 12px 18px; }
+    body {
+      padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      align-items: safe center;
+    }
     .card {
-      max-width: 680px;
-      padding: 18px 24px;
+      max-width: min(600px, 92vw);
+      width: 100%;
+      padding: 14px 18px;
       display: grid;
-      grid-template-columns: 118px minmax(0, 1fr);
-      column-gap: 22px;
+      grid-template-columns: 96px minmax(0, 1fr);
+      column-gap: 16px;
       align-items: center;
       text-align: left;
     }
     .logo-wrap {
       grid-row: 1 / span 5;
-      width: 108px;
-      height: 108px;
+      width: 88px;
+      height: 88px;
       margin: 0 auto;
     }
-    .school-logo { width: 90px; height: 90px; }
-    .school-tag { justify-self: start; margin-bottom: 6px; font-size: 9px; padding: 3px 10px; }
-    h1 { font-size: 22px; margin: 2px 0 6px; }
-    p { font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
-    .enter-btn { justify-self: start; min-height: 40px; padding: 8px 24px; font-size: 13px; }
-    .foot { margin-top: 8px; font-size: 10px; }
-    #enterLoad .logo-wrap { width: 76px; height: 76px; }
-    #enterLoad .school-logo { width: 62px; height: 62px; }
+    .logo-ring-2 { inset: -6px; }
+    .school-logo { width: 74px; height: 74px; border-width: 2px; }
+    .school-tag { justify-self: start; margin-bottom: 4px; font-size: 9px; padding: 2px 9px; }
+    h1 { font-size: clamp(17px, 3vw, 20px); margin: 2px 0 4px; line-height: 1.15; }
+    p { font-size: 11px; line-height: 1.35; margin: 0 0 10px; }
+    .enter-btn { justify-self: start; min-height: 36px; padding: 6px 18px; font-size: 12px; }
+    .foot { margin-top: 6px; font-size: 9.5px; }
+    #enterLoad .logo-wrap { width: 72px; height: 72px; }
+    #enterLoad .school-logo { width: 58px; height: 58px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -359,9 +374,15 @@
   </div>
 
 <script>
-  // Enter transition
+  // Enter transition (also requests fullscreen on supported mobile browsers)
   function enter() {
     try { sessionStorage.setItem('entered', '1'); } catch (e) {}
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    } catch (e) {}
     const ov = document.getElementById('enterLoad');
     const fill = document.getElementById('enterFill');
     ov.classList.add('open');

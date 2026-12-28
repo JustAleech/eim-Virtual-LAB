@@ -17,11 +17,19 @@ body:not(.app-hidden) #eimFxBg {
   opacity: 0.18; /* keep wiring board ultra crisp while active */
 }
 
-/* Drifting blueprint grid behind welcome & learning screens */
+/* Allow smooth vertical dragging/scrolling on welcome & learning screens */
+body.app-hidden {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
 #welcomeScreen,
 #learningScreen {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  touch-action: pan-y;
 }
 #welcomeScreen::before,
 #learningScreen::before {
@@ -289,10 +297,18 @@ body #welcomeScreen .module-grid .module-card small {
    Keeps icons proportional, prevents clipped/overlapping buttons
    ========================================================== */
 @media (orientation: landscape) and (max-height: 560px) {
-  /* Welcome menu fits cleanly on one landscape phone screen */
+  /* Welcome menu fits cleanly on one landscape phone screen and stays scrollable */
+  body.app-hidden {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
   body #welcomeScreen {
-    padding: 8px max(14px, env(safe-area-inset-right)) 16px max(14px, env(safe-area-inset-left)) !important;
-    min-height: 100dvh !important;
+    padding: 6px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)) !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
   }
   body #welcomeScreen .welcome-top {
     margin-bottom: 6px !important;
