@@ -72,6 +72,9 @@
 #mFindClose,
 #vidClose,
 #v2ProbeClose {
+  flex: 0 0 auto !important;
+  min-width: auto !important;
+  width: auto !important;
   border: 1px solid rgba(252, 165, 165, 0.72) !important;
   background: linear-gradient(145deg, #b91c1c, #7f1d1d) !important;
   color: #fff !important;
@@ -80,6 +83,23 @@
   padding: 0 12px !important;
   font-weight: 800 !important;
   cursor: pointer !important;
+  position: relative !important;
+  z-index: 90 !important;
+  pointer-events: auto !important;
+}
+
+/* Keep FormSubmit feedback button accessible in menu/learning views */
+#fbFab {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 20050 !important;
+}
+body:not(.app-hidden) #fbFab {
+  display: none !important; /* accessed via #v2FeedbackBtn & TOOLS menu inside EIM */
+}
+#fbBox {
+  z-index: 1950000 !important;
 }
 #mFindClose {
   display: inline-flex !important;
