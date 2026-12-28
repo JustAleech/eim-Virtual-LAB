@@ -283,3 +283,294 @@ body #welcomeScreen .module-grid .module-card small {
     animation: none !important;
   }
 }
+
+/* ==========================================================
+   MOBILE LANDSCAPE OPTIMIZATION (short screens turned sideways)
+   Keeps icons proportional, prevents clipped/overlapping buttons
+   ========================================================== */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* Welcome menu fits cleanly on one landscape phone screen */
+  body #welcomeScreen {
+    padding: 8px max(14px, env(safe-area-inset-right)) 16px max(14px, env(safe-area-inset-left)) !important;
+    min-height: 100dvh !important;
+  }
+  body #welcomeScreen .welcome-top {
+    margin-bottom: 6px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body #welcomeScreen .brand-mark {
+    font-size: 11px !important;
+    gap: 8px !important;
+  }
+  body #welcomeScreen .brand-icon,
+  body #learningScreen .brand-icon {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    flex: 0 0 30px !important;
+  }
+  body #welcomeScreen .welcome-hero {
+    margin-bottom: 6px !important;
+  }
+  body #welcomeScreen .welcome-hero .welcome-kicker {
+    display: none !important;
+  }
+  body #welcomeScreen .welcome-hero h1 {
+    font-size: clamp(18px, 3.2vw, 22px) !important;
+    margin: 2px 0 3px !important;
+    line-height: 1.15 !important;
+  }
+  body #welcomeScreen .welcome-hero p {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Compact, properly scaled carousel cards & icons */
+  body #welcomeScreen .module-grid,
+  body.v2-desktop-wide #welcomeScreen .module-grid {
+    --cw: min(56vw, 380px) !important;
+    padding: 6px calc(50% - var(--cw) / 2) !important;
+    gap: 10px !important;
+  }
+  body #welcomeScreen .module-grid .module-card,
+  body.v2-desktop-wide #welcomeScreen .module-grid .module-card {
+    min-height: 122px !important;
+    padding: 12px 14px !important;
+    gap: 5px !important;
+    border-radius: 20px !important;
+  }
+  body #welcomeScreen .module-grid .module-card .module-icon {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 19px !important;
+    box-shadow: 0 0 10px var(--glow, rgba(56, 189, 248, 0.45)) !important;
+  }
+  body #welcomeScreen .module-grid .module-card strong {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+  body #welcomeScreen .module-grid .module-card small {
+    font-size: 10.5px !important;
+    line-height: 1.28 !important;
+  }
+  #swipeNav {
+    margin: 2px auto 8px !important;
+  }
+  #swipeDots i {
+    width: 6px !important;
+    height: 6px !important;
+  }
+  #swipeDots i.on {
+    width: 18px !important;
+  }
+  body #menuSeal {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  /* Learning Center compact spacing */
+  body #learningScreen {
+    padding: 6px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)) !important;
+  }
+  body .learning-nav {
+    padding: 4px 0 !important;
+    margin-bottom: 6px !important;
+  }
+  body .learning-nav button {
+    min-height: 32px !important;
+    padding: 4px 12px !important;
+    font-size: 11px !important;
+  }
+
+  /* EIM Workspace: single-line scrollable action strip & non-overlapping edge controls */
+  body:not(.app-hidden) > header,
+  body:not(.app-hidden) > main {
+    width: calc(100% - 124px) !important;
+  }
+  body:not(.app-hidden) > header {
+    padding: 4px 8px !important;
+    gap: 4px !important;
+  }
+  body:not(.app-hidden) > header h2 {
+    font-size: 11px !important;
+  }
+  body:not(.app-hidden) > header .sub {
+    display: none !important;
+  }
+  body:not(.app-hidden) > header .toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 4px !important;
+    scrollbar-width: none;
+  }
+  body:not(.app-hidden) > header .toolbar button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 28px !important;
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  #v2ActionBar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 4px !important;
+    padding: 3px 6px !important;
+    scrollbar-width: none;
+  }
+  #v2ActionBar::-webkit-scrollbar { display: none; }
+  #v2ActionBar button,
+  #v2ActionBar select {
+    min-height: 26px !important;
+    padding: 2px 7px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+  }
+  body:not(.app-hidden) #menuBar {
+    top: 4px !important;
+    right: 4px !important;
+    width: 116px !important;
+    gap: 3px !important;
+  }
+  body:not(.app-hidden) #menuBar button {
+    min-height: 28px !important;
+    padding: 3px 6px !important;
+    font-size: 10px !important;
+  }
+  body:not(.app-hidden) #simWireFab {
+    right: 58px !important;
+    bottom: 4px !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    border-radius: 14px !important;
+  }
+  body:not(.app-hidden) #simWireFab .wire-fab-caption {
+    font-size: 8px !important;
+  }
+  body:not(.app-hidden) #simWireFab button {
+    width: 48px !important;
+    min-height: 30px !important;
+    padding: 2px !important;
+    font-size: 9px !important;
+    border-radius: 9px !important;
+  }
+  body:not(.app-hidden) #simWireFab button b {
+    font-size: 11px !important;
+  }
+  body:not(.app-hidden) #simWireFab button small {
+    font-size: 8px !important;
+  }
+  body:not(.app-hidden) #simZoomFab {
+    right: 4px !important;
+    bottom: 52px !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    border-radius: 14px !important;
+  }
+  body:not(.app-hidden) #simZoomFab button {
+    width: 42px !important;
+    min-height: 28px !important;
+    padding: 2px !important;
+    font-size: 12px !important;
+  }
+  body:not(.app-hidden) #simZoomFab #zoomLabel {
+    font-size: 9px !important;
+  }
+  body:not(.app-hidden) #hubFloatingToolsButton {
+    right: 4px !important;
+    bottom: 4px !important;
+    width: 48px !important;
+    height: 44px !important;
+    font-size: 8px !important;
+    border-radius: 12px !important;
+  }
+  body:not(.app-hidden) #hubFloatingToolsButton .hub-tool-symbol {
+    font-size: 15px !important;
+  }
+  #v2Inspector {
+    bottom: 6px !important;
+    left: 6px !important;
+    transform: none !important;
+    max-width: calc(100vw - 134px) !important;
+    padding: 4px 8px !important;
+    gap: 4px !important;
+    font-size: 10px !important;
+  }
+  #v2Inspector button,
+  #v2Inspector input[type="number"] {
+    min-height: 24px !important;
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+  }
+  #v2ProbeBox {
+    top: 46px !important;
+    right: 128px !important;
+    min-width: 175px !important;
+    padding: 6px 8px !important;
+  }
+  #v2ProbeBox .v2-lcd {
+    font-size: 15px !important;
+    padding: 4px 7px !important;
+  }
+
+  /* FDAS / CCTV Simulator compact side controls */
+  #sysLab #sView { right: 126px !important; }
+  #sysLab #labBar {
+    top: 4px !important;
+    right: 4px !important;
+    width: 118px !important;
+    gap: 3px !important;
+  }
+  #sysLab #labBar button {
+    min-height: 26px !important;
+    padding: 2px 3px !important;
+    font-size: 9px !important;
+  }
+  #sysLab #sWire {
+    right: 58px !important;
+    bottom: 4px !important;
+    width: 58px !important;
+    padding: 3px !important;
+    gap: 3px !important;
+  }
+  #sysLab #sWire button {
+    width: 50px !important;
+    min-height: 28px !important;
+    font-size: 8px !important;
+  }
+  #sysLab #labZoom {
+    right: 4px !important;
+    bottom: 52px !important;
+    width: 48px !important;
+    gap: 3px !important;
+  }
+  #sysLab #labZoom button {
+    min-height: 28px !important;
+    font-size: 13px !important;
+  }
+  #sysLab #labToolsBtn {
+    right: 4px !important;
+    bottom: 4px !important;
+    width: 48px !important;
+    min-height: 44px !important;
+    font-size: 9px !important;
+  }
+  #sysLab #labTools,
+  #sysLab #sMon {
+    right: 128px !important;
+    width: min(290px, calc(100vw - 138px)) !important;
+  }
+
+  /* Loading overlay proportional in landscape */
+  #simLoad .spin {
+    width: 78px !important;
+    height: 78px !important;
+  }
+  #hubLoadingOverlay .hub-loader {
+    width: 72px !important;
+    height: 72px !important;
+  }
+}
