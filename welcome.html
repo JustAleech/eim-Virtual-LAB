@@ -295,6 +295,33 @@
     transition: width 0.55s ease;
   }
 
+  @media (orientation: landscape) and (max-height: 560px) {
+    body { padding: 12px 18px; }
+    .card {
+      max-width: 680px;
+      padding: 18px 24px;
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      column-gap: 22px;
+      align-items: center;
+      text-align: left;
+    }
+    .logo-wrap {
+      grid-row: 1 / span 5;
+      width: 108px;
+      height: 108px;
+      margin: 0 auto;
+    }
+    .school-logo { width: 90px; height: 90px; }
+    .school-tag { justify-self: start; margin-bottom: 6px; font-size: 9px; padding: 3px 10px; }
+    h1 { font-size: 22px; margin: 2px 0 6px; }
+    p { font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
+    .enter-btn { justify-self: start; min-height: 40px; padding: 8px 24px; font-size: 13px; }
+    .foot { margin-top: 8px; font-size: 10px; }
+    #enterLoad .logo-wrap { width: 76px; height: 76px; }
+    #enterLoad .school-logo { width: 62px; height: 62px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   }
