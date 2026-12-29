@@ -339,30 +339,6 @@
 #labTools:not(.open),#sMon:not(.open),#camWin:not(.open),#samplesList:not(.open),
 #samplePreview:not(.open),#v2Modal:not(.open),#labModes:not(.open){display:none!important}
 
-/* meter-style dock */
-#sysLab #labBar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
-  z-index:40;display:flex!important;gap:6px;margin:0!important;overflow-x:auto;
-  padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;
-  background:#17232e!important;border-top:3px solid #f2b705;box-sizing:border-box}
-#sysLab #labBar>button{flex:1 0 64px!important;position:static!important;min-height:52px;margin:0!important;padding:4px 6px!important;
-  font:700 12px/1.25 system-ui,sans-serif;color:#eef4f8!important;background:#2b3d4d!important;
-  border:1px solid #47627a!important;border-bottom:4px solid #0b1218!important;border-radius:10px!important;
-  touch-action:manipulation}
-#sysLab #labBar>button:active{transform:translateY(2px);border-bottom-width:2px!important}
-#sysLab #labBar>#sTest{background:#f2b705!important;color:#17232e!important}
-#sysLab #labBar>button:focus-visible{outline:3px solid #7dd3fc}
-
-/* panels open as sheets above the dock */
-#sysLab #labTools.open,#sysLab #sMon.open{display:block!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;
-  bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:560px;margin:0 auto!important;
-  height:auto!important;max-height:60vh!important;overflow-y:auto!important;z-index:45;transform:none!important}
-#sysLab #labTools.open{padding:0 10px 10px!important;background:#17232e!important;color:#eef4f8;border-radius:14px 14px 0 0}
-#labTools button{min-height:44px;margin:3px!important;touch-action:manipulation}
-#labTools .u-close-bar,#sMon .u-close-bar{position:sticky;top:0;z-index:2}
-.u-close-btn{min-width:44px;min-height:44px;touch-action:manipulation;cursor:pointer}
-#sysLab #labZoom{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
-#sysLab{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
-
 /* mode chooser */
 #labModes{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,14,20,.75)}
 #labModes>div{width:100%;max-width:360px;display:grid;gap:8px;padding:16px;background:#17232e;color:#eef4f8;border:2px solid #f2b705;border-radius:16px}
@@ -371,7 +347,6 @@
     document.head.appendChild(css);
 
     const bar = $('labBar'), toolsBtn = $('labToolsBtn'), tools = $('labTools');
-    if (bar && toolsBtn) bar.prepend(toolsBtn);
     const closeSheets = () => ['labTools', 'sMon'].forEach(id => $(id)?.classList.remove('open'));
 
     // After picking a component or cable, close the sheet so the board is visible
@@ -547,4 +522,35 @@
   st.textContent = ['#menuBar', '#simWireFab', '#v2Inspector', '#hubFloatingToolsButton', ':has(> #zoomLabel)']
     .map(s => open + ' ' + s).join(',') + '{visibility:hidden!important}';
   document.head.appendChild(st);
+})();
+
+/* Free wiring hides Samples in every simulator */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = 'body.free-eim #samplesBtn,body.free-eim #eimSamples,body.free-eim #samplesList,#sysLab.free-lab #sSample,#sysLab.free-lab #labSamples{display:none!important}';
+  document.head.appendChild(st);
+  addEventListener('load', () => {
+    const $ = id => document.getElementById(id);
+    // EIM: show the Practice / Free wiring chooser when the lab opens
+    const launch = window.launchEIMLab;
+    window.launchEIMLab = function () {
+      launch.apply(this, arguments);
+      $('modeBox')?.classList.add('open');
+    };
+    $('modeFree')?.addEventListener('click', () => {
+      document.body.classList.add('free-eim');
+      $('samplesList')?.classList.remove('open');
+    });
+    $('modePractice')?.addEventListener('click', () => document.body.classList.remove('free-eim'));
+    // FDAS and CCTV
+    const open = window.scrollToBasicSimulator;
+    window.scrollToBasicSimulator = function () {
+      $('sysLab').classList.remove('free-lab');
+      open.apply(this, arguments);
+    };
+    $('labModes')?.addEventListener('click', e => {
+      const mode = e.target.closest('button')?.dataset.mode;
+      if (mode) $('sysLab').classList.toggle('free-lab', mode === 'free');
+    }, true);
+  });
 })();

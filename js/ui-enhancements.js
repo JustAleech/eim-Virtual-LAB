@@ -373,15 +373,19 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
 /* --- script-block-16 --- */
 (()=>{
  const $=id=>document.getElementById(id);
- const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const asApp=matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches||navigator.standalone===true;
+ const remember=v=>{try{v?localStorage.setItem('eimInstalled','1'):localStorage.removeItem('eimInstalled');}catch(e){}};
+ let installed=asApp;
+ try{installed=installed||localStorage.getItem('eimInstalled')==='1';}catch(e){}
+ if(asApp&&!document.fullscreenElement)remember(true);
  document.documentElement.classList.toggle('installed',!!installed);
  // install button on the main page
  const bar=document.createElement('div');bar.id='installBar';
  bar.innerHTML='<button type="button" id="installBtn">⬇ Install app</button><p id="installHelp" aria-live="polite"></p>';
  document.querySelector('#welcomeScreen .welcome-footer').before(bar);
  let prompt=null;
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;});
- addEventListener('appinstalled',()=>{document.documentElement.classList.add('installed');});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;if(!asApp){remember(false);document.documentElement.classList.remove('installed');}});
+ addEventListener('appinstalled',()=>{remember(true);document.documentElement.classList.add('installed');});
  $('installBtn').onclick=async()=>{
   if(prompt){prompt.prompt();await prompt.userChoice;prompt=null;return;}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
