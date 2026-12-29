@@ -610,9 +610,15 @@ document.querySelector('#welcomeScreen .welcome-wrap').append(document.getElemen
   busy=true;$('fbSend').disabled=true;say('Sending…');
   try{
    const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'EIM Hub '+$('fbType').value,_captcha:'false',_honey:$('fbHoney').value,type:$('fbType').value,message:msg,from:$('fbName').value.trim()||'Anonymous',page:where})});
-   const d=await r.json();if(!r.ok||String(d.success)!=='true')throw 0;
+   const d=await r.json().catch(()=>({}));if(!r.ok||String(d.success)!=='true')throw new Error(d.message||('FormSubmit error '+r.status));
    $('fbMsg').value='';say('Sent. Thank you!');
-  }catch(e){say('Not sent. Check your internet connection and try again. Your message is still here.');}
+  }catch(e){
+   const why=!navigator.onLine?'You are offline.':e instanceof TypeError?'Could not reach FormSubmit. It may be blocked or down.':e.message;
+   say('Not sent. '+why+' Your message is still here. ');
+   const a=document.createElement('a');a.textContent='Send by email instead';a.style.color='inherit';
+   a.href='mailto:'+URL_.split('/').pop()+'?subject='+encodeURIComponent('EIM Hub '+$('fbType').value)+'&body='+encodeURIComponent(msg+'\n\nFrom: '+($('fbName').value.trim()||'Anonymous')+'\nPage: '+where);
+   $('fbStatus').append(a);
+  }
   busy=false;$('fbSend').disabled=false;
  };
 })();

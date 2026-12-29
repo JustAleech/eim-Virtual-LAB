@@ -587,11 +587,11 @@ ${M} #boardWrap{flex:1 1 0!important;width:auto!important;height:auto!important;
     if (wrap && window.ResizeObserver) new ResizeObserver(() => {
       clearTimeout(t);
       t = setTimeout(() => {
-        if (!document.body.classList.contains('v2-desktop-wide') || wrap.clientWidth < 100 || !components.length) return;
+        if (wrap.clientWidth < 100 || !components.length) return;
         // zoom so the whole circuit fills the board area
         const x = Math.min(...components.map(c => c.x)) - 60, y = Math.min(...components.map(c => c.y)) - 40;
         const X = Math.max(...components.map(c => c.x + c.w)) + 60, Y = Math.max(...components.map(c => c.y + c.h)) + 90;
-        boardZoom = Math.max(.4, Math.min(1.4, wrap.clientWidth / (X - x), wrap.clientHeight / (Y - y)));
+        boardZoom = Math.max(.32, Math.min(1.4, wrap.clientWidth / (X - x), wrap.clientHeight / (Y - y)));
         updateZoom();
         wrap.scrollLeft = Math.max(0, x * boardZoom);
         wrap.scrollTop = Math.max(0, y * boardZoom);
@@ -628,3 +628,38 @@ window.addEventListener('click', e => {
   const inLab = document.getElementById('sysLab')?.classList.contains('open');
   window.simLoading?.(inLab ? (window.currentLearningKey === 'cctv' ? 'cctv' : 'fire') : 'eim');
 }, true);
+
+/* Auto fit the menu and simulators; no highlighting in the installed app */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+#welcomeScreen{overflow-x:hidden!important}
+#welcomeScreen .welcome-wrap{box-sizing:border-box}
+@media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){
+  body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}
+  body input,body textarea{-webkit-user-select:text!important;user-select:text!important}
+}`;
+  document.head.appendChild(st);
+  let t;
+  addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (document.getElementById('sysLab')?.classList.contains('open'))
+        [...document.querySelectorAll('#labZoom button')].find(b => b.textContent.trim() === 'Fit')?.click();
+    }, 300);
+  });
+  // Scale the menu so the title, cards and "How to use" fit one screen (never below 72%)
+  function fitMenu() {
+    const screen = document.getElementById('welcomeScreen'), wrap = screen?.querySelector('.welcome-wrap');
+    const guide = wrap?.querySelector('#tutorial,.tutorial');
+    if (!guide || !screen.getClientRects().length) return;
+    wrap.style.zoom = 1;
+    const need = guide.getBoundingClientRect().bottom + scrollY + screen.scrollTop;
+    wrap.style.zoom = Math.max(.72, Math.min(1, innerHeight / need)).toFixed(3);
+  }
+  addEventListener('load', () => setTimeout(() => {
+    document.querySelectorAll('#welcomeScreen details[open]').forEach(d => d.open = false);
+    fitMenu();
+  }, 400));
+  addEventListener('resize', fitMenu);
+})();
