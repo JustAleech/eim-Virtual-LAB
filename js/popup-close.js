@@ -701,3 +701,18 @@ window.addEventListener('click', e => {
     }, 150);
   });
 })();
+
+/* Loading screen is fully solid */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = 'html body #simLoad.open{background:#07111f!important;opacity:1!important;backdrop-filter:none!important;z-index:2147483600!important}';
+  document.head.appendChild(st);
+})();
+
+/* The component rotate bar belongs to the EIM simulator only */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = ['body.app-hidden', 'body:has(#sysLab.open)', 'body:has(#meterSim.open)', 'body:has(#modeBox.open)', 'body:has(#simLoad.open)']
+    .map(s => s + ' #v2Inspector').join(',') + '{display:none!important}';
+  document.head.appendChild(st);
+})();
