@@ -1,10 +1,30 @@
 
-const CACHE_NAME = "eim-lab-v1";
+const CACHE_NAME = "eim-lab-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./welcome.html",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./css/animated-theme.css",
+  "./css/eim-v2.css",
+  "./css/fdas-cctv.css",
+  "./css/main.css",
+  "./css/media-assets.css",
+  "./css/multimeter.css",
+  "./css/popup-close.css",
+  "./js/animated-theme.js",
+  "./js/eim-simulator.js",
+  "./js/eim-v2-upgrades.js",
+  "./js/fdas-cctv-simulator.js",
+  "./js/learning-content.js",
+  "./js/multimeter-simulator.js",
+  "./js/popup-close.js",
+  "./js/ui-enhancements.js",
+  "./js/video-data.js",
+  "./assets/school-logo.webp"
 ];
 
 self.addEventListener("install", event => {
