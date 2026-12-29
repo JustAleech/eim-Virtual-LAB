@@ -663,3 +663,41 @@ window.addEventListener('click', e => {
   }, 400));
   addEventListener('resize', fitMenu);
 })();
+
+/* Loading screen: build log that follows the progress bar */
+(() => {
+  const STEPS = {
+    eim: ['Preparing workspace', 'Loading components (panel board, switches, lamps, outlets)', 'Preparing terminals and wire colours', 'Preparing rules logic (Line, Neutral, Ground)', 'Preparing circuit test engine'],
+    fire: ['Preparing workspace', 'Loading components (FACP, detectors, call point, sounders)', 'Preparing terminals and cables', 'Preparing rules logic (IDC, NAC, end-of-line)', 'Preparing alarm test engine'],
+    cctv: ['Preparing workspace', 'Loading components (cameras, PoE switch, NVR, monitor)', 'Preparing ports and cables', 'Preparing rules logic (power, network, HDMI)', 'Preparing recording and live view'],
+    meter: ['Preparing workspace', 'Loading components (meter, probes, panel board)', 'Preparing test points', 'Preparing rules logic (voltage, continuity, grounding)', 'Preparing readings']
+  };
+  addEventListener('load', () => {
+    const $ = id => document.getElementById(id), screen = $('simLoad');
+    if (!screen || !$('loadTip')) return;
+    const st = document.createElement('style');
+    st.textContent = '#buildLog{width:min(440px,90vw);margin:6px auto 0;padding:8px 12px;text-align:left;font:12px/1.5 ui-monospace,monospace;color:#cfe8ff;background:#020812;border:1px solid #24425f;border-radius:10px;box-sizing:border-box}#buildLog .ok{color:#4ade80}@media(max-height:500px){#buildLog{font-size:10px;line-height:1.35;padding:5px 10px}}';
+    document.head.appendChild(st);
+    const log = document.createElement('div');
+    log.id = 'buildLog';
+    log.setAttribute('aria-live', 'polite');
+    $('loadTip').after(log);
+    let last = '';
+    setInterval(() => {
+      if (!screen.classList.contains('open')) { last = ''; return; }
+      const name = $('loadName').textContent;
+      const key = /Multimeter/.test(name) ? 'meter' : /Fire/.test(name) ? 'fire' : /CCTV/.test(name) ? 'cctv' : 'eim';
+      const steps = STEPS[key], pct = parseInt($('loadPct').textContent, 10) || 0;
+      const step = 100 / steps.length, now = Math.min(steps.length - 1, Math.floor(pct / step));
+      const state = key + now + (pct >= 99);
+      if (state === last) return;
+      last = state;
+      log.replaceChildren(...steps.slice(0, now + 1).map((text, i) => {
+        const line = document.createElement('div'), done = i < now || pct >= 99;
+        line.className = done ? 'ok' : '';
+        line.textContent = (done ? '✔ ' : '▸ ') + text + (done ? '' : '...');
+        return line;
+      }));
+    }, 150);
+  });
+})();
