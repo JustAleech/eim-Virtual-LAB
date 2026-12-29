@@ -435,3 +435,69 @@
     }, 60);
   }, true);
 })();
+
+/* EIM layout: nothing covers the board, and components never overlap */
+(() => {
+  const $ = id => document.getElementById(id);
+  const st = document.createElement('style');
+  st.textContent = 'body.pop-up #simWireFab,body.pop-up #v2Inspector,body.pop-up :has(> #zoomLabel){visibility:hidden!important}';
+  document.head.appendChild(st);
+  const hit = (a, b) => a.width && b.width && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+  function layout() {
+    const up = ['hubFloatingToolsPanel', 'samplesList', 'samplePreview'].some(i => $(i)?.classList.contains('open')) || $('alert')?.classList.contains('show');
+    document.body.classList.toggle('pop-up', !!up);
+    const menu = $('menuBar'), bar = $('v2ActionBar'), wrap = $('boardWrap'), fab = $('simWireFab'), insp = $('v2Inspector');
+    if (!wrap || !wrap.getClientRects().length) return;
+    const portrait = innerHeight > innerWidth && innerWidth <= 900;
+    if (menu && bar) {
+      const old = parseFloat(bar.style.marginTop) || 0;
+      const m = menu.getBoundingClientRect(), r = bar.getBoundingClientRect();
+      const need = portrait && m.left < r.right && m.right > r.left ? Math.max(0, m.bottom + 6 - (r.top - old)) : 0;
+      if (Math.abs(need - old) > 1) bar.style.marginTop = need + 'px';
+    }
+    if (portrait && fab?.getClientRects().length) {
+      const h = Math.max(200, fab.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 8) + 'px';
+      if (wrap.style.height !== h) ['height', 'max-height', 'min-height'].forEach(p => wrap.style.setProperty(p, h, 'important'));
+      if (insp) Object.entries({ left: '8px', right: 'auto', top: wrap.getBoundingClientRect().bottom + 8 + 'px', bottom: 'auto', transform: 'none', 'max-width': fab.getBoundingClientRect().left - 90 + 'px', 'flex-wrap': 'wrap' })
+        .forEach(([p, v]) => insp.style.setProperty(p, v, 'important'));
+    } else ['height', 'max-height', 'min-height'].forEach(p => wrap.style.removeProperty(p));
+  }
+  setInterval(layout, 200);
+
+  // Tapping the board closes menus
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest?.('#boardWrap')) return;
+    $('hubFloatingToolsPanel')?.classList.remove('open');
+    $('samplesList')?.classList.remove('open');
+  }, true);
+
+  // Move a component to the nearest free spot
+  const box = (c, x = c.x, y = c.y) => ({ left: x - 25, right: x + c.w + 25, top: y - 20, bottom: y + c.h + (c.type === 'panel' ? 80 : 20) });
+  const size = b => ({ ...b, width: b.right - b.left });
+  function place(c) {
+    const others = components.filter(o => o !== c).map(o => size(box(o)));
+    const free = (x, y) => !others.some(o => hit(size(box(c, x, y)), o));
+    if (free(c.x, c.y)) return;
+    let best, dist = Infinity;
+    for (let x = 40; x <= 2360 - c.w; x += 20)
+      for (let y = 40; y <= 1500 - c.h; y += 20) {
+        const d = Math.hypot(x - c.x, y - c.y);
+        if (d < dist && free(x, y)) { best = [x, y]; dist = d; }
+      }
+    if (best) [c.x, c.y] = best;
+  }
+  const add = window.addComponent;
+  window.addComponent = function () {
+    const n = components.length;
+    add.apply(this, arguments);
+    components.slice(n).forEach(place);
+    render();
+  };
+  let before;
+  window.addEventListener('pointerdown', () => { before = new Map(components.map(c => [c, c.x + ',' + c.y])); }, true);
+  window.addEventListener('pointerup', () => setTimeout(() => {
+    const moved = components.filter(c => before?.has(c) && before.get(c) !== c.x + ',' + c.y);
+    if (moved.length) { moved.forEach(place); render(); }
+  }, 30), true);
+})();
