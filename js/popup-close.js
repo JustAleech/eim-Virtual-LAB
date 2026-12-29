@@ -324,3 +324,90 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* FDAS / CCTV fixes. Load this LAST, after ui-enhancements.js and popup-close.js */
+(() => {
+  'use strict';
+  const start = () => {
+    const $ = id => document.getElementById(id);
+    const lab = $('sysLab');
+    if (!lab || $('labModes')) return;
+
+    const css = document.createElement('style');
+    css.textContent = `
+/* closed popups stay closed, whatever older CSS says */
+#labTools:not(.open),#sMon:not(.open),#camWin:not(.open),#samplesList:not(.open),
+#samplePreview:not(.open),#v2Modal:not(.open),#labModes:not(.open){display:none!important}
+
+/* meter-style dock */
+#sysLab #labBar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  z-index:40;display:flex!important;gap:6px;margin:0!important;overflow-x:auto;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;
+  background:#17232e!important;border-top:3px solid #f2b705;box-sizing:border-box}
+#sysLab #labBar>button{flex:1 0 64px!important;position:static!important;min-height:52px;margin:0!important;padding:4px 6px!important;
+  font:700 12px/1.25 system-ui,sans-serif;color:#eef4f8!important;background:#2b3d4d!important;
+  border:1px solid #47627a!important;border-bottom:4px solid #0b1218!important;border-radius:10px!important;
+  touch-action:manipulation}
+#sysLab #labBar>button:active{transform:translateY(2px);border-bottom-width:2px!important}
+#sysLab #labBar>#sTest{background:#f2b705!important;color:#17232e!important}
+#sysLab #labBar>button:focus-visible{outline:3px solid #7dd3fc}
+
+/* panels open as sheets above the dock */
+#sysLab #labTools.open,#sysLab #sMon.open{display:block!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;
+  bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:560px;margin:0 auto!important;
+  height:auto!important;max-height:60vh!important;overflow-y:auto!important;z-index:45;transform:none!important}
+#sysLab #labTools.open{padding:0 10px 10px!important;background:#17232e!important;color:#eef4f8;border-radius:14px 14px 0 0}
+#labTools button{min-height:44px;margin:3px!important;touch-action:manipulation}
+#labTools .u-close-bar,#sMon .u-close-bar{position:sticky;top:0;z-index:2}
+.u-close-btn{min-width:44px;min-height:44px;touch-action:manipulation;cursor:pointer}
+#sysLab #labZoom{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+#sysLab{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+
+/* mode chooser */
+#labModes{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,14,20,.75)}
+#labModes>div{width:100%;max-width:360px;display:grid;gap:8px;padding:16px;background:#17232e;color:#eef4f8;border:2px solid #f2b705;border-radius:16px}
+#labModes button{min-height:56px;padding:8px 12px;text-align:left;font:700 15px system-ui,sans-serif;color:#eef4f8;background:#2b3d4d;border:1px solid #47627a;border-radius:10px}
+#labModes small{display:block;font-weight:400;opacity:.8}`;
+    document.head.appendChild(css);
+
+    const bar = $('labBar'), toolsBtn = $('labToolsBtn'), tools = $('labTools');
+    if (bar && toolsBtn) bar.prepend(toolsBtn);
+    const closeSheets = () => ['labTools', 'sMon'].forEach(id => $(id)?.classList.remove('open'));
+
+    // After picking a component or cable, close the sheet so the board is visible
+    tools?.addEventListener('click', e => {
+      if (e.target.closest('[data-add],[data-w]')) setTimeout(closeSheets, 0);
+    });
+
+    const box = document.createElement('div');
+    box.id = 'labModes';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Choose mode');
+    box.innerHTML = `<div><strong>Choose a mode</strong>
+<button type="button" data-mode="practice">Practice wiring<small>Components are placed. You connect the cables.</small></button>
+<button type="button" data-mode="free">Free wiring<small>Empty board. Add your own components.</small></button>
+<button type="button" data-mode="sample">Sample diagrams<small>Load a working system to study.</small></button>
+<button type="button" data-mode="">✕ Close</button></div>`;
+    lab.appendChild(box);
+    box.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('button');
+      if (!b && e.target !== box) return;
+      box.classList.remove('open');
+      if (b?.dataset.mode === 'free') window.labFree?.();
+      if (b?.dataset.mode === 'sample') $('sSample')?.click();
+    });
+
+    const openLab = window.scrollToBasicSimulator;
+    window.scrollToBasicSimulator = function () {
+      openLab.apply(this, arguments);
+      $('labSamples')?.remove();
+      closeSheets();
+      box.classList.add('open');
+    };
+    $('sBack')?.addEventListener('click', () => { box.classList.remove('open'); closeSheets(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('open'); });
+  };
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start);
+})();
