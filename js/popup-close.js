@@ -411,3 +411,27 @@
   if (document.readyState === 'complete') start();
   else addEventListener('load', start);
 })();
+
+/* Backup: any X / Close button always hides its popup */
+(() => {
+  const POPUPS = '#labTools,#sMon,#camWin,#labSamples,#labModes,#samplesList,#samplePreview,#alert,#v2Modal,#v2Inspector,#mModal,#mFindPane,#modeBox,#fbBox,#tutBox,#vidBox,#leaveBox,#landscapePrompt,#hubFloatingToolsPanel,main > aside,[role="dialog"]';
+  const style = document.createElement('style');
+  style.textContent = '[data-force-closed]{display:none!important}';
+  document.head.appendChild(style);
+  window.addEventListener('click', e => {
+    const b = e.target.closest?.('button,[role="button"],[class*="close"],[id*="Close"]');
+    if (!b) return;
+    const isClose = /^\s*[✕✖×❌]/.test(b.textContent) || /close/i.test(b.id + ' ' + b.getAttribute('class') + ' ' + b.getAttribute('aria-label'));
+    const pop = isClose && b.parentElement?.closest(POPUPS);
+    if (!pop) return;
+    setTimeout(() => {
+      pop.classList.remove('open', 'show', 'visible', 'mobile-panel-open');
+      if (!pop.getClientRects().length) return;
+      pop.setAttribute('data-force-closed', '');
+      setTimeout(() => new MutationObserver((m, o) => {
+        pop.removeAttribute('data-force-closed');
+        o.disconnect();
+      }).observe(pop, { attributes: true, attributeFilter: ['class', 'style'] }), 50);
+    }, 60);
+  }, true);
+})();
