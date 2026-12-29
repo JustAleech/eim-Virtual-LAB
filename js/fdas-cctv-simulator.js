@@ -75,7 +75,7 @@ function state(){
   if(pin[1]!==w.c)s.faults.push('Wrong cable: '+W[k][w.c][0]+' on '+D[k][d.t][0]+' terminal '+pin[0]+', which needs '+W[k][pin[1]][0]+'.');}));
  return s;
 }
-function draw(){
+function draw(){$('sysLab').dataset.alarm=k==='fire'?(dev.find(d=>d.id===alarm)||{}).t||'':'';
  const b=$('sBoard'),s=state();b.style.zoom=zoom;
  b.innerHTML='<svg></svg>';
  dev.forEach(d=>{const e=document.createElement('div');e.className='s-dev';e.dataset.id=d.id;e.dataset.type=d.t;e.style.left=d.x+'px';e.style.top=d.y+'px';

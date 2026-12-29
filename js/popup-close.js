@@ -734,3 +734,33 @@ addEventListener('load', () => {
   let t;
   addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 350); });
 });
+
+/* FDAS scene: smoke for a smoke alarm, fire for a heat alarm */
+addEventListener('load', () => {
+  const lab = document.getElementById('sysLab');
+  if (!lab) return;
+  const st = document.createElement('style');
+  st.textContent = `
+#fxScene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5;display:none}
+#sysLab[data-alarm="smoke"] #fxScene,#sysLab[data-alarm="heat"] #fxScene{display:block}
+#fxScene i{position:absolute;display:block;will-change:transform,opacity}
+#sysLab[data-alarm="smoke"] #fxScene{background:rgba(70,78,88,.22)}
+#sysLab[data-alarm="smoke"] #fxScene i{width:34vmax;height:34vmax;bottom:-20vmax;border-radius:50%;background:radial-gradient(circle,rgba(95,102,112,.6),rgba(95,102,112,0) 68%);animation:fxSmoke 7s linear infinite}
+#sysLab[data-alarm="heat"] #fxScene{background:linear-gradient(to top,rgba(255,70,0,.55),rgba(255,120,0,.18) 40%,rgba(120,0,0,.12));animation:fxGlow .5s ease-in-out infinite alternate}
+#sysLab[data-alarm="heat"] #fxScene i{width:11vmax;height:22vmax;bottom:-8vmax;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,rgba(255,235,120,.9),rgba(255,120,0,.65) 40%,rgba(220,20,0,0) 70%);transform-origin:50% 100%;animation:fxFlame .7s ease-in-out infinite alternate}
+@keyframes fxSmoke{from{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:1}to{transform:translate(8vw,-105vh) scale(1.7);opacity:0}}
+@keyframes fxFlame{from{transform:scale(.9,.75) skewX(-6deg);opacity:.75}to{transform:scale(1.05,1.2) skewX(6deg);opacity:1}}
+@keyframes fxGlow{from{opacity:.85}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#fxScene,#fxScene i{animation:none!important}#sysLab[data-alarm="smoke"] #fxScene i{transform:translateY(-35vh);opacity:.7}}`;
+  document.head.appendChild(st);
+  const scene = document.createElement('div');
+  scene.id = 'fxScene';
+  scene.setAttribute('aria-hidden', 'true');
+  for (let n = 0; n < 14; n++) {
+    const puff = document.createElement('i');
+    puff.style.left = (n * 7.5 - 6) + '%';
+    puff.style.animationDelay = -((n * 5) % 14) / 2 + 's';
+    scene.appendChild(puff);
+  }
+  lab.appendChild(scene);
+});
