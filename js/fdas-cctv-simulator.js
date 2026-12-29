@@ -130,13 +130,21 @@ function sound(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext
 setInterval(()=>{if(!$('sysLab').classList.contains('open'))return;tick++;
  if(k==='cctv'){cache=state();video(cache);return;}
  // temporal-three horn pattern
- if(alarm&&!silenced&&ctx&&tick%5===0&&[0,2,4].includes((tick/5)%8)){const s=fire();if(s.power&&dev.some(d=>d.t==='horn'&&s.on.has(d.id))){const o=ctx.createOscillator(),v=ctx.createGain();o.type='square';o.frequency.value=950;v.gain.value=.15;o.connect(v);v.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.45);}}},100);
+ if(alarm&&!silenced&&ctx&&tick%10===0){const s=fire();if(s.power&&dev.some(d=>d.t==='horn'&&s.on.has(d.id)))horn(ctx.currentTime,.85);}},100);
 const say=m=>$('sOut').textContent=m;
 let wasOk=false,buzz=[];
 function stopBuzz(){buzz.forEach(o=>{try{o.stop()}catch(e){}});buzz=[];}
-function buzzer(){ // two rounds of the three-pulse fire alarm pattern
- sound();if(!ctx)return;stopBuzz();const t=ctx.currentTime;
- [0,1,2,4,5,6].forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=950;g.gain.value=.2;o.connect(g);g.connect(ctx.destination);o.start(t+n);o.stop(t+n+.5);buzz.push(o);});}
+// Electromechanical alarm buzzer: two rough, detuned low tones chopped 50 times a second
+function horn(at,len){
+ const out=ctx.createGain(),chop=ctx.createOscillator(),depth=ctx.createGain(),am=ctx.createGain();
+ out.gain.setValueAtTime(0,at);out.gain.linearRampToValueAtTime(.22,at+.02);out.gain.setValueAtTime(.22,at+len-.04);out.gain.linearRampToValueAtTime(0,at+len);
+ chop.type='square';chop.frequency.value=50;depth.gain.value=.45;am.gain.value=.55;chop.connect(depth);depth.connect(am.gain);
+ am.connect(out);out.connect(ctx.destination);
+ [['sawtooth',430],['square',457]].forEach(([type,f])=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.connect(am);o.start(at);o.stop(at+len);buzz.push(o);});
+ chop.start(at);chop.stop(at+len);buzz.push(chop);
+}
+function buzzer(){ // two long buzzes when the wiring is correct
+ sound();if(!ctx)return;stopBuzz();const t=ctx.currentTime;horn(t,1.2);horn(t+1.6,1.2);}
 function defaults(){SAMPLE[k][0].split(' ').forEach((x,i)=>add(x,20+(i%5)*220,20+Math.floor(i/5)*330));}
 function reset(bare){stopBuzz();wasOk=false;dev=[];wires=[];seq=1;start=sel=alarm=null;acOff=night=false;pan={};say(!bare?'Components are ready. Pick a cable, then tap two terminals.'+(k==='fire'?' The buzzer sounds when all connections are correct.':' Tap Live view to watch the cameras.'):'Add components, pick a cable, then tap two terminals. One cable per terminal, except power outputs.');draw();if(!bare)defaults();}
 const MORE={
