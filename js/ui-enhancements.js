@@ -585,8 +585,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
   tick();timer=setInterval(tick,100);
  }
  window.simLoading=load;
- const launch=window.launchEIMLab;window.launchEIMLab=function(){launch.apply(this,arguments);load('eim');};
- const open=window.scrollToBasicSimulator;window.scrollToBasicSimulator=function(){open.apply(this,arguments);load(window.currentLearningKey==='cctv'?'cctv':'fire');};
+ // EIM, FDAS and CCTV start loading only after a mode is chosen (see popup-close.js)
 })();
 
 /* --- script-block-31 --- */

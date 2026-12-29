@@ -599,3 +599,32 @@ ${M} #boardWrap{flex:1 1 0!important;width:auto!important;height:auto!important;
     }).observe(wrap);
   });
 })();
+
+/* Choose mode: solid background, and Close goes back to the menu */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = '#modeBox.open{background:#07111f!important;backdrop-filter:none!important}#modeBox.open > *,#modeBox.open .u-close-bar{opacity:1!important}#modeBox.open > div{background:#0f2138!important}';
+  document.head.appendChild(st);
+  window.addEventListener('click', e => {
+    const box = document.getElementById('modeBox');
+    if (!box || !(e.target === box || e.target.closest?.('#modeBox .u-close-btn'))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    box.classList.remove('open');
+    const lab = document.getElementById('sysLab');
+    if (lab?.classList.contains('open')) document.getElementById('sBack').onclick?.();
+    window.showWelcome?.();
+  }, true);
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !document.getElementById('modeBox')?.classList.contains('open')) return;
+    e.stopImmediatePropagation();
+    document.querySelector('#modeBox .u-close-btn')?.click();
+  }, true);
+})();
+
+/* Loading starts only after a mode is selected */
+window.addEventListener('click', e => {
+  if (!e.target.closest?.('#modePractice,#modeFree')) return;
+  const inLab = document.getElementById('sysLab')?.classList.contains('open');
+  window.simLoading?.(inLab ? (window.currentLearningKey === 'cctv' ? 'cctv' : 'fire') : 'eim');
+}, true);
