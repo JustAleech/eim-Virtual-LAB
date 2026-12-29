@@ -716,3 +716,21 @@ window.addEventListener('click', e => {
     .map(s => s + ' #v2Inspector').join(',') + '{display:none!important}';
   document.head.appendChild(st);
 })();
+
+/* Widescreen: FDAS and CCTV boards scale to fill the screen */
+addEventListener('load', () => {
+  const fit = () => {
+    if (document.getElementById('sysLab')?.classList.contains('open')) window.fitLabAll?.();
+  };
+  const open = window.scrollToBasicSimulator;
+  window.scrollToBasicSimulator = function () {
+    open.apply(this, arguments);
+    setTimeout(fit, 350);
+  };
+  // refit after choosing a mode, loading a sample or resizing the window
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('#modePractice,#modeFree,#labSamples button')) setTimeout(fit, 250);
+  }, true);
+  let t;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 350); });
+});

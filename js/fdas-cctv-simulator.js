@@ -189,5 +189,5 @@ window.scrollToBasicSimulator=()=>open(window.currentLearningKey);
 window.labFree=()=>reset(true);
 window.fitLabAll=()=>{const v=$('sView'),all=[...document.querySelectorAll('#sBoard .s-dev')];if(!v.clientWidth||!all.length)return;
  const X=Math.max(...all.map(e=>e.offsetLeft+e.offsetWidth))+16,Y=Math.max(...all.map(e=>e.offsetTop+e.offsetHeight))+16;
- zoom=Math.max(.45,Math.min(1,v.clientWidth/X,v.clientHeight/Y));draw();v.scrollLeft=v.scrollTop=0;};
+ zoom=Math.max(.45,Math.min(2.2,v.clientWidth/X,v.clientHeight/Y));draw();v.scrollLeft=v.scrollTop=0;};
 })();
