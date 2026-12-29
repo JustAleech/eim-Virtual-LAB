@@ -67,7 +67,14 @@ function cctv(){
  if(!s.view)f.push('No live view: connect NVR HDMI to a powered monitor.');
  if(!s.rec)f.push('Not recording: connect a hard drive to NVR SATA.');
  return s;}
-const state=()=>k==='fire'?fire():cctv();
+// Strict check: the cable must match both terminals it touches
+function state(){
+ const s=k==='fire'?fire():cctv();
+ wires.forEach(w=>[w.a,w.b].forEach(a=>{const[id,p]=a.split(':'),d=dev.find(x=>x.id==id);if(!d)return;
+  const pin=D[k][d.t][1][p];
+  if(pin[1]!==w.c)s.faults.push('Wrong cable: '+W[k][w.c][0]+' on '+D[k][d.t][0]+' terminal '+pin[0]+', which needs '+W[k][pin[1]][0]+'.');}));
+ return s;
+}
 function draw(){
  const b=$('sBoard'),s=state();b.style.zoom=zoom;
  b.innerHTML='<svg></svg>';
@@ -156,10 +163,10 @@ $('sysLab').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  if(t.dataset.add)add(t.dataset.add);
  else if(t.dataset.w){wire=t.dataset.w;start=null;document.querySelectorAll('#sWire .w').forEach(x=>x.classList.toggle('on',x===t));draw();}
  else if(t.dataset.p){const a=t.dataset.p;sel=null;
-  if(t.dataset.t!==wire){say('Wrong cable: this terminal needs '+W[k][t.dataset.t][0]+'.');return;}
+  if(!$('sysLab').classList.contains('free-lab')&&t.dataset.t!==wire){say('Wrong cable: this terminal needs '+W[k][t.dataset.t][0]+'.');return;}
   if(wires.some(w=>w.a===a||w.b===a)&&!multi(dev.find(d=>d.id==a.split(':')[0]))){wires=wires.filter(w=>w.a!==a&&w.b!==a);start=null;say('Cable removed from that terminal.');}
   else if(!start){start=a;bends=[];say('Tap the board to add corners, then tap the second terminal.');}
-  else{if(start.split(':')[0]!==a.split(':')[0]&&$('sBoard').querySelector('[data-p="'+start+'"]').dataset.t===wire){wires.push(bends.length?{a:start,b:a,c:wire,bends}:{a:start,b:a,c:wire});bends=[];say('Connected.');}else say('Connect two different devices with the same cable type.');start=null;}
+  else{if(start.split(':')[0]!==a.split(':')[0]&&($('sysLab').classList.contains('free-lab')||$('sBoard').querySelector('[data-p="'+start+'"]').dataset.t===wire)){wires.push(bends.length?{a:start,b:a,c:wire,bends}:{a:start,b:a,c:wire});bends=[];say('Connected.');}else say('Connect two different devices with the same cable type.');start=null;}
   draw();}});
 $('sBoard').addEventListener('click',e=>{if(start){if(!e.target.closest('.s-dev')){const q=$('sBoard').getBoundingClientRect();bends.push([Math.round((e.clientX-q.left)/zoom/10)*10,Math.round((e.clientY-q.top)/zoom/10)*10]);corners();}return;}
 const i=e.target.getAttribute&&e.target.getAttribute('data-w');if(i!==null&&e.target.tagName==='path'){wires.splice(+i,1);draw();}});

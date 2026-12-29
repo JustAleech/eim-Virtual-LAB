@@ -995,20 +995,20 @@ function completeWire(id,i){
  const roleA=terminalRole(a,wireStart.pin);
  const roleB=terminalRole(b,i);
 
- if(roleA&&roleB&&roleA!==roleB){
+ if(!document.body.classList.contains('free-eim')&&roleA&&roleB&&roleA!==roleB){
   alert('Terminal mismatch: '+label(a,wireStart.pin)+' is '+roleA+
         ', while '+label(b,i)+' is '+roleB+'. Choose the correct wire color and terminals.');
   log('Incompatible terminal connection rejected: '+roleA+' to '+roleB+'.');
   wireStart=null;previewPoint=null;render();return;
  }
 
- if(roleA&&roleA!==wireColor){
+ if(!document.body.classList.contains('free-eim')&&roleA&&roleA!==wireColor){
   alert('Wire color mismatch. '+label(a,wireStart.pin)+' must use '+roleA+' wiring.');
   log('Incorrect wire color rejected at '+label(a,wireStart.pin)+'.');
   wireStart=null;previewPoint=null;render();return;
  }
 
- if(roleB&&roleB!==wireColor){
+ if(!document.body.classList.contains('free-eim')&&roleB&&roleB!==wireColor){
   alert('Wire color mismatch. '+label(b,i)+' must use '+roleB+' wiring.');
   log('Incorrect wire color rejected at '+label(b,i)+'.');
   wireStart=null;previewPoint=null;render();return;
@@ -1704,6 +1704,15 @@ function checkSwitchTerminalFaults(faults){
 /* ==========================================================
    MAIN CIRCUIT TEST
    ========================================================== */
+// Strict check: each wire colour must match both terminals it touches
+function checkWireRoles(faults){
+ const names={L:'Line',N:'Neutral',G:'Ground'};
+ wires.forEach(w=>[[w.a,w.ap],[w.b,w.bp]].forEach(([id,pin])=>{
+  const c=components.find(x=>x.id===id);if(!c)return;
+  const role=terminalRole(c,pin);
+  if(role&&role!==w.color)faults.push('WRONG WIRE: '+names[w.color]+' wire on '+c.id+' terminal '+label(c,pin)+', which is a '+names[role]+' terminal.');
+ }));
+}
 function runTest(){
  let faults=[],warnings=[];
  let info=checkSupply(faults,warnings);
@@ -1719,6 +1728,7 @@ function runTest(){
  }
 
  testShorts(faults);
+ checkWireRoles(faults);
  faults=[...new Set(faults)];
  warnings=[...new Set(warnings)];
 
