@@ -548,3 +548,18 @@
     }, true);
   });
 })();
+
+/* Components & Layout: compact text and buttons, and the panel scrolls */
+(() => {
+  const P = 'html body:not(.app-hidden) > main > aside';
+  const st = document.createElement('style');
+  st.textContent = `
+${P}{overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;padding:8px!important}
+${P}:not(.right) .palette{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important;gap:5px!important}
+${P}:not(.right) .palette button{min-height:44px!important;padding:3px 4px!important;font-size:11px!important;line-height:1.15!important;border-radius:10px!important}
+${P}:not(.right) .palette button strong{display:block;font-size:14px!important;line-height:1.1!important}
+${P}:not(.right) summary{font-size:12px!important;padding:4px 0!important}
+${P}:not(.right) details>button{min-height:40px!important;padding:4px 8px!important;font-size:12px!important;margin:0 0 5px!important}
+${P}:not(.right) .small{font-size:11px!important}`;
+  document.head.appendChild(st);
+})();
