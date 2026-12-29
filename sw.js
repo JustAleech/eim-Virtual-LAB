@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "eim-lab-v9";
+const CACHE_NAME = "eim-lab-v11";
 
 const FILES_TO_CACHE = [
   "./",
