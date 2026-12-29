@@ -49,18 +49,54 @@
     const style = document.createElement('style');
     style.id = 'eim-v2-styles';
     style.textContent = `
+      /* Unified 3-Simulator Toolbar (matches Multimeter Simulator bar) */
+      .sim-unified-bar,
       .eim-v2-bar {
-        position: relative;
-        z-index: 30;
+        position: sticky;
+        top: 0;
+        z-index: 90;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
+        gap: 8px;
         padding: 8px 12px;
-        background: #0f172a;
+        background: rgba(15, 23, 42, 0.96);
+        backdrop-filter: blur(8px);
         color: #f8fafc;
         border-bottom: 1px solid rgba(148, 163, 184, 0.25);
         box-sizing: border-box;
+      }
+      .sim-switch-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(2, 6, 23, 0.65);
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+      }
+      .sim-tab-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sim-tab-btn:hover {
+        background: rgba(51, 65, 85, 0.7);
+        color: #f8fafc;
+      }
+      .sim-tab-btn.is-active {
+        background: #0284c7;
+        color: #ffffff;
       }
       .eim-v2-bar-group {
         display: flex;
@@ -265,22 +301,40 @@
     });
   }
 
+  function setActiveSimTab(sim) {
+    document.querySelectorAll('.sim-tab-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.sim === sim);
+    });
+  }
+
+  function switchSimulator(sim) {
+    closeAllPopups();
+    setActiveSimTab(sim);
+
+    if (sim === 'fdas') {
+      window.openFDAS?.();
+    } else if (sim === 'cctv') {
+      window.openCCTV?.();
+    } else {
+      window.sysLab?.close?.();
+    }
+  }
+
   function ensureToolbar() {
     if (document.getElementById('eimV2Bar')) return;
     const bar = document.createElement('div');
     bar.id = 'eimV2Bar';
-    bar.className = 'eim-v2-bar';
+    bar.className = 'eim-v2-bar sim-unified-bar';
 
-    const toggleMenuBtn = document.createElement('button');
-    toggleMenuBtn.type = 'button';
-    toggleMenuBtn.className = 'eim-v2-btn';
-    toggleMenuBtn.textContent = 'Hide Menu';
-    toggleMenuBtn.addEventListener('click', () => {
-      v2State.menuHidden = !v2State.menuHidden;
-      bar.classList.toggle('is-hidden', v2State.menuHidden);
-      toggleMenuBtn.textContent = v2State.menuHidden ? 'Show Menu' : 'Hide Menu';
-      if (v2State.menuHidden) closeAllPopups();
-    });
+    const tabs = document.createElement('div');
+    tabs.className = 'sim-switch-tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Simulators');
+    tabs.innerHTML = `
+      <button type="button" class="sim-tab-btn is-active" data-sim="eim" role="tab">⚡ EIM Lab</button>
+      <button type="button" class="sim-tab-btn" data-sim="fdas" role="tab">🔥 FDAS</button>
+      <button type="button" class="sim-tab-btn" data-sim="cctv" role="tab">📹 CCTV</button>
+    `;
 
     const group = document.createElement('div');
     group.className = 'eim-v2-bar-group';
@@ -294,7 +348,22 @@
       <button type="button" class="eim-v2-btn" data-v2-action="modeChooser">Mode Menu</button>
     `;
 
-    bar.append(toggleMenuBtn, group);
+    const toggleMenuBtn = document.createElement('button');
+    toggleMenuBtn.type = 'button';
+    toggleMenuBtn.className = 'eim-v2-btn';
+    toggleMenuBtn.textContent = 'Hide Menu';
+    toggleMenuBtn.addEventListener('click', () => {
+      v2State.menuHidden = !v2State.menuHidden;
+      bar.classList.toggle('is-hidden', v2State.menuHidden);
+      toggleMenuBtn.textContent = v2State.menuHidden ? 'Show Menu' : 'Hide Menu';
+      if (v2State.menuHidden) closeAllPopups();
+    });
+
+    const rightWrap = document.createElement('div');
+    rightWrap.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+    rightWrap.append(group, toggleMenuBtn);
+
+    bar.append(tabs, rightWrap);
 
     const anchor = getBoard() || document.body.firstElementChild;
     if (anchor && anchor.parentNode) {
@@ -306,6 +375,11 @@
 
   function bindEvents() {
     document.addEventListener('click', (e) => {
+      const simBtn = e.target.closest('.sim-tab-btn[data-sim]');
+      if (simBtn) {
+        switchSimulator(simBtn.dataset.sim);
+        return;
+      }
       if (e.target.closest('[data-close-popup]')) {
         closeAllPopups();
         return;
@@ -354,7 +428,9 @@
     togglePopup,
     pushHistory,
     scheduleRender,
-    playBeep
+    playBeep,
+    switchSimulator,
+    setActiveSimTab
   };
 
   injectStyles();

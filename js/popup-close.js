@@ -1,14 +1,14 @@
 /* ==========================================================
-   UNIVERSAL POPUP CLOSE CONTROLLER (REVISED v3)
-   - Fixes reopen guards for #modeBox, #labTools, #sMon, #sysLab
-   - Restores startup Practice / Free Wiring mode chooser
-   - Avoids duplicate close bars inside #sysLab tool panels
+   UNIVERSAL POPUP CLOSE CONTROLLER (REVISED v4)
+   - Clears reopen guards for #modeBox, #sysLab, #labTools, #sMon
+   - Hooks existing FDAS / CCTV buttons directly to sysLab
+   - Startup Practice / Free Wiring mode chooser
    ========================================================== */
 (() => {
   'use strict';
 
-  if (window.__POPUP_CLOSE_V3_INSTALLED__) return;
-  window.__POPUP_CLOSE_V3_INSTALLED__ = true;
+  if (window.__POPUP_CLOSE_V4_INSTALLED__) return;
+  window.__POPUP_CLOSE_V4_INSTALLED__ = true;
 
   const OPEN_CLASSES = ['open', 'show', 'visible', 'active', 'mobile-panel-open'];
   let decorating = false;
@@ -98,9 +98,6 @@
     forceHideElement(sl);
     const btn = document.getElementById('samplesBtn');
     if (btn) btn.setAttribute('aria-expanded', 'false');
-    if (btn?.getAttribute('aria-expanded') === 'true') {
-      safeCall('toggleSamplesMenu', false);
-    }
   }
 
   function closeSamplePreview() {
@@ -111,12 +108,6 @@
   function closeAlertModal() {
     forceHideElement(document.getElementById('alert'));
     safeCall('closeAlert');
-  }
-
-  function closeAsidePanel(aside) {
-    if (!aside) return;
-    forceHideElement(aside);
-    safeCall('syncDockPanelButtons');
   }
 
   function closeToolsPanel() {
@@ -251,16 +242,24 @@
       return;
     }
 
-    // Re-enable display when an explicit opener is clicked
-    const opener = t.closest('[data-open], [aria-controls], #samplesBtn, #hubFloatingToolsButton, [data-fdas-open]');
+    // Intercept any FDAS / CCTV opener button so it always opens cleanly
+    const opener = t.closest('[data-open], [aria-controls], #samplesBtn, #hubFloatingToolsButton, [data-fdas-open], [data-cctv-open], #btnFDAS, #btnCCTV, #fdasBtn, #cctvBtn');
     if (opener) {
+      const id = opener.id || '';
+      if (opener.hasAttribute('data-fdas-open') || /fdas/i.test(id)) {
+        e.preventDefault();
+        window.openFDAS?.();
+        return;
+      }
+      if (opener.hasAttribute('data-cctv-open') || /cctv/i.test(id)) {
+        e.preventDefault();
+        window.openCCTV?.();
+        return;
+      }
       const targetId = opener.getAttribute('data-open') || opener.getAttribute('aria-controls');
       if (targetId) clearHideGuard(document.getElementById(targetId));
       if (opener.id === 'samplesBtn') clearHideGuard(document.getElementById('samplesList'));
       if (opener.id === 'hubFloatingToolsButton') clearHideGuard(document.getElementById('hubFloatingToolsPanel'));
-      if (opener.hasAttribute('data-fdas-open')) {
-        window.sysLab?.open();
-      }
     }
   }, true);
 

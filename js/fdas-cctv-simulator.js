@@ -4,18 +4,23 @@
   window.__FDAS_CCTV_LAB_LOADED__ = true;
 
   const DEVICES = [
-    { id: 'FACP', name: 'Fire Alarm Control Panel', terminals: ['NAC+', 'NAC-', 'SLC+', 'SLC-'] },
-    { id: 'SMOKE1', name: 'Addressable Smoke Detector', terminals: ['SLC+', 'SLC-'] },
-    { id: 'HORN1', name: 'Horn / Strobe (T3)', terminals: ['NAC+', 'NAC-'] },
-    { id: 'CAM1', name: 'PoE IP Camera', terminals: ['POE+', 'POE-'] },
-    { id: 'NVR1', name: 'NVR / Switch', terminals: ['POE+', 'POE-'] }
+    { id: 'FACP', group: 'fdas', name: 'Fire Alarm Control Panel', terminals: ['NAC+', 'NAC-', 'SLC+', 'SLC-'] },
+    { id: 'SMOKE1', group: 'fdas', name: 'Addressable Smoke Detector', terminals: ['SLC+', 'SLC-'] },
+    { id: 'HEAT1', group: 'fdas', name: 'Heat Detector', terminals: ['SLC+', 'SLC-'] },
+    { id: 'MCP1', group: 'fdas', name: 'Manual Call Point', terminals: ['SLC+', 'SLC-'] },
+    { id: 'HORN1', group: 'fdas', name: 'Horn / Strobe (T3)', terminals: ['NAC+', 'NAC-'] },
+    { id: 'NVR1', group: 'cctv', name: 'NVR / PoE Switch', terminals: ['POE+', 'POE-', 'LAN'] },
+    { id: 'CAM1', group: 'cctv', name: 'Dome IP Camera', terminals: ['POE+', 'POE-'] },
+    { id: 'CAM2', group: 'cctv', name: 'Bullet IP Camera', terminals: ['POE+', 'POE-'] },
+    { id: 'MON1', group: 'cctv', name: 'CCTV Monitor', terminals: ['HDMI'] }
   ];
 
   const labState = {
+    mode: 'fdas',
     timerId: null,
     audioCtx: null,
-    selectedDevice: DEVICES[0].id,
-    selectedTerminal: DEVICES[0].terminals[0],
+    selectedDevice: 'FACP',
+    selectedTerminal: 'SLC+',
     connections: [],
     prevOverflow: ''
   };
@@ -65,6 +70,10 @@
     return false;
   }
 
+  function getModeDevices() {
+    return DEVICES.filter((d) => d.group === labState.mode);
+  }
+
   function drawPreview() {
     const canvas = document.getElementById('sysCctvCanvas');
     if (!canvas) return;
@@ -74,16 +83,22 @@
     ctx.fillStyle = '#020617';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw device nodes
-    const positions = {
-      FACP: [80, 60],
+    const fdasPos = {
+      FACP: [90, 120],
       SMOKE1: [240, 60],
-      HORN1: [400, 60],
-      NVR1: [160, 180],
-      CAM1: [420, 180]
+      HEAT1: [240, 180],
+      MCP1: [400, 60],
+      HORN1: [520, 120]
     };
+    const cctvPos = {
+      NVR1: [110, 120],
+      CAM1: [320, 65],
+      CAM2: [320, 175],
+      MON1: [520, 120]
+    };
+    const positions = labState.mode === 'cctv' ? cctvPos : fdasPos;
 
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = labState.mode === 'cctv' ? '#22c55e' : '#38bdf8';
     ctx.lineWidth = 2;
     labState.connections.forEach(([a, b]) => {
       const pa = positions[a.split(':')[0]];
@@ -101,12 +116,16 @@
       ctx.strokeStyle = active ? '#7dd3fc' : '#64748b';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(x - 42, y - 22, 84, 44, 8);
+      if (ctx.roundRect) {
+        ctx.roundRect(x - 48, y - 22, 96, 44, 8);
+      } else {
+        ctx.rect(x - 48, y - 22, 96, 44);
+      }
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '12px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(id, x, y);
@@ -114,21 +133,42 @@
   }
 
   function renderPalette() {
+    const modeTitle = document.getElementById('sysLabTitle');
+    if (modeTitle) {
+      modeTitle.textContent = labState.mode === 'cctv' ? '📹 CCTV Wiring Simulator' : '🔥 FDAS Wiring Simulator';
+    }
+
+    document.querySelectorAll('[data-sys-mode]').forEach((btn) => {
+      const active = btn.dataset.sysMode === labState.mode;
+      btn.style.background = active ? '#0284c7' : '#1e293b';
+      btn.style.borderColor = active ? '#38bdf8' : '#475569';
+    });
+
+    const toneBtn = document.getElementById('sysLabToneBtn');
+    if (toneBtn) toneBtn.style.display = labState.mode === 'fdas' ? 'inline-block' : 'none';
+
+    const list = getModeDevices();
+    if (!list.some((d) => d.id === labState.selectedDevice)) {
+      labState.selectedDevice = list[0].id;
+      labState.selectedTerminal = list[0].terminals[0];
+    }
+
     const toolsEl = document.getElementById('labTools');
     const monEl = document.getElementById('sMon');
     if (toolsEl) {
-      toolsEl.innerHTML = DEVICES.map((d) => {
-        const active = d.id === labState.selectedDevice ? 'style="border-color:#38bdf8;background:#0369a1;color:#fff"' : '';
-        return `<button type="button" data-fdas-dev="${d.id}" ${active} style="margin:3px;padding:6px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;">${d.name}</button>`;
+      toolsEl.innerHTML = list.map((d) => {
+        const active = d.id === labState.selectedDevice;
+        return `<button type="button" data-fdas-dev="${d.id}" style="margin:3px;padding:6px 10px;border-radius:6px;border:1px solid ${active ? '#38bdf8' : '#475569'};background:${active ? '#0369a1' : '#1e293b'};color:#f8fafc;cursor:pointer;">${d.name}</button>`;
       }).join('');
     }
     if (monEl) {
-      const dev = DEVICES.find((d) => d.id === labState.selectedDevice) || DEVICES[0];
+      const dev = list.find((d) => d.id === labState.selectedDevice) || list[0];
+      const hubTarget = labState.mode === 'cctv' ? 'NVR1:POE+' : 'FACP:SLC+';
       monEl.innerHTML = `
-        <div style="font-size:13px;color:#e2e8f0;">
+        <div style="font-size:13px;color:#e2e8f0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:10px;">
           <div><strong>Selected:</strong> ${dev.name} (${dev.id})</div>
           <div style="margin-top:6px;">Terminals: ${dev.terminals.map((t) => `<button type="button" data-fdas-term="${t}" style="margin:2px;padding:4px 8px;border-radius:5px;border:1px solid #64748b;background:${labState.selectedTerminal === t ? '#0f766e' : '#0f172a'};color:#fff;cursor:pointer;">${t}</button>`).join('')}</div>
-          <div style="margin-top:8px;"><button type="button" id="sysLabConnectBtn" style="padding:5px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0284c7;color:#fff;cursor:pointer;">Link to FACP:SLC+</button></div>
+          <div style="margin-top:8px;"><button type="button" id="sysLabConnectBtn" style="padding:6px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0284c7;color:#fff;cursor:pointer;">Connect to ${hubTarget}</button></div>
         </div>
       `;
     }
@@ -149,26 +189,33 @@
       position: fixed;
       inset: 0;
       z-index: 1600;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       padding: 16px;
       overflow: auto;
       box-sizing: border-box;
     `;
     modal.innerHTML = `
-      <div style="max-width:980px;margin:0 auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:16px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
-          <strong>FDAS & CCTV Wiring Lab</strong>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="sysLabToneBtn">Test T3 Horn</button>
-            <button type="button" id="sysLabClearBtn">Clear Links</button>
-            <button type="button" id="sysLabExportBtn">Export JSON</button>
-            <button type="button" id="sysLabCloseBtn" aria-label="Close FDAS & CCTV Lab">✕ Close</button>
+      <div style="max-width:980px;margin:0 auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.35);border-radius:12px;overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#020617;border-bottom:1px solid rgba(148,163,184,0.25);flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong id="sysLabTitle" style="margin-right:8px;font-size:14px;">🔥 FDAS Wiring Simulator</strong>
+            <button type="button" data-sys-mode="eim" style="padding:5px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">⚡ EIM Lab</button>
+            <button type="button" data-sys-mode="fdas" style="padding:5px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0284c7;color:#f8fafc;cursor:pointer;font-size:12px;">🔥 FDAS</button>
+            <button type="button" data-sys-mode="cctv" style="padding:5px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">📹 CCTV</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="sysLabToneBtn" style="padding:5px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">Test T3 Horn</button>
+            <button type="button" id="sysLabClearBtn" style="padding:5px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">Clear Links</button>
+            <button type="button" id="sysLabExportBtn" style="padding:5px 10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">Export JSON</button>
+            <button type="button" id="sysLabCloseBtn" aria-label="Close Simulator" style="padding:5px 10px;border-radius:6px;border:1px solid #ef4444;background:#7f1d1d;color:#fff;cursor:pointer;font-size:12px;">✕ Close</button>
           </div>
         </div>
-        <div id="labTools" class="open" style="margin-bottom:10px;"></div>
-        <div id="sMon" class="open" style="margin-bottom:12px;"></div>
-        <canvas id="sysCctvCanvas" width="640" height="240" style="width:100%;max-height:260px;background:#020617;border-radius:8px;display:block;"></canvas>
-        <div id="sysLabStatus" style="margin-top:10px;font-size:13px;color:#cbd5e1;">Ready.</div>
+        <div style="padding:14px;">
+          <div id="labTools" class="open" style="margin-bottom:10px;"></div>
+          <div id="sMon" class="open" style="margin-bottom:12px;"></div>
+          <canvas id="sysCctvCanvas" width="640" height="240" style="width:100%;max-height:260px;background:#020617;border:1px solid rgba(148,163,184,0.2);border-radius:8px;display:block;"></canvas>
+          <div id="sysLabStatus" style="margin-top:10px;font-size:13px;color:#cbd5e1;">Ready.</div>
+        </div>
       </div>
     `;
     document.body.appendChild(modal);
@@ -191,9 +238,11 @@
       delete modal.dataset.uClosed;
     }
     document.body.style.overflow = labState.prevOverflow || '';
+    window.eimV2?.setActiveSimTab?.('eim');
   }
 
-  function openSysLab() {
+  function openSysLab(mode = 'fdas') {
+    labState.mode = mode === 'cctv' ? 'cctv' : 'fdas';
     const modal = ensureLabModal();
     delete modal.dataset.uClosed;
     ['labTools', 'sMon'].forEach((id) => {
@@ -208,17 +257,18 @@
 
     labState.prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    modal.style.display = 'block';
+    modal.style.setProperty('display', 'block', 'important');
     modal.setAttribute('aria-hidden', 'false');
+    window.eimV2?.setActiveSimTab?.(labState.mode);
 
     stopMonitorLoop();
     labState.timerId = setInterval(() => {
       const status = document.getElementById('sysLabStatus');
       if (!status) return;
-      const nodes = DEVICES.map((d) => d.id);
+      const nodes = getModeDevices().map((d) => d.id);
       const edges = labState.connections.map(([a, b]) => [a.split(':')[0], b.split(':')[0]]);
       const loopDetected = hasLoop(nodes, edges);
-      status.textContent = `Links: ${labState.connections.length} | Loop check: ${loopDetected ? 'WARN (Short/Loop)' : 'OK'}`;
+      status.textContent = `Mode: ${labState.mode.toUpperCase()} | Links: ${labState.connections.length} | Loop check: ${loopDetected ? 'WARN (Short/Loop)' : 'OK'}`;
     }, 1000);
   }
 
@@ -227,6 +277,18 @@
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.closest('#sysLabCloseBtn')) {
         closeSysLab();
+        return;
+      }
+      const modeBtn = e.target.closest('[data-sys-mode]');
+      if (modeBtn) {
+        const target = modeBtn.dataset.sysMode;
+        if (target === 'eim') {
+          closeSysLab();
+        } else {
+          labState.mode = target;
+          renderPalette();
+          window.eimV2?.setActiveSimTab?.(target);
+        }
         return;
       }
       const devBtn = e.target.closest('[data-fdas-dev]');
@@ -244,7 +306,8 @@
         return;
       }
       if (e.target.closest('#sysLabConnectBtn')) {
-        const edge = [`${labState.selectedDevice}:${labState.selectedTerminal}`, 'FACP:SLC+'];
+        const hub = labState.mode === 'cctv' ? 'NVR1:POE+' : 'FACP:SLC+';
+        const edge = [`${labState.selectedDevice}:${labState.selectedTerminal}`, hub];
         labState.connections.push(edge);
         renderPalette();
       }
@@ -256,13 +319,13 @@
       renderPalette();
     });
     document.getElementById('sysLabExportBtn')?.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ connections: labState.connections }, null, 2)], {
+      const blob = new Blob([JSON.stringify({ mode: labState.mode, connections: labState.connections }, null, 2)], {
         type: 'application/json'
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'fdas-cctv-wiring.json';
+      a.download = `${labState.mode}-wiring.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -274,8 +337,11 @@
     });
   }
 
+  window.openFDAS = () => openSysLab('fdas');
+  window.openCCTV = () => openSysLab('cctv');
+  window.openSysLab = (mode) => openSysLab(mode || 'fdas');
   window.sysLab = {
-    open: openSysLab,
+    open: (mode) => openSysLab(mode || 'fdas'),
     close: closeSysLab,
     setConnections(edges) {
       labState.connections = Array.isArray(edges) ? edges.slice() : [];
