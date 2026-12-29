@@ -563,3 +563,39 @@ ${P}:not(.right) details>button{min-height:40px!important;padding:4px 8px!import
 ${P}:not(.right) .small{font-size:11px!important}`;
   document.head.appendChild(st);
 })();
+
+/* Desktop: toolbar on its own row, board takes all the remaining space */
+(() => {
+  const M = 'html body.v2-desktop-wide:not(.app-hidden) main';
+  const st = document.createElement('style');
+  st.textContent = `
+${M}{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:minmax(0,1fr)!important}
+${M} > section.center{grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important}
+${M} > aside{grid-column:1!important;grid-row:1!important;width:230px!important;min-height:0!important;height:auto!important}
+${M} > aside.right{grid-column:3!important;width:290px!important}
+${M} > section.center > .mobile-howto,body.v2-desktop-wide #menuBar{display:none!important}
+${M} #v2ActionBar{flex:0 0 auto!important}
+${M} #boardWrap{flex:1 1 0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}`;
+  document.head.appendChild(st);
+  // Refit the drawing whenever the board area changes size
+  addEventListener('load', () => {
+    const tut = document.getElementById('eimTut'), samples = document.getElementById('samplesBtn');
+    if (tut && samples && document.body.classList.contains('v2-desktop-wide'))
+      (document.getElementById('v2ActionBar') || samples.parentElement).append(tut);
+    const wrap = document.getElementById('boardWrap');
+    let t;
+    if (wrap && window.ResizeObserver) new ResizeObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (!document.body.classList.contains('v2-desktop-wide') || wrap.clientWidth < 100 || !components.length) return;
+        // zoom so the whole circuit fills the board area
+        const x = Math.min(...components.map(c => c.x)) - 60, y = Math.min(...components.map(c => c.y)) - 40;
+        const X = Math.max(...components.map(c => c.x + c.w)) + 60, Y = Math.max(...components.map(c => c.y + c.h)) + 90;
+        boardZoom = Math.max(.4, Math.min(1.4, wrap.clientWidth / (X - x), wrap.clientHeight / (Y - y)));
+        updateZoom();
+        wrap.scrollLeft = Math.max(0, x * boardZoom);
+        wrap.scrollTop = Math.max(0, y * boardZoom);
+      }, 150);
+    }).observe(wrap);
+  });
+})();

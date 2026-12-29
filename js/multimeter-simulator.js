@@ -902,8 +902,8 @@ ART.heat=()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 96" aria
  const b=document.createElement('button');b.type='button';b.id='mTut';b.textContent='🎓 Tutorial';
  document.getElementById('mHelp').before(b);
  b.onclick=()=>{
-  const d=document.getElementById('vd-meter'),v=document.getElementById('vid');if(!d)return;
-  window.meterVideo=window.meterVideo||URL.createObjectURL(new Blob([Uint8Array.from(atob(d.textContent),c=>c.charCodeAt(0))],{type:'video/mp4'}));
+  const v=document.getElementById('vid');if(!((window.EIM_VIDEO_DATA||{}).meter))return;
+  window.meterVideo=window.meterVideo||URL.createObjectURL(new Blob([Uint8Array.from(atob((window.EIM_VIDEO_DATA||{}).meter),c=>c.charCodeAt(0))],{type:'video/mp4'}));
   document.getElementById('vidBox').classList.add('open');v.onerror=null;v.src=window.meterVideo;v.play().catch(()=>{});
  };
  // the video window must sit above the tester
@@ -914,7 +914,7 @@ ART.heat=()=>'<div class="mart-wrap"><svg class="mart" viewBox="0 0 110 96" aria
  const box=document.getElementById('tutorial'),d=document.createElement('details');d.className='tut';
  d.innerHTML='<summary>Multimeter and grounding tester (ongoing)</summary><ol><li>Prove the meter on AC Supply L and N with ACV 250.</li><li>Turn OFF MAIN and confirm there is no voltage.</li><li>Select ohms x1, touch the tips and adjust to zero.</li><li>Test from the ground bus to each grounding point.</li><li>Record your findings, check them, then restore power.</li></ol>';
  const v=document.createElement('video');v.className='tut-video';v.controls=true;v.playsInline=true;v.preload='none';d.append(v);box.append(d);
- d.addEventListener('toggle',()=>{if(d.open&&!v.src){window.meterVideo=window.meterVideo||URL.createObjectURL(new Blob([Uint8Array.from(atob(document.getElementById('vd-meter').textContent),c=>c.charCodeAt(0))],{type:'video/mp4'}));v.src=window.meterVideo;}});
+ d.addEventListener('toggle',()=>{if(d.open&&!v.src){window.meterVideo=window.meterVideo||URL.createObjectURL(new Blob([Uint8Array.from(atob((window.EIM_VIDEO_DATA||{}).meter),c=>c.charCodeAt(0))],{type:'video/mp4'}));v.src=window.meterVideo;}});
 })();
 
 /* --- meter-lesson --- */
