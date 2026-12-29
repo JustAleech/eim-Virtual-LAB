@@ -10,6 +10,9 @@
   if (window.__POPUP_CLOSE_V4_INSTALLED__) return;
   window.__POPUP_CLOSE_V4_INSTALLED__ = true;
 
+  const isMenuPage = /menu(\.html)?$/i.test(location.pathname) || document.body?.dataset?.page === 'menu';
+  if (isMenuPage) return;
+
   const OPEN_CLASSES = ['open', 'show', 'visible', 'active', 'mobile-panel-open'];
   let decorating = false;
 
@@ -40,51 +43,19 @@
     }
   }
 
-  function ensureModeChooser() {
-    let box = document.getElementById('modeBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'modeBox';
-      box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-modal', 'true');
-      box.style.cssText = `
-        position: fixed;
-        inset: 0;
-        z-index: 2500;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(2, 6, 23, 0.78);
-        padding: 16px;
-      `;
-      box.innerHTML = `
-        <div class="mode-card" style="width:min(420px,100%);background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.35);border-radius:12px;padding:18px;">
-          <h3 style="margin:0 0 8px;font-size:18px;">Choose EIM Lab Mode</h3>
-          <p style="margin:0 0 14px;font-size:13px;color:#cbd5e1;">Select how you want to start your wiring session.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" id="modePracticeBtn" style="flex:1;padding:10px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;cursor:pointer;">Practice Mode</button>
-            <button type="button" id="modeFreeBtn" style="flex:1;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;">Free Wiring</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(box);
-
-      box.querySelector('#modePracticeBtn')?.addEventListener('click', () => {
-        window.eimMode = 'practice';
-        safeCall('startPracticeMode');
-        forceHideElement(box);
-      });
-      box.querySelector('#modeFreeBtn')?.addEventListener('click', () => {
-        window.eimMode = 'free';
-        safeCall('startFreeWiring');
-        forceHideElement(box);
-      });
-    }
-    return box;
+  function findModeChooser() {
+    return (
+      document.getElementById('modeBox') ||
+      document.getElementById('modeModal') ||
+      document.getElementById('modeChooser') ||
+      document.querySelector('[data-mode-chooser]')
+    );
   }
 
   function openModeChooser() {
-    const box = ensureModeChooser();
+    if (safeCall('openModeModal') || safeCall('showModeChooser')) return;
+    const box = findModeChooser();
+    if (!box) return;
     clearHideGuard(box);
     box.classList.add('open');
     box.style.setProperty('display', 'flex', 'important');
@@ -296,10 +267,6 @@
 
   function init() {
     decorateAll();
-    const skipChooser = new URLSearchParams(location.search).get('skipMode') === '1';
-    if (!skipChooser && !window.__SKIP_MODE_CHOOSER__) {
-      openModeChooser();
-    }
     obs.observe(document.body, {
       childList: true,
       subtree: true,
