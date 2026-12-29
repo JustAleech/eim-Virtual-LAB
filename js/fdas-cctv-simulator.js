@@ -10,7 +10,7 @@ cctv:{ac:['AC supply 230 V',[['AC OUT','A']]],ups:['UPS',[['AC IN','A'],['AC OUT
 const SAMPLE={fire:['ac panel batt smoke heat mcp eol horn strobe eol','0.0-1.0 0.1-1.1 1.6-2.0 1.7-2.1 1.2-3.0 1.3-3.1 3.2-4.0 3.3-4.1 4.2-5.0 4.3-5.1 5.2-6.0 5.3-6.1 1.4-7.0 1.5-7.1 7.2-8.0 7.3-8.1 8.2-9.0 8.3-9.1'],
 cctv:['ac ups sw cam cam nvr hdd mon router','0.0-1.0 1.1-2.0 1.1-5.0 1.1-7.0 1.1-8.0 3.0-2.1 4.0-2.2 2.5-5.1 2.6-8.1 5.2-7.1 5.3-6.0']};
 let bends=[];let k='fire',dev=[],wires=[],wire='P',start=null,sel=null,zoom=1,alarm=null,silenced=false,acOff=false,night=false,motion=0,pan={},seq=1;
-let real=false;
+let real=true;
 const T=(t,y=26,z=13)=>'<text x="30" y="'+y+'" font-size="'+z+'" font-weight="bold" text-anchor="middle" stroke="none" fill="#142f43">'+t+'</text>';
 const BOX='<rect x="8" y="6" width="44" height="32"/>',CIR='<circle cx="30" cy="22" r="17"/>';
 const SYM={ac:CIR+'<path d="M19 22q5-11 11 0t11 0"/>',panel:BOX+T('FACP'),batt:'<path d="M5 22h16M21 8v28M28 15v14M35 8v28M42 15v14M42 22h13"/>',smoke:CIR+T('S'),heat:CIR+T('H'),mcp:BOX+T('F'),horn:'<path d="M10 16h12l18-11v34L22 28H10z"/>',strobe:CIR+T('V'),eol:'<path d="M3 22h9l4-9 7 18 7-18 7 18 7-18 4 9h9"/>'+T('EOL',43,9),

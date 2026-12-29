@@ -331,7 +331,7 @@
   const start = () => {
     const $ = id => document.getElementById(id);
     const lab = $('sysLab');
-    if (!lab || $('labModes')) return;
+    if (!lab) return;
 
     const css = document.createElement('style');
     css.textContent = `
@@ -354,34 +354,13 @@
       if (e.target.closest('[data-add],[data-w]')) setTimeout(closeSheets, 0);
     });
 
-    const box = document.createElement('div');
-    box.id = 'labModes';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Choose mode');
-    box.innerHTML = `<div><strong>Choose a mode</strong>
-<button type="button" data-mode="practice">Practice wiring<small>Components are placed. You connect the cables.</small></button>
-<button type="button" data-mode="free">Free wiring<small>Empty board. Add your own components.</small></button>
-<button type="button" data-mode="sample">Sample diagrams<small>Load a working system to study.</small></button>
-<button type="button" data-mode="">✕ Close</button></div>`;
-    lab.appendChild(box);
-    box.addEventListener('click', e => {
-      e.stopPropagation();
-      const b = e.target.closest('button');
-      if (!b && e.target !== box) return;
-      box.classList.remove('open');
-      if (b?.dataset.mode === 'free') window.labFree?.();
-      if (b?.dataset.mode === 'sample') $('sSample')?.click();
-    });
-
     const openLab = window.scrollToBasicSimulator;
     window.scrollToBasicSimulator = function () {
       openLab.apply(this, arguments);
       $('labSamples')?.remove();
       closeSheets();
-      box.classList.add('open');
     };
-    $('sBack')?.addEventListener('click', () => { box.classList.remove('open'); closeSheets(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('open'); });
+    $('sBack')?.addEventListener('click', () => { $('modeBox')?.classList.remove('open'); closeSheets(); });
   };
   if (document.readyState === 'complete') start();
   else addEventListener('load', start);
@@ -527,7 +506,7 @@
 /* Free wiring hides Samples in every simulator */
 (() => {
   const st = document.createElement('style');
-  st.textContent = 'body.free-eim #samplesBtn,body.free-eim #eimSamples,body.free-eim #samplesList,#sysLab.free-lab #sSample,#sysLab.free-lab #labSamples{display:none!important}';
+  st.textContent = '#modeBox.open{z-index:2147483000!important}body.free-eim #samplesBtn,body.free-eim #eimSamples,body.free-eim #samplesList,#sysLab.free-lab #sSample,#sysLab.free-lab #labSamples{display:none!important}';
   document.head.appendChild(st);
   addEventListener('load', () => {
     const $ = id => document.getElementById(id);
@@ -542,15 +521,30 @@
       $('samplesList')?.classList.remove('open');
     });
     $('modePractice')?.addEventListener('click', () => document.body.classList.remove('free-eim'));
-    // FDAS and CCTV
+    // FDAS and CCTV use the same chooser as EIM
+    const modeBox = $('modeBox');
+    let forLab = false;
     const open = window.scrollToBasicSimulator;
     window.scrollToBasicSimulator = function () {
       $('sysLab').classList.remove('free-lab');
       open.apply(this, arguments);
+      forLab = true;
+      modeBox?.classList.add('open');
     };
-    $('labModes')?.addEventListener('click', e => {
-      const mode = e.target.closest('button')?.dataset.mode;
-      if (mode) $('sysLab').classList.toggle('free-lab', mode === 'free');
+    const launchEim = window.launchEIMLab;
+    window.launchEIMLab = function () {
+      forLab = false;
+      launchEim.apply(this, arguments);
+    };
+    modeBox?.addEventListener('click', e => {
+      const b = e.target.closest('#modePractice,#modeFree');
+      if (!b || !forLab) return;
+      e.stopPropagation(); // keep the EIM board untouched
+      modeBox.classList.remove('open');
+      if (b.id === 'modeFree') {
+        window.labFree();
+        $('sysLab').classList.add('free-lab');
+      }
     }, true);
   });
 })();
