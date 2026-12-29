@@ -501,3 +501,50 @@
     if (moved.length) { moved.forEach(place); render(); }
   }, 30), true);
 })();
+
+/* Side panels: Close works on every screen size, with buttons to reopen */
+(() => {
+  const panels = () => [...document.querySelectorAll('main > aside')];
+  const shown = a => a.getClientRects().length > 0;
+  function hide(a) {
+    a.classList.remove('mobile-panel-open');
+    a.style.setProperty('display', 'none', 'important');
+  }
+  function toggle(a) {
+    if (shown(a)) return hide(a);
+    panels().forEach(o => o.classList.remove('mobile-panel-open'));
+    a.style.removeProperty('display');
+    if (!shown(a)) a.classList.add('mobile-panel-open');
+    const d = a.querySelector('details');
+    if (d) d.open = true;
+  }
+  window.addEventListener('click', e => {
+    const x = e.target.closest?.('main > aside > .u-close-bar .u-close-btn');
+    if (!x) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    hide(x.closest('aside'));
+  }, true);
+  addEventListener('load', () => {
+    const bar = document.getElementById('v2ActionBar');
+    if (!bar) return;
+    const [left, right] = panels();
+    [[right, '📟 Monitor'], [left, '🧰 Components']].forEach(([a, label]) => {
+      if (!a) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = () => toggle(a);
+      bar.prepend(b);
+    });
+  });
+})();
+
+/* Floating buttons must not sit on top of an open side panel */
+(() => {
+  const st = document.createElement('style');
+  const open = 'body:has(main > aside.mobile-panel-open)';
+  st.textContent = ['#menuBar', '#simWireFab', '#v2Inspector', '#hubFloatingToolsButton', ':has(> #zoomLabel)']
+    .map(s => open + ' ' + s).join(',') + '{visibility:hidden!important}';
+  document.head.appendChild(st);
+})();
