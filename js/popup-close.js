@@ -1,46 +1,124 @@
 /* ==========================================================
-   UNIVERSAL POPUP CLOSE CONTROLLER
-   Ensures every popup menu, drawer, and modal across EIM,
-   FDAS, CCTV, Multimeter, and Hub has a clear Close button
-   and can be dismissed via X, backdrop tap, or Escape key.
+   UNIVERSAL POPUP CLOSE CONTROLLER (FIXED)
    ========================================================== */
 (() => {
   'use strict';
 
-  function makeCloseBar(title, onClose, idAttr) {
+  if (window.__POPUP_CLOSE_V2_INSTALLED__) return;
+  window.__POPUP_CLOSE_V2_INSTALLED__ = true;
+
+  const OPEN_CLASSES = ['open', 'show', 'visible', 'active', 'mobile-panel-open'];
+  let decorating = false;
+
+  function forceHideElement(el) {
+    if (!el) return;
+    OPEN_CLASSES.forEach((cls) => el.classList.remove(cls));
+    el.setAttribute('aria-hidden', 'true');
+    el.dataset.uClosed = '1';
+    el.style.setProperty('display', 'none', 'important');
+  }
+
+  function clearHideGuard(el) {
+    if (!el) return;
+    delete el.dataset.uClosed;
+    el.style.removeProperty('display');
+  }
+
+  function safeCall(fnName, ...args) {
+    const fn = window[fnName];
+    if (typeof fn !== 'function') return false;
+    try {
+      fn(...args);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function closeSamplesMenu() {
+    const sl = document.getElementById('samplesList');
+    forceHideElement(sl);
+    const btn = document.getElementById('samplesBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    // Only call toggle if it is currently expanded to avoid toggling it back open
+    if (btn?.getAttribute('aria-expanded') === 'true') {
+      safeCall('toggleSamplesMenu', false);
+    }
+  }
+
+  function closeSamplePreview() {
+    const sp = document.getElementById('samplePreview');
+    forceHideElement(sp);
+    safeCall('closeSamplePreview');
+  }
+
+  function closeAlertModal() {
+    const al = document.getElementById('alert');
+    forceHideElement(al);
+    safeCall('closeAlert');
+  }
+
+  function closeAsidePanel(aside) {
+    if (!aside) return;
+    forceHideElement(aside);
+    safeCall('syncDockPanelButtons');
+  }
+
+  function closeToolsPanel() {
+    const p = document.getElementById('hubFloatingToolsPanel');
+    forceHideElement(p);
+    const b = document.getElementById('hubFloatingToolsButton');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeTutorial() {
+    const box = document.getElementById('tutBox');
+    forceHideElement(box);
+    const closeBtn = document.getElementById('tutClose');
+    if (closeBtn && !closeBtn.dataset.uClosing) {
+      closeBtn.dataset.uClosing = '1';
+      try { closeBtn.click(); } catch (_) {}
+      delete closeBtn.dataset.uClosing;
+    }
+  }
+
+  function makeCloseBar(title, onClose, key) {
     const bar = document.createElement('div');
     bar.className = 'u-close-bar';
-    if (idAttr) bar.dataset.uCloseFor = idAttr;
+    if (key) bar.dataset.uCloseFor = key;
+
     const t = document.createElement('span');
     t.className = 'u-close-bar-title';
     t.textContent = title;
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'u-close-btn';
     btn.setAttribute('aria-label', 'Close ' + title);
-    btn.innerHTML = '✕ Close';
+    btn.textContent = '✕ Close';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       onClose();
-    });
+    }, true);
+
     bar.append(t, btn);
     return bar;
   }
 
-  function makeCornerBtn(label, onClose, idAttr) {
+  function makeCornerBtn(label, onClose, key) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'u-close-btn u-corner-close';
-    if (idAttr) btn.dataset.uCloseFor = idAttr;
+    if (key) btn.dataset.uCloseFor = key;
     btn.setAttribute('aria-label', 'Close ' + label);
-    btn.innerHTML = '✕';
     btn.title = 'Close';
+    btn.textContent = '✕';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       onClose();
-    });
+    }, true);
     return btn;
   }
 
@@ -54,273 +132,231 @@
     el.prepend(makeCornerBtn(label, onClose, key));
   }
 
-  function closeSamplesMenu() {
-    const sl = document.getElementById('samplesList');
-    if (sl) {
-      sl.classList.remove('open');
-      sl.style.removeProperty('display');
-    }
-    const btn = document.getElementById('samplesBtn');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-    if (typeof window.toggleSamplesMenu === 'function') {
-      try { window.toggleSamplesMenu(false); } catch (e) {}
-    }
-  }
-
-  function closeSamplePreview() {
-    if (typeof window.closeSamplePreview === 'function') {
-      try { window.closeSamplePreview(); return; } catch (e) {}
-    }
-    const sp = document.getElementById('samplePreview');
-    if (sp) sp.classList.remove('open');
-  }
-
-  function closeAlertModal() {
-    if (typeof window.closeAlert === 'function') {
-      try { window.closeAlert(); return; } catch (e) {}
-    }
-    const al = document.getElementById('alert');
-    if (al) al.classList.remove('show');
-  }
-
-  function closeAsidePanel(aside) {
-    if (!aside) return;
-    aside.classList.remove('mobile-panel-open');
-    if (typeof window.syncDockPanelButtons === 'function') {
-      try { window.syncDockPanelButtons(); } catch (e) {}
-    }
-  }
-
-  function closeToolsPanel() {
-    const p = document.getElementById('hubFloatingToolsPanel');
-    if (p) p.classList.remove('open');
-    const b = document.getElementById('hubFloatingToolsButton');
-    if (b) b.setAttribute('aria-expanded', 'false');
-  }
-
   function decorateAll() {
-    // 1. EIM Left Components & Right Test Monitor drawers
-    const leftAside = document.querySelector('main > aside:not(.right)');
-    if (leftAside) {
-      ensureCloseBar(leftAside, 'Components & Layout', () => closeAsidePanel(leftAside), 'leftAside');
-    }
-    const rightAside = document.getElementById('testMonitorPanel');
-    if (rightAside) {
-      ensureCloseBar(rightAside, 'Test Monitor', () => closeAsidePanel(rightAside), 'testMonitorPanel');
-    }
+    if (decorating) return;
+    decorating = true;
+    try {
+      const leftAside = document.querySelector('main > aside:not(.right)');
+      if (leftAside) ensureCloseBar(leftAside, 'Components & Layout', () => closeAsidePanel(leftAside), 'leftAside');
 
-    // 2. EIM Samples popup menu (#samplesList only; #eimSamples is a trigger button)
-    const sl = document.getElementById('samplesList');
-    if (sl) {
-      ensureCloseBar(sl, 'Sample Circuits', closeSamplesMenu, 'samplesList');
-    }
+      const rightAside = document.getElementById('testMonitorPanel');
+      if (rightAside) ensureCloseBar(rightAside, 'Test Monitor', () => closeAsidePanel(rightAside), 'testMonitorPanel');
 
-    // 3. EIM Sample Preview dialog
-    const spBox = document.querySelector('#samplePreview .sp-box');
-    if (spBox) {
-      ensureCloseBar(spBox, 'Circuit Preview', closeSamplePreview, 'samplePreview');
-    }
+      const sl = document.getElementById('samplesList');
+      if (sl) ensureCloseBar(sl, 'Sample Circuits', closeSamplesMenu, 'samplesList');
 
-    // 4. EIM Alert / Test Result dialog
-    const alertBox = document.getElementById('alertBox');
-    if (alertBox) {
-      ensureCornerBtn(alertBox, 'Result', closeAlertModal, 'alertBox');
-    }
+      const spBox = document.querySelector('#samplePreview .sp-box');
+      if (spBox) ensureCloseBar(spBox, 'Circuit Preview', closeSamplePreview, 'samplePreview');
 
-    // 5. Landscape rotate prompt
-    const lpCard = document.querySelector('#landscapePrompt .prompt-card');
-    if (lpCard) {
-      ensureCornerBtn(lpCard, 'Rotate Prompt', () => {
-        window.landscapeDismissed = true;
-        document.getElementById('landscapePrompt')?.classList.remove('visible');
-      }, 'landscapePrompt');
-    }
+      const alertBox = document.getElementById('alertBox');
+      if (alertBox) ensureCornerBtn(alertBox, 'Result', closeAlertModal, 'alertBox');
 
-    // 6. EIM V2 Modal (Labs / BOM / Certificate)
-    const v2Card = document.getElementById('v2ModalCard');
-    if (v2Card) {
-      ensureCloseBar(v2Card, 'Simulator Panel', () => {
-        document.getElementById('v2Modal')?.classList.remove('open');
-      }, 'v2ModalCard');
-    }
+      const lpCard = document.querySelector('#landscapePrompt .prompt-card');
+      if (lpCard) {
+        ensureCornerBtn(lpCard, 'Rotate Prompt', () => {
+          window.landscapeDismissed = true;
+          forceHideElement(document.getElementById('landscapePrompt'));
+        }, 'landscapePrompt');
+      }
 
-    // 7. EIM V2 Selection Inspector chip: add compact X close button
-    const insp = document.getElementById('v2Inspector');
-    if (insp && insp.classList.contains('open') && !insp.querySelector('.u-insp-close')) {
-      const xb = document.createElement('button');
-      xb.type = 'button';
-      xb.className = 'u-insp-close';
-      xb.setAttribute('aria-label', 'Close inspector');
-      xb.textContent = '✕';
-      xb.onclick = (e) => {
-        e.stopPropagation();
-        insp.classList.remove('open');
-        try {
-          if (typeof selected !== 'undefined') selected = null;
-          if (typeof selectedWireIndex !== 'undefined') selectedWireIndex = null;
-          if (typeof render === 'function') render();
-        } catch (err) {}
-      };
-      insp.appendChild(xb);
-    }
+      const v2Card = document.getElementById('v2ModalCard');
+      if (v2Card) {
+        ensureCloseBar(v2Card, 'Simulator Panel', () => forceHideElement(document.getElementById('v2Modal')), 'v2ModalCard');
+      }
 
-    // 8. FDAS & CCTV Simulator (#sysLab) popups: #labTools, #sMon, #labSamples, #camWin
-    const labTools = document.getElementById('labTools');
-    if (labTools) {
-      ensureCloseBar(labTools, 'Devices & Tools', () => labTools.classList.remove('open'), 'labTools');
-    }
-    const sMon = document.getElementById('sMon');
-    if (sMon) {
-      ensureCloseBar(sMon, 'Panel & Monitor', () => sMon.classList.remove('open'), 'sMon');
-    }
-    const labSamples = document.getElementById('labSamples');
-    if (labSamples) {
-      ensureCloseBar(labSamples, 'Sample Diagrams', () => labSamples.remove(), 'labSamples');
-    }
-    const camBar = document.getElementById('camBar');
-    if (camBar && !camBar.querySelector('.u-cam-close')) {
-      const cb = makeCornerBtn('Camera View', () => {
-        document.getElementById('camWin')?.classList.remove('open');
-      }, 'camWin');
-      cb.classList.remove('u-corner-close');
-      cb.classList.add('u-cam-close');
-      cb.style.position = 'static';
-      camBar.appendChild(cb);
-    }
+      const insp = document.getElementById('v2Inspector');
+      if (insp && !insp.querySelector('.u-insp-close')) {
+        const xb = document.createElement('button');
+        xb.type = 'button';
+        xb.className = 'u-insp-close';
+        xb.setAttribute('aria-label', 'Close inspector');
+        xb.textContent = '✕';
+        xb.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          forceHideElement(insp);
+          if ('selected' in window) window.selected = null;
+          if ('selectedWireIndex' in window) window.selectedWireIndex = null;
+          safeCall('render');
+        }, true);
+        insp.appendChild(xb);
+      }
 
-    // 9. Multimeter Procedure / Help modal (#mModal)
-    const mCard = document.getElementById('mModalCard');
-    if (mCard) {
-      ensureCloseBar(mCard, 'Multimeter Guide', () => {
-        document.getElementById('mModal')?.classList.remove('open');
-      }, 'mModalCard');
-    }
+      const labTools = document.getElementById('labTools');
+      if (labTools) ensureCloseBar(labTools, 'Devices & Tools', () => forceHideElement(labTools), 'labTools');
 
-    // 10. Mode chooser (#modeBox) & Feedback box (#fbBox)
-    const modeBox = document.getElementById('modeBox');
-    if (modeBox) {
-      const inner = modeBox.firstElementChild || modeBox;
-      ensureCloseBar(inner, 'Choose Mode', () => modeBox.classList.remove('open'), 'modeBox');
-    }
-    const fbBox = document.getElementById('fbBox');
-    if (fbBox) {
-      const inner = fbBox.firstElementChild || fbBox;
-      ensureCloseBar(inner, 'Feedback', () => fbBox.classList.remove('open'), 'fbBox');
-    }
+      const sMon = document.getElementById('sMon');
+      if (sMon) ensureCloseBar(sMon, 'Panel & Monitor', () => forceHideElement(sMon), 'sMon');
 
-    // 11. Tutorial box (#tutBox)
-    const tutCard = document.getElementById('tutCard') || document.querySelector('#tutBox > div');
-    if (tutCard) {
-      ensureCloseBar(tutCard, 'Tutorial', () => {
-        const closeBtn = document.getElementById('tutClose');
-        if (closeBtn) closeBtn.click();
-        else document.getElementById('tutBox')?.classList.remove('open');
-      }, 'tutBox');
-    }
+      const labSamples = document.getElementById('labSamples');
+      if (labSamples) ensureCloseBar(labSamples, 'Sample Diagrams', () => forceHideElement(labSamples), 'labSamples');
 
-    // 12. Ensure #hubFloatingToolsPanel close button ALWAYS closes immediately
-    const hubPanel = document.getElementById('hubFloatingToolsPanel');
-    const hubClose = document.getElementById('hubToolsClose');
-    if (hubPanel && !hubClose) {
-      ensureCloseBar(hubPanel, 'Tools', closeToolsPanel, 'hubFloatingToolsPanel');
-    } else if (hubClose && !hubClose.dataset.uWired) {
-      hubClose.dataset.uWired = '1';
-      hubClose.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        closeToolsPanel();
-      }, true);
-    }
+      const camBar = document.getElementById('camBar');
+      if (camBar && !camBar.querySelector('.u-cam-close')) {
+        const cb = makeCornerBtn('Camera View', () => forceHideElement(document.getElementById('camWin')), 'camWin');
+        cb.classList.remove('u-corner-close');
+        cb.classList.add('u-cam-close');
+        cb.style.position = 'static';
+        camBar.appendChild(cb);
+      }
 
-    // 13. Ensure EIM V2 action bar includes a direct FormSubmit Feedback button
-    const v2Bar = document.getElementById('v2ActionBar');
-    if (v2Bar && !v2Bar.querySelector('#v2FeedbackBtn')) {
-      const fb = document.createElement('button');
-      fb.type = 'button';
-      fb.id = 'v2FeedbackBtn';
-      fb.title = 'Report a bug or suggest a feature (FormSubmit)';
-      fb.textContent = '💬 Feedback';
-      fb.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (typeof window.openFeedback === 'function') window.openFeedback();
-        else document.getElementById('fbBox')?.classList.add('open');
-      });
-      v2Bar.appendChild(fb);
+      const mCard = document.getElementById('mModalCard');
+      if (mCard) {
+        ensureCloseBar(mCard, 'Multimeter Guide', () => forceHideElement(document.getElementById('mModal')), 'mModalCard');
+      }
+
+      const modeBox = document.getElementById('modeBox');
+      if (modeBox) ensureCloseBar(modeBox.firstElementChild || modeBox, 'Choose Mode', () => forceHideElement(modeBox), 'modeBox');
+
+      const fbBox = document.getElementById('fbBox');
+      if (fbBox) ensureCloseBar(fbBox.firstElementChild || fbBox, 'Feedback', () => forceHideElement(fbBox), 'fbBox');
+
+      const tutCard = document.getElementById('tutCard') || document.querySelector('#tutBox > div');
+      if (tutCard) ensureCloseBar(tutCard, 'Tutorial', closeTutorial, 'tutBox');
+
+      const hubPanel = document.getElementById('hubFloatingToolsPanel');
+      const hubClose = document.getElementById('hubToolsClose');
+      if (hubPanel && !hubClose) {
+        ensureCloseBar(hubPanel, 'Tools', closeToolsPanel, 'hubFloatingToolsPanel');
+      } else if (hubClose && !hubClose.dataset.uWired) {
+        hubClose.dataset.uWired = '1';
+        hubClose.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeToolsPanel();
+        }, true);
+      }
+
+      const v2Bar = document.getElementById('v2ActionBar');
+      if (v2Bar && !v2Bar.querySelector('#v2FeedbackBtn')) {
+        const fb = document.createElement('button');
+        fb.type = 'button';
+        fb.id = 'v2FeedbackBtn';
+        fb.title = 'Report a bug or suggest a feature (FormSubmit)';
+        fb.textContent = '💬 Feedback';
+        fb.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.getElementById('fbBox');
+          clearHideGuard(target);
+          if (!safeCall('openFeedback')) target?.classList.add('open');
+        });
+        v2Bar.appendChild(fb);
+      }
+    } finally {
+      decorating = false;
     }
   }
 
-  // Backdrop click dismissal for modal overlays
-  document.addEventListener('click', (e) => {
-    const t = e.target;
-    if (!t || !t.id) return;
-    if (t.id === 'alert') closeAlertModal();
-    else if (t.id === 'samplePreview') closeSamplePreview();
-    else if (t.id === 'mModal') t.classList.remove('open');
-    else if (t.id === 'modeBox') t.classList.remove('open');
-    else if (t.id === 'fbBox') t.classList.remove('open');
-    else if (t.id === 'leaveBox') t.classList.remove('open');
-    else if (t.id === 'vidBox') {
-      const vc = document.getElementById('vidClose');
-      if (vc) vc.click(); else t.classList.remove('open');
-    } else if (t.id === 'tutBox') {
-      const tc = document.getElementById('tutClose');
-      if (tc) tc.click(); else t.classList.remove('open');
-    }
-  });
+  const BACKDROP_CLOSERS = {
+    alert: closeAlertModal,
+    samplePreview: closeSamplePreview,
+    mModal: () => forceHideElement(document.getElementById('mModal')),
+    modeBox: () => forceHideElement(document.getElementById('modeBox')),
+    fbBox: () => forceHideElement(document.getElementById('fbBox')),
+    leaveBox: () => forceHideElement(document.getElementById('leaveBox')),
+    vidBox: () => {
+      forceHideElement(document.getElementById('vidBox'));
+      safeCall('closeVideo');
+    },
+    tutBox: closeTutorial
+  };
 
-  // Escape key closes the topmost open popup menu across all simulators
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const closeOrder = [
-      () => { const el = document.getElementById('leaveBox'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('vidBox'); if (el?.classList.contains('open')) { document.getElementById('vidClose')?.click(); return true; } },
-      () => { const el = document.getElementById('alert'); if (el?.classList.contains('show')) { closeAlertModal(); return true; } },
-      () => { const el = document.getElementById('samplePreview'); if (el?.classList.contains('open')) { closeSamplePreview(); return true; } },
-      () => { const el = document.getElementById('v2Modal'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('mModal'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('modeBox'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('fbBox'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('labSamples'); if (el) { el.remove(); return true; } },
-      () => { const el = document.getElementById('samplesList'); if (el?.classList.contains('open')) { closeSamplesMenu(); return true; } },
-      () => { const el = document.getElementById('labTools'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('sMon'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('camWin'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('hubFloatingToolsPanel'); if (el?.classList.contains('open')) { closeToolsPanel(); return true; } },
-      () => { const el = document.querySelector('main > aside.mobile-panel-open'); if (el) { closeAsidePanel(el); return true; } },
-      () => { const el = document.getElementById('mFindPane'); if (el?.classList.contains('open')) { el.classList.remove('open'); return true; } },
-      () => { const el = document.getElementById('tutBox'); if (el?.classList.contains('open')) { document.getElementById('tutClose')?.click(); return true; } }
-    ];
-    for (const fn of closeOrder) { if (fn()) break; }
-  });
-
-  // Guarantee #hubToolsClose & #fbClose respond on first tap even if other handlers intercept
+  // Capture-phase click handler for explicit close buttons, feedback close, and backdrops
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (!t || !t.closest) return;
+
     if (t.closest('#hubToolsClose')) {
       e.preventDefault();
       e.stopPropagation();
       closeToolsPanel();
-    } else if (t.closest('#fbClose')) {
+      return;
+    }
+    if (t.closest('#fbClose')) {
       e.preventDefault();
       e.stopPropagation();
-      document.getElementById('fbBox')?.classList.remove('open');
-    } else if (t.closest('.u-close-btn')) {
-      // let button's own handler run cleanly
+      forceHideElement(document.getElementById('fbBox'));
       return;
+    }
+
+    const overlayId = Object.keys(BACKDROP_CLOSERS).find((id) => t.id === id);
+    if (overlayId) {
+      BACKDROP_CLOSERS[overlayId]();
     }
   }, true);
 
-  // Re-check dynamically created popups (e.g., #labSamples, #v2ModalCard, #v2Inspector)
+  // Re-enable display when an app trigger explicitly opens a guarded popup
+  document.addEventListener('click', (e) => {
+    const opener = e.target?.closest?.('[data-open], [aria-controls], #samplesBtn, #hubFloatingToolsButton');
+    if (!opener) return;
+    const targetId = opener.getAttribute('data-open') || opener.getAttribute('aria-controls');
+    if (targetId) clearHideGuard(document.getElementById(targetId));
+    if (opener.id === 'samplesBtn') clearHideGuard(document.getElementById('samplesList'));
+    if (opener.id === 'hubFloatingToolsButton') clearHideGuard(document.getElementById('hubFloatingToolsPanel'));
+  }, true);
+
+  function isVisible(el) {
+    if (!el || el.dataset.uClosed === '1') return false;
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const order = [
+      ['leaveBox', () => forceHideElement(document.getElementById('leaveBox'))],
+      ['vidBox', () => BACKDROP_CLOSERS.vidBox()],
+      ['alert', closeAlertModal],
+      ['samplePreview', closeSamplePreview],
+      ['v2Modal', () => forceHideElement(document.getElementById('v2Modal'))],
+      ['mModal', () => forceHideElement(document.getElementById('mModal'))],
+      ['modeBox', () => forceHideElement(document.getElementById('modeBox'))],
+      ['fbBox', () => forceHideElement(document.getElementById('fbBox'))],
+      ['labSamples', () => forceHideElement(document.getElementById('labSamples'))],
+      ['samplesList', closeSamplesMenu],
+      ['labTools', () => forceHideElement(document.getElementById('labTools'))],
+      ['sMon', () => forceHideElement(document.getElementById('sMon'))],
+      ['camWin', () => forceHideElement(document.getElementById('camWin'))],
+      ['hubFloatingToolsPanel', closeToolsPanel],
+      ['mFindPane', () => forceHideElement(document.getElementById('mFindPane'))],
+      ['tutBox', closeTutorial]
+    ];
+
+    for (const [id, fn] of order) {
+      const el = document.getElementById(id);
+      if (el && (OPEN_CLASSES.some((c) => el.classList.contains(c)) || isVisible(el))) {
+        fn();
+        return;
+      }
+    }
+
+    const aside = document.querySelector('main > aside.mobile-panel-open');
+    if (aside) closeAsidePanel(aside);
+  });
+
   const obs = new MutationObserver((muts) => {
-    // Only re-decorate when relevant elements/classes change, avoid self-loop
-    if (muts.every(m => m.target?.classList?.contains('u-close-bar'))) return;
+    if (decorating) return;
+    const onlyCloseBars = muts.every((m) => {
+      const el = m.target;
+      return el?.classList?.contains('u-close-bar') || el?.classList?.contains('u-close-btn');
+    });
+    if (onlyCloseBars) return;
     requestAnimationFrame(decorateAll);
   });
+
   function init() {
     decorateAll();
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    obs.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden']
+    });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
