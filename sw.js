@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "eim-lab-v31";
+const CACHE_NAME = "eim-lab-v34";
 
 const FILES_TO_CACHE = [
   "./",
@@ -21,6 +21,7 @@ const FILES_TO_CACHE = [
   "./js/fdas-cctv-simulator.js",
   "./js/learning-content.js",
   "./js/multimeter-simulator.js",
+  "./multimeter.html",
   "./js/popup-close.js",
   "./js/ui-enhancements.js",
   "./js/video-data.js",
