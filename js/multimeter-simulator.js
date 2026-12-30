@@ -992,3 +992,135 @@ learningModules.electrical.sections.splice(0,0,...[["How to use a multimeter", "
  ['mHome','mNew'].forEach(id=>$(id).addEventListener('click',close));
  addEventListener('resize',()=>requestAnimationFrame(render),{passive:true});
 })();
+
+/* ===== Digital multimeter training board ===== */
+(() => {
+  const R = (x, y, w, h, f, r = 8, s = '#1d2a36', a = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="3" ${a}/>`;
+  const T = (x, y, t, z = 20, f = '#f6e7c8', a = 'middle', id = '') => `<text ${id && 'id="' + id + '"'} x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="${a}" font-weight="700" font-family="'Arial Narrow',Arial,sans-serif">${t}</text>`;
+  const pipe = d => ['#4a535c:24', '#b9c1c8:18', '#dde3e8:4'].map(s => { const [c, w] = s.split(':'); return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`; }).join('');
+  const screw = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#aab3ba" stroke="#2b353d" stroke-width="2"/><path d="M${x - 5} ${y}h10" stroke="#2b353d" stroke-width="2"/>`;
+  const jbox = (x, y) => `<path d="M${x - 22} ${y - 40}h44l18 18v44l-18 18h-44l-18-18v-44z" fill="#a9b1b8" stroke="#3b454e" stroke-width="3"/>${screw(x - 22, y - 22)}${screw(x + 22, y + 22)}`;
+  const button = (x, w, id, label) => `<g class="pb-b" data-act="${id}" tabindex="0" role="button" aria-label="${label}">${R(x, 668, w, 44, '#41566a', 6, '#8fa6ba', `id="b-${id}"`)}${T(x + w / 2, 698, label, 24, '#fff', 'middle', 't-' + id)}</g>`;
+  const POINTS = { L: [262, 334, 'Breaker output (Line)'], N: [170, 362, 'Neutral bar'], G: [355, 362, 'Ground bar'], OL: [952, 497, 'Outlet Line'], ON: [868, 497, 'Outlet Neutral'], OG: [910, 572, 'Outlet Ground'], LL: [830, 160, 'Lamp Line'], LN: [884, 160, 'Lamp Neutral'] };
+  const probe = (id, color) => `<g id="${id}" style="pointer-events:none;transition:transform .35s"><path d="M0 0L14 14" stroke="#cfd6db" stroke-width="5"/><path d="M12 12L66 66" stroke="${color}" stroke-width="17" stroke-linecap="round"/><g transform="translate(62 62) rotate(-45)">${R(-28, -4, 56, 66, '#ee7a1c', 24)}${R(-32, 52, 64, 34, '#3a3f45', 8)}<path d="M-14 6v30M2 4v32M17 8v26" stroke="#a84d0c" stroke-width="3"/></g></g>`;
+
+  const svg = `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;user-select:none">
+<rect width="1280" height="720" fill="#415567"/>${R(0, 0, 480, 52, '#2c3d4f')}${T(18, 35, 'PINOY ELECTRICAL WIRING SIMULATOR v1.0', 24, '#fff', 'start')}
+${R(645, 8, 345, 38, '#24384c')}${T(818, 34, '', 23, '#ffd257', 'middle', 'pb-status')}${R(1000, 8, 190, 38, '#24384c')}${T(1095, 34, 'TARGET: 220V AC', 21, '#ffd257')}
+${R(100, 75, 1080, 568, '#a86c3c', 4, '#5d3718')}<g stroke="#8d5830" stroke-width="3" fill="none">${[120, 210, 305, 420, 505, 600].map(y => `<path d="M104 ${y}q260-18 540 0t532 0"/>`).join('')}</g>
+${[[120, 95], [1160, 95], [120, 622], [1160, 622]].map(p => screw(...p)).join('')}
+${pipe('M265 382V520q0 26 30 26H840')}${pipe('M458 546V170q0-34 40-34H810')}${pipe('M458 326H1040')}<path d="M838 540q18-4 22-30t20-20M838 552q24 4 30 14t18 8" fill="none" stroke="#c0392b" stroke-width="6"/>${jbox(458, 326)}${jbox(458, 526)}
+${T(262, 135, 'PANEL BOARD / BREAKER')}${R(155, 150, 220, 232, '#8d969e')}${R(170, 165, 190, 182, '#3f474f')}
+<path d="M200 205C180 150 165 300 195 330M255 205C270 150 340 170 345 330" stroke="#c0392b" stroke-width="6" fill="none"/>
+${[190, 226, 262, 298].map((x, i) => R(x, 195, 36, 112, '#eef0ee', 3) + screw(x + 18, 210) + screw(x + 18, 293) + R(x + 5, 222, 26, 9, '#d9601f', 1) + R(x + 10, 248, 16, 26, '#20262c', 3, '#000', `class="pb-lever${i}"`)).join('')}
+${T(160, 615, 'MAIN', 26)}${T(285, 615, '220V AC', 34)}${T(458, 600, 'J-BOX')}
+${T(857, 98, 'ILAW / LIGHT 1')}<circle id="pb-glow" cx="857" cy="232" r="72" fill="#ffe58a" opacity="0"/>${R(806, 120, 102, 56, '#eee8d8', 20)}<path id="pb-bulb" d="M838 176h38v20q30 20 30 48a49 49 0 0 1-98 0q0-28 30-48z" fill="#dfe8ea" stroke="#59666f" stroke-width="3"/><path d="M845 200l8 42h8l8-42" stroke="#8a6a20" stroke-width="3" fill="none"/>
+${T(1085, 145, 'BOARD #1', 36)}${T(1085, 177, '- SIMULATION', 30)}
+${T(1090, 238, 'SWITCH')}<g class="pb-b" data-act="switch" tabindex="0" role="button" aria-label="Light switch">${R(1040, 255, 100, 145, '#eee9da', 8)}${R(1070, 290, 40, 74, '#d8d2bf', 3, '#777', 'id="pb-sw"')}${screw(1090, 272)}${screw(1090, 385)}</g>
+${T(910, 426, 'OUTLET / SAKSAKAN (220V)')}${R(862, 440, 96, 165, '#8d969e')}${R(878, 455, 64, 135, '#f3edda', 10)}${[482, 548].map(y => `<path d="M897 ${y}v22M923 ${y}v22" stroke="#222" stroke-width="6"/><circle cx="910" cy="${y + 30}" r="6" fill="#222"/>`).join('')}
+<g>${R(520, 185, 240, 445, '#efb21e', 34)}${R(537, 202, 206, 411, '#343b43', 22)}${T(640, 226, 'DIGITAL MULTIMETER', 16, '#fff')}${R(553, 236, 174, 92, '#b5c7a8', 6)}${T(690, 301, '', 58, '#17221a', 'end', 'pb-read')}${T(710, 301, '', 18, '#17221a', 'middle', 'pb-unit')}
+${T(580, 394, 'OFF', 17, '#fff')}${T(642, 368, 'ACV ~', 17, '#ffd257')}${T(707, 394, 'Ω •)))', 17, '#fff')}
+<g class="pb-b" data-act="dial" tabindex="0" role="button" aria-label="Turn dial"><circle cx="640" cy="445" r="62" fill="#262c33" stroke="#10151a" stroke-width="4"/><g id="pb-knob" style="transform-origin:640px 445px;transition:transform .3s">${R(627, 383, 26, 124, '#4a525b', 12)}<path d="M640 389v24" stroke="#ffd257" stroke-width="5"/></g></g>
+${[[575, 'A', '#b3261e'], [618, 'mA', '#b3261e'], [665, 'COM', '#111'], [712, 'VΩ', '#c0261e']].map(([x, t, c]) => T(x, 550, t, 16, '#fff') + `<circle cx="${x}" cy="574" r="15" fill="${c}" stroke="#777" stroke-width="3"/>`).join('')}</g>
+<path id="pb-wb" fill="none" stroke="#15181b" stroke-width="7" style="pointer-events:none"/><path id="pb-wr" fill="none" stroke="#c0261e" stroke-width="7" style="pointer-events:none"/>
+${Object.entries(POINTS).map(([k, [x, y, n]]) => `<g class="pb-b pb-pt" data-pt="${k}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle cx="${x}" cy="${y}" r="9" fill="#e9b949" stroke="#3b2a08" stroke-width="3"/>${T(x, y - 14, k.length > 1 ? k.slice(-1) : k, 15, '#fff')}</g>`).join('')}
+${probe('pb-black', '#22272c')}<g>${probe('pb-red', '#c0261e')}</g>
+${R(200, 660, 890, 60, '#2c3d4f')}${button(215, 160, 'acv', 'DIAL ACV')}${button(385, 160, 'measure', 'MEASURE')}${button(555, 180, 'tools', 'WIRING TOOLS')}${button(745, 220, 'breaker', 'BREAKER: ON')}${button(975, 100, 'reset', 'RESET')}
+${button(10, 180, 'home', '⌂ HOME')}${button(1100, 170, 'classic', 'ANALOG METER')}
+<g id="pb-help" style="display:none;pointer-events:none">${R(330, 58, 620, 110, '#10202e', 10, '#ffd257')}${['1. Turn the dial: ACV for voltage, Ω for continuity (breaker OFF).', '2. Tap two yellow test points: black probe first, then red.', '3. Tap MEASURE. Tap the switch to control the light.'].map((t, i) => T(640, 88 + i * 30, t, 19, '#fff')).join('')}</g></svg>`;
+
+  let box, s;
+  const $ = id => box.querySelector('#' + id);
+  const say = t => $('pb-status').textContent = 'STATUS: ' + t;
+  const fresh = () => ({ mode: 'OFF', on: true, sw: true, picks: ['N', 'L'], next: 0, done: false });
+
+  function reading() {
+    if (s.mode === 'OFF') return ['', ''];
+    const [a, b] = s.picks;
+    const hot = p => s.on && (p === 'L' || p === 'OL' || (p === 'LL' && s.sw));
+    if (s.mode === 'ACV') return [hot(a) !== hot(b) ? '220.4' : '0.0', 'V AC'];
+    // continuity: join points that share copper; the lamp is a resistance between LL and LN
+    const group = p => ['N', 'ON', 'LN', 'G', 'OG'].includes(p) ? 'n' : p === 'LL' ? (s.sw ? 'l' : 'open') : 'l';
+    const x = group(a), y = group(b);
+    if (a === b || (x === y && x !== 'open')) return ['0.2', 'Ω'];
+    return s.sw && x !== 'open' && y !== 'open' ? ['84.0', 'Ω'] : ['OL', 'Ω'];
+  }
+
+  function beep() {
+    try {
+      const c = new AudioContext(), o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = 2000; g.gain.value = .08; o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + .25); o.onended = () => c.close();
+    } catch (e) {}
+  }
+
+  function draw() {
+    const danger = s.mode === 'Ω' && s.on;
+    const [v, u] = s.done && !danger ? reading() : [s.mode === 'OFF' ? '' : '---', ''];
+    $('pb-read').textContent = v; $('pb-unit').textContent = u;
+    $('pb-knob').style.transform = `rotate(${{ OFF: -50, ACV: 0, 'Ω': 50 }[s.mode]}deg)`;
+    const lit = s.on && s.sw;
+    $('pb-glow').setAttribute('opacity', lit ? .55 : 0);
+    $('pb-bulb').setAttribute('fill', lit ? '#fff3b0' : '#dfe8ea');
+    $('pb-sw').setAttribute('y', s.sw ? 290 : 298);
+    $('pb-sw').setAttribute('fill', s.sw ? '#fffaf0' : '#b9b3a2');
+    box.querySelectorAll('[class^="pb-lever"]').forEach(e => e.setAttribute('y', s.on ? 248 : 270));
+    $('t-breaker').textContent = 'BREAKER: ' + (s.on ? 'ON' : 'OFF');
+    $('b-measure').setAttribute('fill', s.done ? '#3f8f3a' : '#41566a');
+    s.picks.forEach((p, i) => {
+      const [x, y] = POINTS[p], id = i ? 'pb-red' : 'pb-black';
+      $(id).style.transform = `translate(${x}px,${y}px)` + (i ? '' : ' scale(-1,1)');
+      const hx = x + (i ? 80 : -80), hy = y + 80;
+      $(i ? 'pb-wr' : 'pb-wb').setAttribute('d', `M${i ? 712 : 665} 586C${i ? 730 : 640} 690 ${hx} 680 ${hx} ${hy}`);
+    });
+  }
+
+  function act(a) {
+    if (a === 'home') { box.style.display = 'none'; window.showWelcome?.(); return; }
+    if (a === 'classic') { box.style.display = 'none'; classic(); return; }
+    if (a === 'tools') { const h = $('pb-help'); h.style.display = h.style.display === 'none' ? '' : 'none'; return; }
+    if (a === 'reset') { s = fresh(); say('READY'); }
+    if (a === 'dial') { s.mode = { OFF: 'ACV', ACV: 'Ω', 'Ω': 'OFF' }[s.mode]; s.done = false; say('DIAL ' + s.mode); }
+    if (a === 'acv') { s.mode = 'ACV'; s.done = false; say('DIAL ACV'); }
+    if (a === 'breaker') { s.on = !s.on; s.done = false; say('BREAKER ' + (s.on ? 'ON' : 'OFF')); }
+    if (a === 'switch') { s.sw = !s.sw; s.done = false; say('SWITCH ' + (s.sw ? 'ON' : 'OFF')); }
+    if (a === 'measure') {
+      if (s.mode === 'OFF') say('TURN THE DIAL FIRST');
+      else if (s.mode === 'Ω' && s.on) say('DANGER: BREAKER OFF FIRST');
+      else {
+        s.done = true;
+        say(s.mode === 'ACV' ? 'MEASURING VOLTAGE' : 'CHECKING CONTINUITY');
+        if (s.mode === 'Ω' && reading()[0] === '0.2') beep();
+      }
+    }
+    draw();
+  }
+
+  function pick(p) {
+    if (s.picks[1 - s.next] === p) return say('USE TWO DIFFERENT POINTS');
+    s.picks[s.next] = p;
+    say((s.next ? 'RED: ' : 'BLACK: ') + POINTS[p][2].toUpperCase());
+    s.next = 1 - s.next; s.done = false; draw();
+  }
+
+  const classic = window.openMeter;
+  window.openMeter = function () {
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'pbSim';
+      box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#415567;touch-action:manipulation';
+      box.innerHTML = '<style>#pbSim .pb-b{cursor:pointer;outline:none}#pbSim .pb-b:focus-visible{filter:drop-shadow(0 0 5px #7dd3fc)}</style>' + svg;
+      const hit = e => {
+        const el = e.target.closest('.pb-b');
+        if (!el) return;
+        if (el.dataset.pt) pick(el.dataset.pt); else act(el.dataset.act);
+      };
+      box.addEventListener('click', hit);
+      box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(e); } });
+      document.body.appendChild(box);
+    }
+    box.style.display = 'block';
+    s = fresh(); say('READY'); draw();
+    window.simLoading?.('meter');
+  };
+})();
