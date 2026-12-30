@@ -1002,6 +1002,9 @@ learningModules.electrical.sections.splice(0,0,...[["How to use a multimeter", "
   const svg = `<svg viewBox="0 0 2576 1449" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;user-select:none">
 <image href="assets/meter-board.jpg" width="2576" height="1449"/>
 <image id="pb-full" href="assets/meter-board-full.jpg" width="2576" height="1449" style="pointer-events:none"/>
+<g id="pb-dialface"><rect x="1108" y="736" width="362" height="284" rx="20" fill="#3b3f43"/>
+${[['OFF', -65, 'OFF'], ['ACV', 0, 'ACV ~'], ['Ω', 65, 'Ω •)))']].map(([m, a, t]) => { const r = a * Math.PI / 180, x = 1287 + 138 * Math.sin(r), y = 902 - 138 * Math.cos(r); return `<g class="pb-b" data-mode="${m}" tabindex="0" role="button" aria-label="Set dial to ${m}"><rect x="${x - 48}" y="${y - 26}" width="96" height="52" rx="10" fill="transparent"/><text id="pb-l-${m}" x="${x}" y="${y + 12}" font-size="34" font-weight="700" font-family="Arial" text-anchor="middle" fill="#fff">${t}</text></g>`; }).join('')}
+<g class="pb-b" data-act="dial" tabindex="0" role="button" aria-label="Turn dial"><circle cx="1287" cy="902" r="98" fill="#24282d" stroke="#0f1215" stroke-width="8"/><g id="pb-knob" style="transform-origin:1287px 902px;transition:transform .35s ease"><rect x="1263" y="810" width="48" height="184" rx="22" fill="#565d66" stroke="#141820" stroke-width="5"/><path d="M1287 818v52" stroke="#ffd257" stroke-width="14" stroke-linecap="round"/></g></g></g>
 <g id="pb-dark" style="pointer-events:none"><ellipse cx="1733" cy="440" rx="80" ry="98" fill="#24303a" opacity=".55"/></g>
 <g id="pb-swoff" style="pointer-events:none"><rect x="2143" y="596" width="56" height="112" fill="#e9e4d4"/><rect x="2143" y="596" width="56" height="40" fill="#9d9788"/></g>
 <g id="pb-broff" style="pointer-events:none">${[[428, 548, 90], [548, 532, 36], [602, 532, 36]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="5" fill="#111" stroke="#ff5a4d" stroke-width="5"/>`).join('')}</g>
@@ -1011,26 +1014,77 @@ learningModules.electrical.sections.splice(0,0,...[["How to use a multimeter", "
 <image id="pb-red" href="assets/meter-hand-red.png" x="1899" y="961" width="677" height="488" style="pointer-events:none;transition:transform .45s ease"/>
 <g id="pb-lcd" style="pointer-events:none"><rect x="1132" y="496" width="312" height="134" fill="#a7b59b"/><text id="pb-read" x="1385" y="605" font-size="124" font-weight="700" font-family="'Arial Narrow',Arial" text-anchor="end" fill="#1c241d"></text><text id="pb-unit" x="1416" y="598" font-size="38" font-weight="700" font-family="Arial" text-anchor="middle" fill="#1c241d"></text></g>
 ${Object.entries(POINTS).map(([k, [x, y, n]]) => `<circle class="pb-b" data-pt="${k}" cx="${x}" cy="${y}" r="42" fill="transparent" tabindex="0" role="button" aria-label="${n}"/>`).join('')}
-${hot('breaker', 415, 440, 240, 160, 'Breaker')}${hot('switch', 2045, 510, 215, 290, 'Light switch')}${hot('dial', 1175, 790, 230, 225, 'Turn dial')}
+${hot('breaker', 415, 440, 240, 160, 'Breaker')}${hot('switch', 2045, 510, 215, 290, 'Light switch')}
 ${hot('acv', 480, 1358, 255, 78, 'Dial ACV')}${hot('measure', 770, 1358, 258, 78, 'Measure')}${hot('tools', 1062, 1358, 355, 78, 'Wiring tools')}${hot('breaker', 1452, 1358, 412, 78, 'Breaker on or off')}${hot('reset', 1897, 1358, 200, 78, 'Reset')}
 ${top('home', 996, 120, '⌂')}${top('classic', 1126, 140, 'OLD')}
-<g id="pb-help" style="display:none;pointer-events:none"><rect x="640" y="130" width="1300" height="240" rx="20" fill="#10202e" stroke="#ffd257" stroke-width="5"/>${['1. Turn the dial: ACV for voltage, Ω for continuity (breaker OFF).', '2. Tap two terminals: black probe first, then red.', '3. Tap MEASURE. Tap the switch or breaker to control power.'].map((t, i) => `<text x="1290" y="${195 + i * 68}" font-size="42" font-family="Arial" fill="#fff" text-anchor="middle">${t}</text>`).join('')}</g></svg>`;
+<g class="pb-b" data-zoom="breaker" tabindex="0" role="button" aria-label="Zoom breaker"><rect x="640" y="300" width="190" height="66" rx="14" fill="#ffd257" stroke="#141c24" stroke-width="5"/><text x="735" y="346" font-size="36" font-weight="700" font-family="Arial" text-anchor="middle" fill="#141c24">🔍 ZOOM</text></g><g class="pb-b" data-zoom="lamp" tabindex="0" role="button" aria-label="Zoom lamp"><rect x="1885" y="330" width="190" height="66" rx="14" fill="#ffd257" stroke="#141c24" stroke-width="5"/><text x="1980" y="376" font-size="36" font-weight="700" font-family="Arial" text-anchor="middle" fill="#141c24">🔍 ZOOM</text></g><g class="pb-b" data-zoom="switch" tabindex="0" role="button" aria-label="Zoom switch"><rect x="2035" y="810" width="190" height="66" rx="14" fill="#ffd257" stroke="#141c24" stroke-width="5"/><text x="2130" y="856" font-size="36" font-weight="700" font-family="Arial" text-anchor="middle" fill="#141c24">🔍 ZOOM</text></g><g class="pb-b" data-zoom="outlet" tabindex="0" role="button" aria-label="Zoom outlet"><rect x="1950" y="1150" width="190" height="66" rx="14" fill="#ffd257" stroke="#141c24" stroke-width="5"/><text x="2045" y="1196" font-size="36" font-weight="700" font-family="Arial" text-anchor="middle" fill="#141c24">🔍 ZOOM</text></g>
+<g id="pb-help" style="display:none;pointer-events:none"><rect x="640" y="130" width="1300" height="240" rx="20" fill="#10202e" stroke="#ffd257" stroke-width="5"/>${['1. Turn the dial: ACV for voltage, Ω for continuity (breaker OFF).', '2. Tap two terminals: black probe first, then red.', '3. Tap MEASURE. Tap ZOOM to test a component up close.'].map((t, i) => `<text x="1290" y="${195 + i * 68}" font-size="42" font-family="Arial" fill="#fff" text-anchor="middle">${t}</text>`).join('')}</g><g id="pb-zoom"></g></svg>`;
 
   let box, s;
   const $ = id => box.querySelector('#' + id);
   const say = t => $('pb-status').textContent = 'STATUS: ' + t;
-  const fresh = () => ({ mode: 'ACV', on: true, sw: true, picks: ['N', 'OL'], next: 0, done: true });
+  const fresh = () => ({ mode: 'ACV', on: true, sw: true, main: true, burnt: false, picks: ['N', 'OL'], next: 0, done: true });
 
-  function reading() {
-    if (s.mode === 'OFF') return ['', ''];
-    const [a, b] = s.picks;
-    const hot = p => s.on && (p === 'L' || p === 'OL' || (p === 'LL' && s.sw));
-    if (s.mode === 'ACV') return [hot(a) !== hot(b) ? '220.4' : '0.0', 'V AC'];
-    // continuity: join points that share copper; the lamp is a resistance between LL and LN
-    const group = p => ['N', 'ON', 'LN', 'G', 'OG'].includes(p) ? 'n' : p === 'LL' ? (s.sw ? 'l' : 'open') : 'l';
-    const x = group(a), y = group(b);
-    if (a === b || (x === y && x !== 'open')) return ['0.2', 'Ω'];
-    return s.sw && x !== 'open' && y !== 'open' ? ['84.0', 'Ω'] : ['OL', 'Ω'];
+  // circuit: S = supply line, B = after breaker, LL = after switch, N and G are bonded
+  const NODE = { N: 'N', L: 'B', G: 'G', OL: 'B', ON: 'N', OG: 'G', LL: 'LL', LN: 'N', BI: 'S', BO: 'B', BN: 'N', SW1: 'B', SW2: 'LL' };
+  function joined(from, to, viaLamp) {
+    const edges = [['N', 'G']];
+    if (s.on) edges.push(['S', 'B']);
+    if (s.sw) edges.push(['B', 'LL']);
+    if (viaLamp && !s.burnt) edges.push(['LL', 'N']);
+    const seen = new Set([from]);
+    for (let i = 0; i < 4; i++) edges.forEach(([x, y]) => { if (seen.has(x)) seen.add(y); if (seen.has(y)) seen.add(x); });
+    return seen.has(to);
+  }
+  const live = p => s.main && joined(NODE[p], 'S', false);
+  function measure(a, b) {
+    if (s.mode === 'ACV') return [live(a) !== live(b) ? '220.4' : '0.0', 'V AC'];
+    if (live(a) || live(b)) return ['', 'DANGER'];
+    if (joined(NODE[a], NODE[b], false)) return ['0.2', 'Ω'];
+    return joined(NODE[a], NODE[b], true) ? ['84.0', 'Ω'] : ['OL', 'Ω'];
+  }
+  const reading = () => s.mode === 'OFF' ? ['', ''] : measure(...s.picks);
+
+  // ---- zoomed components ----
+  const txt = (x, y, t, z = 40, f = '#fff') => `<text x="${x}" y="${y}" font-size="${z}" font-weight="700" font-family="Arial" text-anchor="middle" fill="${f}">${t}</text>`;
+  const box2 = (x, y, w, h, f, r = 18) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="#141c24" stroke-width="6"/>`;
+  const btn = (act, x, y, w, label, f = '#41566a') => `<g class="pb-b" data-z="${act}" tabindex="0" role="button" aria-label="${label}">${box2(x, y, w, 100, f)}${txt(x + w / 2, y + 65, label)}</g>`;
+  const term = (k, x, y, label, above) => `<g class="pb-b" data-t="${k}" tabindex="0" role="button" aria-label="${label}"><circle cx="${x}" cy="${y}" r="62" fill="transparent"/><circle cx="${x}" cy="${y}" r="40" fill="#d9a441" stroke="#4a3208" stroke-width="7"/><path d="M${x - 24} ${y}h48M${x} ${y - 24}v48" stroke="#4a3208" stroke-width="9"/>${txt(x, above ? y - 62 : y + 100, label, 38, '#ffd257')}</g>`;
+  const PARTS = {
+    breaker: ['CIRCUIT BREAKER (15A, 1 pole)', [['BI', 760, 390, 'LINE IN', 1], ['BO', 760, 990, 'LOAD OUT'], ['BN', 1230, 990, 'NEUTRAL BAR']], () =>
+      box2(610, 430, 300, 510, '#eceeea') + box2(690, 560, 140, 250, '#cfd3cf') + box2(720, s.on ? 580 : 690, 80, 100, '#20262c', 8) + txt(760, 870, s.on ? 'ON' : 'OFF', 46, '#c0392b') + box2(1100, 940, 260, 100, '#b98d3b', 8)],
+    switch: ['1-GANG SWITCH (back view)', [['SW1', 680, 930, 'COM'], ['SW2', 1040, 930, 'L1']], () =>
+      box2(600, 320, 520, 720, '#f1ecdd', 30) + box2(770, 450, 180, 290, '#d8d2bf') + box2(800, s.sw ? 480 : 600, 120, 110, '#fffdf6', 8) + txt(860, 800, s.sw ? 'ON' : 'OFF', 46, '#c0392b')],
+    lamp: ['LAMP HOLDER AND BULB', [['LL', 620, 500, 'L screw', 1], ['LN', 1100, 500, 'N screw', 1]], () =>
+      box2(560, 420, 600, 170, '#eee8d8', 60) + box2(760, 590, 200, 130, '#b9bec3', 12) + `<circle cx="860" cy="900" r="190" fill="${s.main && s.on && s.sw && !s.burnt ? '#ffe98a' : '#dfe8ea'}" stroke="#59666f" stroke-width="7"/><path d="M790 730l40 170 ${s.burnt ? 'm60 0' : 'h60'}l40-170" stroke="#8a6a20" stroke-width="10" fill="none"/>`],
+    outlet: ['CONVENIENCE OUTLET', [['ON', 600, 620, 'NEUTRAL'], ['OL', 1120, 620, 'LINE'], ['OG', 860, 1090, 'GROUND']], () =>
+      box2(660, 320, 400, 690, '#f3edda', 40) + [430, 710].map(y => `<path d="M790 ${y}v110M930 ${y}v110" stroke="#222" stroke-width="30"/><circle cx="860" cy="${y + 170}" r="30" fill="#222"/>`).join('')]
+  };
+  let part = null, tp = [];
+  function zoom() {
+    const layer = $('pb-zoom');
+    layer.innerHTML = '';
+    if (!part) return;
+    const [title, terms, art] = PARTS[part];
+    const r = tp.length === 2 && s.mode !== 'OFF' ? measure(...tp) : ['- - -', ''];
+    const at = k => terms.find(t => t[0] === k);
+    layer.innerHTML = `<rect width="2576" height="1449" fill="#0b141e" opacity=".97"/>${txt(1288, 110, title, 60, '#ffd257')}${art()}
+${tp.map((k, i) => { const [, x, y] = at(k), c = i ? '#d3261b' : '#000'; return `<path d="M${i ? 1860 : 1700} 700Q${x + 250} ${y + 260} ${x + 90} ${y + 90}L${x} ${y}" fill="none" stroke="#fff" stroke-width="30"/><path d="M${i ? 1860 : 1700} 700Q${x + 250} ${y + 260} ${x + 90} ${y + 90}L${x} ${y}" fill="none" stroke="${c}" stroke-width="20"/>`; }).join('')}
+${terms.map(t => term(t[0], t[1], t[2], t[3], t[4])).join('')}
+${box2(1560, 220, 560, 520, '#efb21e', 50)}${box2(1610, 270, 460, 220, '#a7b59b', 10)}${txt(1840, 420, r[0], 130, '#17221a')}${txt(1840, 470, r[1], 40, r[1] === 'DANGER' ? '#a11' : '#17221a')}${txt(1840, 580, 'DIAL: ' + s.mode, 48, '#17221a')}${txt(1840, 660, r[1] === 'DANGER' ? 'Turn MAIN off first' : tp.length < 2 ? 'Tap two terminals' : 'Black, then red', 40, '#17221a')}
+${btn('ACV', 1500, 830, 230, 'ACV', s.mode === 'ACV' ? '#3f8f3a' : '#41566a')}${btn('Ω', 1750, 830, 230, 'Ω', s.mode === 'Ω' ? '#3f8f3a' : '#41566a')}${btn('main', 2000, 830, 330, 'MAIN: ' + (s.main ? 'ON' : 'OFF'))}
+${part === 'breaker' || part === 'switch' ? btn('op', 1500, 960, 480, (part === 'switch' ? 'SWITCH: ' + (s.sw ? 'ON' : 'OFF') : 'BREAKER: ' + (s.on ? 'ON' : 'OFF'))) : part === 'lamp' ? btn('op', 1500, 960, 480, 'BULB: ' + (s.burnt ? 'BUSTED' : 'GOOD')) : ''}${btn('close', 2000, 960, 330, '✕ CLOSE', '#8f2f2a')}`;
+  }
+  function zoomHit(el) {
+    if (el.dataset.t) { if (tp.length === 2) tp = []; if (!tp.includes(el.dataset.t)) tp.push(el.dataset.t); }
+    const z = el.dataset.z;
+    if (z === 'close') { part = null; s.done = false; draw(); }
+    if (z === 'ACV' || z === 'Ω') s.mode = z;
+    if (z === 'main') s.main = !s.main;
+    if (z === 'op') { if (part === 'breaker') s.on = !s.on; else if (part === 'switch') s.sw = !s.sw; else s.burnt = !s.burnt; }
+    zoom();
+    if (z && z !== 'close') draw();
+    if (tp.length === 2 && s.mode === 'Ω' && measure(...tp)[0] === '0.2' && el.dataset.t) beep();
   }
 
   function beep() {
@@ -1042,13 +1096,15 @@ ${top('home', 996, 120, '⌂')}${top('classic', 1126, 140, 'OLD')}
   }
 
   function draw() {
-    const danger = s.mode === 'Ω' && s.on;
-    const [v, u] = s.done && !danger ? reading() : [s.mode === 'OFF' ? '' : '---', ''];
+    const [v, u] = s.done ? reading() : [s.mode === 'OFF' ? '' : '---', ''];
     const show = (id, yes) => { $(id).style.display = yes ? '' : 'none'; };
+    // the knob points at the selected function
+    $('pb-knob').style.transform = `rotate(${{ OFF: -65, ACV: 0, 'Ω': 65 }[s.mode]}deg)`;
+    ['OFF', 'ACV', 'Ω'].forEach(m => $('pb-l-' + m).setAttribute('fill', m === s.mode ? '#ffd257' : '#fff'));
     // overlays appear only when something differs from the artwork
     show('pb-lcd', v !== '220.4');
     $('pb-read').textContent = v; $('pb-unit').textContent = u;
-    show('pb-dark', !(s.on && s.sw));
+    show('pb-dark', !(s.main && s.on && s.sw && !s.burnt));
     show('pb-swoff', !s.sw);
     show('pb-broff', !s.on);
     const msg = $('pb-status').textContent.replace('STATUS: ', '');
@@ -1080,7 +1136,7 @@ ${top('home', 996, 120, '⌂')}${top('classic', 1126, 140, 'OLD')}
     if (a === 'switch') { s.sw = !s.sw; s.done = false; say('SWITCH ' + (s.sw ? 'ON' : 'OFF')); }
     if (a === 'measure') {
       if (s.mode === 'OFF') say('TURN THE DIAL FIRST');
-      else if (s.mode === 'Ω' && s.on) say('DANGER: BREAKER OFF FIRST');
+      else if (s.mode === 'Ω' && (live(s.picks[0]) || live(s.picks[1]))) say('DANGER: LIVE CIRCUIT');
       else {
         s.done = true;
         say(s.mode === 'ACV' ? 'MEASURING VOLTAGE' : 'CHECKING CONTINUITY');
@@ -1107,7 +1163,10 @@ ${top('home', 996, 120, '⌂')}${top('classic', 1126, 140, 'OLD')}
       const hit = e => {
         const el = e.target.closest('.pb-b');
         if (!el) return;
-        if (el.dataset.pt) pick(el.dataset.pt); else act(el.dataset.act);
+        if (el.dataset.mode) { s.mode = el.dataset.mode; s.done = false; say('DIAL ' + s.mode); draw(); }
+        else if (el.dataset.zoom) { part = el.dataset.zoom; tp = []; zoom(); }
+        else if (el.dataset.t || el.dataset.z) zoomHit(el);
+        else if (el.dataset.pt) pick(el.dataset.pt); else act(el.dataset.act);
       };
       box.addEventListener('click', hit);
       box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(e); } });
@@ -1129,7 +1188,8 @@ ${top('home', 996, 120, '⌂')}${top('classic', 1126, 140, 'OLD')}
       art.style.touchAction = 'none';
     }
     box.style.display = 'block';
-    s = fresh(); say('MEASURING VOLTAGE'); draw();
+    part = null;
+    s = fresh(); say('MEASURING VOLTAGE'); draw(); zoom();
     window.simLoading?.('meter');
   };
 })();
